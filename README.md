@@ -32,3 +32,5 @@ Der Spielstand bleibt im lokalen Browser-Speicher. Kein Konto, kein Tracking. Gi
 ## Lizenz
 
 Der Code steht unter der [MIT-Lizenz](LICENSE). Die Effekttöne erzeugt Web Audio zur Laufzeit. Es werden keine Stimmen oder Sprachaufnahmen mitgeliefert. Lokale Testaufnahmen mit der macOS-Stimme Anna sind gemäß den [Nutzungsbedingungen für Systemstimmen](https://images.apple.com/legal/sla/docs/macOS27.pdf) von der Veröffentlichung ausgeschlossen.
+
+Die Schulschrift ist [ABeeZee](https://github.com/google/fonts/tree/main/ofl/abeezee) von Anja Meiners. Sie steht unter der SIL Open Font License 1.1, siehe [schrift/OFL.txt](schrift/OFL.txt). Sie hat ein einstöckiges a und l und t mit Bogen, so wie die Druckschrift in der Grundschule. Die Datei liegt im Ordner `schrift/` und wird nicht von einem fremden Server geladen.
