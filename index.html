@@ -514,6 +514,244 @@
     .stufen::before{display:none}
   }
 </style>
+<!-- ===================== HUD-Optik: alles auf eine Bildschirmseite ===================== -->
+<style id="hud">
+  :root{
+    --hud-glas:rgba(255,255,255,.86);
+    --hud-rand:rgba(31,41,51,.10);
+    --hud-schatten:0 2px 0 rgba(31,41,51,.06),0 8px 24px rgba(31,41,51,.10);
+    --rund:22px;
+    --abstand:clamp(8px,1.4vh,16px);
+  }
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:
+      radial-gradient(120% 70% at 80% -10%,#fff4cf 0,rgba(255,244,207,0) 55%),
+      linear-gradient(180deg,#dcefff 0%,#eef7ff 38%,#e6f4df 72%,#d4ebc8 100%);
+    background-size:auto;
+  }
+  .app{
+    max-width:1240px;height:100dvh;min-height:0;overflow:hidden;
+    padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 18px);
+    gap:var(--abstand);
+  }
+  .bildschirm.aktiv{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+
+  /* ---------- HUD-Leiste ---------- */
+  .hud{
+    display:flex;align-items:center;gap:10px;min-height:64px;padding:4px 6px 4px 14px;
+    background:var(--hud-glas);border:1px solid var(--hud-rand);border-radius:99px;
+    box-shadow:var(--hud-schatten);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  }
+  .hud .logo h1{font-size:clamp(1.15rem,2.4vw,1.5rem)}
+  .hud .logo svg{width:30px;height:30px}
+  .hud-werte{flex:1;display:flex;justify-content:center;gap:8px;min-width:0}
+  .hud-wert{
+    display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;
+    background:#fff;border:2px solid var(--linie);font-weight:800;white-space:nowrap;font-size:1rem;
+    font-variant-numeric:tabular-nums;color:var(--tinte);
+  }
+  .hud-wert.stern{border-color:#f0d27a;background:#fff8e1}
+  .hud-wert.buch{border-color:#b9d3ee;background:#eef5fd}
+  .hud-wert.dorf{border-color:#bfe0c8;background:#ecf7ef}
+  .hud .rund{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid var(--linie);font-size:1.4rem}
+
+  /* ---------- Panels (Stufen, Dorf, Einstellungen) ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+    padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    background:rgba(20,36,52,.38);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    animation:einblenden .2s ease;
+  }
+  .overlay[hidden]{display:none}
+  @keyframes einblenden{from{opacity:0}to{opacity:1}}
+  .panel{
+    width:min(920px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;
+    background:#fff;border-radius:28px;padding:18px 20px 20px;box-shadow:0 24px 60px rgba(20,36,52,.35);
+    animation:hochfahren .28s cubic-bezier(.2,1.2,.4,1);
+  }
+  .panel.klein{width:min(520px,100%)}
+  @keyframes hochfahren{from{transform:translateY(24px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+  .panel-kopf{display:flex;align-items:center;gap:12px}
+  .panel-kopf h2{flex:1;margin:0;font-size:clamp(1.3rem,2.6vw,1.7rem)}
+  .panel .rund{width:56px;height:56px;border-radius:50%;background:#f2f5f8;border:2px solid var(--linie);font-size:1.2rem}
+  .panel .bereich-text{margin:6px 0 12px}
+  .panel .lesestufen{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .panel .lesestufe{min-height:72px}
+  .panel .datenschutz{margin-top:14px;background:#f2f5f8;border-radius:14px;font-weight:700}
+  .panel .zimmer{display:grid;gap:10px;margin-top:10px}
+  .panel .zimmer-svg{max-height:34vh;width:auto;max-width:100%;margin:0 auto}
+  .panel .geschichte{margin:0}
+
+  /* ---------- Dorfplatz (Start) ---------- */
+  #start{gap:0}
+  .dorfplatz{
+    flex:1;min-height:0;display:grid;gap:var(--abstand);
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"wido" "dorf" "orte";
+  }
+  .platz-wido{grid-area:wido;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--abstand)}
+  .platz-wido .wichtel-zeile{align-items:center;min-width:0}
+  .platz-wido .wichtel{width:clamp(64px,9vh,104px)}
+  .platz-wido .blase{margin:0;padding:12px 16px;font-size:clamp(1rem,1.9vh,1.2rem);border:0;box-shadow:var(--hud-schatten)}
+  .platz-wido .blase::before{border-right-color:#fff}
+  .platz-wido .blase::after{display:none}
+  #los{width:auto;min-width:min(320px,40vw);min-height:72px;padding:10px 30px;font-size:clamp(1.25rem,2.4vh,1.6rem);line-height:1.15;
+    border-radius:24px;box-shadow:0 5px 0 #1f5a39,0 10px 24px rgba(47,138,79,.35)}
+  #los small{font-size:.68em}
+
+  .platz-dorf{
+    grid-area:dorf;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px;
+    padding:12px 14px 14px;border-radius:var(--rund);
+    background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.55));
+    border:1px solid var(--hud-rand);box-shadow:var(--hud-schatten);
+  }
+  .platz-titel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.95rem;padding:0 4px}
+  .platz-titel b{font-weight:800}
+  .platz-titel span{font-weight:700;color:var(--tinte-hell);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .haus-bild{min-height:0;display:flex;justify-content:center}
+  .haus-bild .haus-svg{width:100%;height:100%;max-height:none;margin:0}
+  .platz-dorf .dorf-häuser{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .platz-dorf .dorf-haus{
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:10px;
+    min-height:64px;padding:6px 10px 6px 6px;text-align:left;border:2px solid var(--linie);border-radius:18px;background:#fff;box-shadow:none;
+  }
+  .platz-dorf .dorf-haus svg{grid-row:span 2;width:clamp(52px,6.4vh,76px);height:auto;border-radius:12px}
+  .platz-dorf .dorf-haus b{margin:0;font-size:1rem;align-self:end}
+  .platz-dorf .dorf-haus small{font-size:.8rem;align-self:start}
+  .platz-dorf .dorf-haus:not(:disabled):hover{border-color:var(--gold)}
+  .platz-dorf .dorf-haus:disabled{background:rgba(255,255,255,.6)}
+  .platz-dorf .dorf-haus:disabled svg{filter:grayscale(.6);opacity:.7}
+
+  .orte-leiste{grid-area:orte;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--abstand)}
+  .ort-karte{
+    --farbe:#c25e14;--farbe-hell:#fdf0e3;
+    position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;
+    min-height:56px;padding:10px;border-radius:var(--rund);cursor:pointer;text-align:left;font:inherit;color:var(--tinte);
+    background:#fff;border:3px solid var(--linie);box-shadow:0 4px 0 var(--linie),var(--hud-schatten);
+    transition:transform .12s,border-color .15s;
+  }
+  .ort-karte[data-stufe="2"]{--farbe:#2f8a4f;--farbe-hell:#e6f4ea}
+  .ort-karte[data-stufe="3"]{--farbe:#2f6fb2;--farbe-hell:#e8f1fb}
+  .ort-karte:hover{border-color:var(--farbe)}
+  .ort-karte:active{transform:translateY(3px)}
+  .ort-karte:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
+  .ort-karte.empfohlen{border-color:var(--farbe);background:var(--farbe-hell);box-shadow:0 4px 0 var(--farbe),var(--hud-schatten)}
+  .ort-bild{width:clamp(64px,10vh,112px);height:auto;max-height:none;border-radius:16px}
+  .ort-text{display:grid;gap:3px;min-width:0}
+  .ort-text small{font-size:.85rem;font-weight:700;color:var(--tinte-hell);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ort-text b{font-size:clamp(1.25rem,2.4vh,1.6rem);line-height:1.1;color:var(--farbe)}
+  .ort-balken{display:block;height:10px;border-radius:99px;background:#eef1f4;overflow:hidden;margin-top:4px}
+  .ort-balken i{display:block;height:100%;border-radius:99px;background:var(--farbe)}
+  .ort-stand{font-size:.85rem;font-weight:700;color:var(--tinte-hell)}
+  .ort-marke{
+    position:absolute;top:-11px;right:12px;padding:3px 12px;border-radius:99px;
+    background:var(--farbe);color:#fff;font-size:.8rem;font-weight:800;letter-spacing:.02em;
+  }
+
+  /* Querformat (iPad quer, Laptop): Wido links, Dorf rechts, Orte unten */
+  @media (min-width:900px) and (min-aspect-ratio:5/4){
+    .dorfplatz{
+      grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);
+      grid-template-rows:minmax(0,1fr) auto;
+      grid-template-areas:"wido dorf" "orte orte";
+    }
+    .platz-wido{grid-template-columns:minmax(0,1fr);align-content:center;gap:calc(var(--abstand) * 2)}
+    .platz-wido .wichtel{width:clamp(90px,16vh,150px)}
+    .platz-dorf{grid-template-rows:auto auto auto minmax(0,1fr)}
+    .haus-bild .haus-svg{height:auto;max-height:30vh}
+    .platz-dorf .dorf-häuser{min-height:0}
+    .platz-dorf .dorf-haus{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;text-align:center;padding:10px;min-height:0}
+    .platz-dorf .dorf-haus svg{grid-row:auto;width:auto;height:100%;max-width:100%;min-height:0}
+    .platz-dorf .dorf-haus b{align-self:auto;margin-top:4px}
+    #los{width:100%;min-width:0}
+  }
+
+  /* Hochformat (iPad hoch): Orte als große Karten unten */
+  @media (min-width:621px) and (max-aspect-ratio:5/4){
+    .dorfplatz{grid-template-rows:auto auto minmax(0,1fr)}
+    .platz-dorf{grid-template-rows:auto auto auto auto}
+    .haus-bild .haus-svg{height:auto;max-height:26vh}
+    .platz-dorf .dorf-haus svg{width:clamp(60px,8vh,96px)}
+    .ort-karte{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:stretch;justify-items:center;text-align:center;padding:12px}
+    .ort-bild{width:100%;height:100%;min-height:0}
+    .ort-text{width:100%;justify-items:center}
+    .ort-balken{width:80%}
+  }
+
+  /* ---------- Spiel ---------- */
+  #spiel{gap:var(--abstand)}
+  #spiel .kopfzeile{min-height:56px;border-radius:99px;background:var(--hud-glas);border:1px solid var(--hud-rand);box-shadow:var(--hud-schatten)}
+  .bühne{flex:1;min-height:0;display:grid;gap:var(--abstand);grid-template-rows:minmax(0,1fr) auto}
+  .bühne .aufgabe{min-height:0;display:grid;place-items:center;padding:clamp(14px,3vh,40px) 18px;overflow:hidden;border-radius:var(--rund)}
+  .bühne .lesetext{max-width:100%}
+  .lesetext{font-size:clamp(2.6rem,min(13vw,9vh),6rem)}
+  .lesetext.bild{font-size:clamp(4.5rem,min(26vw,16vh),9rem)}
+  .lesetext.satz{font-size:clamp(1.6rem,min(6.5vw,4.6vh),2.8rem)}
+  .lesetext.satz.text{font-size:clamp(1.3rem,min(5vw,3.6vh),2.1rem)}
+  .bühne .antworten{align-content:end}
+  .bühne .antwort{min-height:clamp(64px,9vh,110px);font-size:clamp(1.5rem,min(6vw,4.2vh),2.4rem);border-radius:20px}
+  .bühne .antworten.bilder .antwort{min-height:clamp(96px,15vh,170px);font-size:clamp(3rem,min(14vw,9vh),5.4rem)}
+  .bühne .antworten.bilder .sterne-zählen{font-size:clamp(1.6rem,min(6vw,4.6vh),2.6rem)}
+  .antwort.richtig::after,.antwort.falsch::after{top:8px;right:8px}
+  .weiter-zeile{min-height:64px}
+  #weiter-knopf{min-width:min(320px,80vw);min-height:60px}
+
+  @media (min-width:900px) and (min-aspect-ratio:5/4){
+    .bühne{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+    .bühne .antworten{align-content:center}
+    .bühne .antworten.wörter:not(.kurz){--spalten:1}
+    .bühne .antworten.bilder{--spalten:1!important}
+    .bühne .antworten.bilder .antwort{min-height:clamp(90px,17vh,170px);font-size:clamp(3rem,11vh,6rem)}
+  }
+
+  /* ---------- Ende ---------- */
+  #ende{justify-content:center}
+  #ende .ende{width:min(680px,100%);margin:clamp(30px,5vh,70px) auto 0;padding:clamp(10px,1.8vh,18px) 20px;border-radius:28px}
+  #ende .ende > .wichtel{width:clamp(80px,12vh,120px)!important;margin-top:calc(clamp(80px,12vh,120px) * -0.55)!important}
+  #ende .gross-sterne{font-size:clamp(2rem,5.5vh,3.3rem);margin:2px 0}
+  #ende .ende-knöpfe{margin-top:clamp(8px,1.6vh,16px)}
+  #ende h2{margin:0}
+  .ende-belohnung{max-width:520px;margin:8px auto 0}
+  .ende-belohnung .haus-svg,.ende-belohnung .wald-svg,.ende-belohnung .zimmer-svg{max-height:24vh;width:auto;max-width:100%;margin:0 auto}
+  .ende-bilder{display:flex;justify-content:center;align-items:end;gap:10px}
+  .ende-knöpfe .weiter{min-height:60px}
+  .ende-belohnung p{margin-top:6px;font-size:.98rem}
+  @media (min-width:900px) and (min-aspect-ratio:5/4){
+    #ende .ende{width:min(920px,100%)}
+    .ende-belohnung{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:center;text-align:left}
+    .ende-belohnung > :first-child{grid-row:span 4}
+    .ende-belohnung > :not(:first-child){grid-column:2}
+    .ende-belohnung .haus-svg,.ende-belohnung .wald-svg,.ende-belohnung .zimmer-svg{max-height:34vh}
+  }
+
+  /* ---------- Schmale Fenster (Telefon) ---------- */
+  @media (max-width:620px){
+    .hud{border-radius:22px;padding-left:10px}
+    .hud .logo h1{display:none}
+    .hud-werte{justify-content:flex-start;gap:6px}
+    .hud-wert{padding:0 10px;font-size:.9rem}
+    .hud-wert.dorf{display:none}
+    .platz-wido{grid-template-columns:minmax(0,1fr)}
+    #los{width:100%}
+    .orte-leiste{gap:8px}
+    .ort-karte{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:8px 6px;gap:6px}
+    .ort-text small,.ort-stand{display:none}
+    .ort-bild{width:min(76px,100%)}
+    .platz-dorf .dorf-häuser{gap:6px}
+    .platz-dorf .dorf-haus{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:6px 4px}
+    .platz-dorf .dorf-haus svg{grid-row:auto;width:52px}
+    .platz-dorf .dorf-haus small{display:none}
+  }
+  @media (max-width:380px){
+    .hud-wert.buch{display:none}
+  }
+  /* Sehr niedrige Fenster: lieber scrollen als abschneiden */
+  @media (max-height:560px){
+    .haus-bild .haus-svg{max-height:120px}
+  }
+</style>
 </head>
 <body>
 
@@ -699,56 +937,86 @@
 </template>
 
 <div class="app">
-  <header>
+  <header class="hud">
     <div class="logo">
       <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 Q10 14 22 6 Q30 2 36 4 Q30 8 29 14 Q32 24 32 32 Z" fill="#d8402f"/><path d="M6 32 Q20 28 34 32 Q35 36 32 37 Q20 33 8 37 Q5 36 6 32Z" fill="#a82c20"/><circle cx="36" cy="4" r="3" fill="#fff"/></svg>
       <h1>Wortwichtel</h1>
     </div>
+    <div class="hud-werte">
+      <span class="hud-wert stern" id="hud-sterne" title="Sterne">⭐ <b>0</b></span>
+      <span class="hud-wert buch" id="hud-stufen" title="Geschaffte Stufen">📖 <b>0 / 35</b></span>
+      <span class="hud-wert dorf" id="hud-dorf" title="Wichteldorf">🏡 <b>0 / 8</b></span>
+    </div>
     <div class="kopf-knöpfe">
       <button class="rund" id="ton-knopf" type="button" aria-label="Ton aus">🔊</button>
-      <button class="rund" id="neustart-knopf" type="button" aria-label="Zur Startseite" hidden>⌂</button>
+      <button class="rund" id="einstellungen-knopf" type="button" aria-label="Einstellungen" title="Einstellungen">⚙️</button>
+      <button class="rund" id="neustart-knopf" type="button" aria-label="Zum Dorf" title="Zum Dorf" hidden>⌂</button>
     </div>
   </header>
 
-  <!-- Start / Stufenwahl -->
+  <!-- Start: Dorfplatz mit Zugang zu den Aufgaben -->
   <section class="bildschirm aktiv" id="start">
-    <div class="wichtel-zeile">
-      <div class="wichtel" data-laune="froh"></div>
-      <div class="blase" id="start-blase">
-        Hallo! Ich bin Wido. Lies mit mir!
+    <div class="dorfplatz">
+      <div class="platz-wido">
+        <div class="wichtel-zeile">
+          <div class="wichtel" data-laune="froh"></div>
+          <div class="blase" id="start-blase">Hallo! Ich bin Wido. Lies mit mir!</div>
+        </div>
+        <button class="weiter" id="los" type="button">Los geht’s ➜</button>
       </div>
-    </div>
-    <button class="weiter" id="los" type="button">Los geht’s ➜</button>
-    <div class="stufen" id="stufen"></div>
-    <div class="karte wald-karte" aria-label="Widos Zuhause und dein Zauberwald">
-      <p class="wald-titel">Widos Zuhause <span id="wald-zähler">0 / 3 gebaut</span></p>
-      <div id="haus-bild"></div>
-      <button class="weiter dorf-auf" id="dorf-auf" type="button" hidden>Wichteldorf besuchen ➜</button>
-      <div id="wald-bild"></div>
-      <div class="orte" id="orte"></div>
-    </div>
-    <div class="karte einstellungen">
-      <p>Lesehilfen</p>
-      <div class="schalter-zeile">
-        <button class="schalter" id="silben-knopf" type="button" aria-pressed="false"><span class="sb0">Sil</span><span class="sb1">ben</span> in Farbe</button>
-        <button class="schalter" id="gross-knopf" type="button" aria-pressed="false">GROSSBUCHSTABEN</button>
+      <div class="platz-dorf">
+        <div class="platz-titel"><b>Widos Zuhause</b><span id="wald-zähler">0 / 3 gebaut</span></div>
+        <div class="haus-bild" id="haus-bild"></div>
+        <div class="platz-titel"><b>Wichteldorf</b><span id="dorf-ziel"></span></div>
+        <div class="dorf-häuser" id="dorf-häuser"></div>
       </div>
+      <nav class="orte-leiste" id="stufen" aria-label="Lesen üben"></nav>
     </div>
-    <a class="datenschutz" href="./datenschutz.html">Datenschutz und Vorlesen</a>
   </section>
 
-  <!-- Lesestufen eines Bereichs -->
-  <section class="bildschirm" id="bereich">
-    <div class="karte">
-      <div class="dorf-kopf">
-        <button class="weiter zweit klein" id="bereich-zu" type="button">← Zurück</button>
+  <!-- Panel: Lesestufen eines Bereichs -->
+  <div class="overlay" id="bereich" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="bereich-titel">
+      <div class="panel-kopf">
         <h2 id="bereich-titel">Silben</h2>
-        <span id="bereich-stand"></span>
+        <span class="hud-wert" id="bereich-stand"></span>
+        <button class="rund panel-zu" type="button" aria-label="Schließen">✕</button>
       </div>
       <p class="bereich-text">Ab 2 Sternen öffnet sich die nächste Stufe.</p>
       <div class="lesestufen" id="lesestufen"></div>
     </div>
-  </section>
+  </div>
+
+  <!-- Panel: Zu Besuch im Dorf -->
+  <div class="overlay" id="dorf" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="zimmer-titel">
+      <div class="panel-kopf">
+        <h2 id="zimmer-titel">Zu Besuch</h2>
+        <span class="hud-wert" id="dorf-stand">0 / 8</span>
+        <button class="rund panel-zu" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div class="zimmer" id="zimmer">
+        <div id="zimmer-bild"></div>
+        <div id="zimmer-geschichten"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel: Einstellungen -->
+  <div class="overlay" id="einstellungen" hidden>
+    <div class="panel klein" role="dialog" aria-modal="true" aria-labelledby="einstellungen-titel">
+      <div class="panel-kopf">
+        <h2 id="einstellungen-titel">Einstellungen</h2>
+        <button class="rund panel-zu" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <p class="bereich-text">Lesehilfen</p>
+      <div class="schalter-zeile">
+        <button class="schalter" id="silben-knopf" type="button" aria-pressed="false"><span class="sb0">Sil</span><span class="sb1">ben</span> in Farbe</button>
+        <button class="schalter" id="gross-knopf" type="button" aria-pressed="false">GROSSBUCHSTABEN</button>
+      </div>
+      <a class="datenschutz" href="./datenschutz.html">Datenschutz und Vorlesen</a>
+    </div>
+  </div>
 
   <!-- Spiel -->
   <section class="bildschirm" id="spiel">
@@ -764,30 +1032,14 @@
       <p class="anweisung" id="anweisung" aria-live="polite"></p>
       <div class="wichtel" data-laune="neutral" id="spiel-wichtel"></div>
     </div>
-    <div class="karte aufgabe">
-      <div class="lesetext" id="lesetext"></div>
+    <div class="bühne">
+      <div class="karte aufgabe">
+        <div class="lesetext" id="lesetext"></div>
+      </div>
+      <div class="antworten" id="antworten" role="group" aria-label="Antworten"></div>
     </div>
-    <div class="antworten" id="antworten" role="group" aria-label="Antworten"></div>
     <div class="weiter-zeile">
       <button class="weiter" id="weiter-knopf" type="button" hidden>Weiter ➜</button>
-    </div>
-  </section>
-
-  <!-- Wichteldorf -->
-  <section class="bildschirm" id="dorf">
-    <div class="karte dorf-karte">
-      <div class="dorf-kopf">
-        <button class="weiter zweit klein" id="dorf-zu" type="button">← Zurück</button>
-        <h2>Wichteldorf</h2>
-        <span id="dorf-stand" aria-label="Fortschritt im Dorf">0 / 8</span>
-      </div>
-      <p class="dorf-ziel" id="dorf-ziel"></p>
-      <div class="dorf-häuser" id="dorf-häuser"></div>
-    </div>
-    <div class="karte zimmer" id="zimmer" hidden aria-live="polite">
-      <h3 id="zimmer-titel"></h3>
-      <div id="zimmer-bild"></div>
-      <div id="zimmer-geschichten"></div>
     </div>
   </section>
 
@@ -802,7 +1054,7 @@
       <div class="ende-knöpfe">
         <button class="weiter" id="weiter-stufe" type="button" hidden>Weiter ➜</button>
         <button class="weiter" id="nochmal-knopf" type="button">Noch mal</button>
-        <button class="weiter zweit" id="stufenwahl-knopf" type="button">Zurück</button>
+        <button class="weiter zweit" id="stufenwahl-knopf" type="button">Zum Dorf</button>
       </div>
     </div>
   </section>
@@ -1459,17 +1711,19 @@
     return s + "</svg>";
   }
 
-  function dorfAufbauen() {
+  function dorfAufbauen(bau) {
     var d = dorfDaten(), r = dorfRunden(), box = $("dorf-häuser");
+    var offen = bau >= 3;
     $("dorf-stand").textContent = r + " / 8";
-    $("dorf-ziel").textContent = zielText(r);
+    $("dorf-ziel").textContent = !offen ? "Erst Widos Haus bauen" : r >= 8 ? "Alle sind da!" : r + " / 8";
+    $("dorf-ziel").title = offen ? zielText(r) : "Schaffe in jedem Bereich eine Stufe. Dann ist Widos Haus fertig.";
     box.innerHTML = "";
     d.forEach(function (b, i) {
-      var frei = r >= i * 3;
+      var frei = offen && r >= i * 3;
       var rest = i * 3 - r;
-      var unter = frei
-        ? Math.min(2, r - i * 3) + " / 2 Möbel"
-        : "Noch " + rest + (rest === 1 ? " Runde" : " Runden") + " bis zum Einzug";
+      var unter = !offen ? "Noch zu"
+        : frei ? Math.min(2, r - i * 3) + " / 2 Möbel"
+        : "Noch " + rest + (rest === 1 ? " Runde" : " Runden");
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "dorf-haus";
@@ -1481,7 +1735,6 @@
       btn.addEventListener("click", function () { zimmerZeigen(i); });
       box.appendChild(btn);
     });
-    $("zimmer").hidden = true;
   }
 
   function geschichteHtml(titel, inhalt, zu) {
@@ -1503,8 +1756,7 @@
       else html += geschichteHtml(m.name, k === r + 1 ? "Kommt mit der nächsten geschafften Runde." : "Noch " + (k - r) + " Runden, dann ist es da.", true);
     });
     $("zimmer-geschichten").innerHTML = html;
-    $("zimmer").hidden = false;
-    $("zimmer").scrollIntoView({ behavior: "smooth", block: "start" });
+    panelAuf("dorf");
   }
 
   function dorfEndeHtml(gewinn) {
@@ -1524,34 +1776,38 @@
 
   function waldAufbauen() {
     var orte = waldDaten();
-    var gesehen = speicher.lesen("waldGesehen", [false, false, false]);
-    var svg = '<svg class="wald-svg" viewBox="0 0 360 140" role="img" aria-label="Zauberwald mit drei Orten">';
-    var html = "", anzahl = 0;
-    orte.forEach(function (o, i) {
-      var neu = o.aktiv && !gesehen[i];
-      if (o.aktiv) anzahl++;
-      svg += '<g transform="translate(' + (i * 120) + ' 0)"' + (neu ? ' class="neu"' : "") + ">" + ortSvg(i, o.aktiv, "w") + "</g>";
-      html += '<div class="ort' + (o.aktiv ? " aktiv" : "") + '"><b>' + esc(o.name) + "</b><small>" +
-        (o.aktiv ? esc(o.belohnung) : "Übe " + esc(STUFEN[i + 1].titel)) + "</small></div>";
-      gesehen[i] = o.aktiv;
-    });
-    $("wald-bild").innerHTML = svg + "</svg>";
-    $("orte").innerHTML = html;
-    speicher.schreiben("waldGesehen", gesehen);
-
-    // Bauzustand = Anzahl verschiedener geschaffter Stufen (alte Speicherstände zählen mit)
+    // Bauzustand = Anzahl verschiedener geschaffter Bereiche (alte Speicherstände zählen mit)
     var n = bauStand(orte);
     $("wald-zähler").textContent = n + " / 3 gebaut";
     var bauAlt = speicher.lesen("bauGesehen", null);
     if (typeof bauAlt !== "number") bauAlt = n;
     $("haus-bild").innerHTML = hausSvg(n, n > bauAlt ? n : 0, "s", "0 0 360 120");
     speicher.schreiben("bauGesehen", n);
-    var r = dorfRunden();
-    $("dorf-auf").hidden = n < 3;
-    $("dorf-auf").textContent = "Wichteldorf besuchen ➜ " + r + " / 8";
     if (aufgaben.length) {
       $("start-blase").textContent = n ? widoTexte(n).start : "Hallo! Ich bin Wido. Lies mit mir!";
     }
+    dorfAufbauen(n);
+    hudAktualisieren();
+  }
+
+  // HUD: Sterne aller Lesestufen, geschaffte Stufen, Dorf
+  function hudAktualisieren() {
+    var sterne = 0, geschafft = 0, alle = 0;
+    [1, 2, 3].forEach(function (lv) {
+      for (var st = 1; st <= lsAnzahl(lv); st++) {
+        if (!lsHat(lv, st)) continue;
+        alle++;
+        sterne += lsSterne(lv, st);
+        if (lsSterne(lv, st) >= 2) geschafft++;
+      }
+    });
+    var r = dorfRunden();
+    $("hud-sterne").innerHTML = "⭐ <b>" + sterne + "</b>";
+    $("hud-sterne").setAttribute("aria-label", sterne + " Sterne");
+    $("hud-stufen").innerHTML = "📖 <b>" + geschafft + " / " + alle + "</b>";
+    $("hud-stufen").setAttribute("aria-label", geschafft + " von " + alle + " Stufen geschafft");
+    $("hud-dorf").innerHTML = "🏡 <b>" + r + " / 8</b>";
+    $("hud-dorf").setAttribute("aria-label", "Wichteldorf: " + r + " von 8");
   }
 
   function endeBelohnung(lv, n, neuGebaut, wiederholung, dorfGewinn) {
@@ -1576,13 +1832,37 @@
   }
 
   /* ---------- Bildschirme ---------- */
+  var panelFokus = null;
+  function panelAuf(id) {
+    panelZu(true);
+    panelFokus = document.activeElement;
+    $(id).hidden = false;
+    var zu = $(id).querySelector(".panel-zu");
+    if (zu) zu.focus({ preventScroll: true });
+  }
+  function panelZu(still) {
+    var offen = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".overlay"), function (o) {
+      if (!o.hidden) offen = true;
+      o.hidden = true;
+    });
+    if (offen && !still && panelFokus && document.body.contains(panelFokus)) panelFokus.focus({ preventScroll: true });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".overlay"), function (o) {
+    o.addEventListener("click", function (e) { if (e.target === o) panelZu(); });
+    o.querySelector(".panel-zu").addEventListener("click", function () { panelZu(); });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") panelZu(); });
+  $("einstellungen-knopf").addEventListener("click", function () { panelAuf("einstellungen"); });
+
   function zeige(id) {
+    panelZu(true);
     stoppen();
     Array.prototype.forEach.call(document.querySelectorAll(".bildschirm"), function (s) {
       s.classList.toggle("aktiv", s.id === id);
     });
     $("neustart-knopf").hidden = id === "start";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
   }
 
   /* ---------- Stufenwahl ---------- */
@@ -1638,23 +1918,31 @@
       $("los").innerHTML = "Los geht’s ➜<small>" + esc(STUFEN[empf.lv].titel) + " · Stufe " + empf.st + "</small>";
       $("los").setAttribute("aria-label", "Los geht’s mit " + STUFEN[empf.lv].titel + ", Stufe " + empf.st);
     }
+    var orte = waldDaten();
+    var gesehen = speicher.lesen("waldGesehen", [false, false, false]);
+    if (!Array.isArray(gesehen)) gesehen = [false, false, false];
     [1, 2, 3].forEach(function (lv) {
-      var info = STUFEN[lv];
+      var info = STUFEN[lv], o = orte[lv - 1];
       var anzahl = lsAnzahl(lv);
       var geschafft = lsGeschafft(lv);
-      var best = speicher.lesen("sterne" + lv, 0);
+      var neu = o.aktiv && !gesehen[lv - 1];
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "stufe" + (empf && lv === empf.lv ? " empfohlen" : "");
+      b.className = "ort-karte" + (empf && lv === empf.lv ? " empfohlen" : "");
       b.dataset.stufe = lv;
       b.disabled = anzahl === 0;
-      b.innerHTML = '<span class="stufe-nr">' + lv + '</span><strong>' + info.titel +
-        "<small>" + geschafft + " von " + anzahl + " Stufen</small></strong>" +
-        '<span class="stufe-sterne">' + sterneHtml(best) + "</span>";
-      b.setAttribute("aria-label", info.titel + ". " + geschafft + " von " + anzahl + " Stufen geschafft.");
+      b.innerHTML = '<svg class="wald-svg ort-bild" viewBox="0 0 120 140" aria-hidden="true"><g' + (neu ? ' class="neu"' : "") + ">" +
+        ortSvg(lv - 1, o.aktiv, "k") + "</g></svg>" +
+        '<span class="ort-text"><small>' + esc(o.name) + "</small><b>" + info.titel + "</b>" +
+        '<span class="ort-balken" aria-hidden="true"><i style="width:' + (anzahl ? Math.round(geschafft / anzahl * 100) : 0) + '%"></i></span>' +
+        '<span class="ort-stand">' + geschafft + " / " + anzahl + " Stufen</span></span>" +
+        (empf && lv === empf.lv ? '<span class="ort-marke">Weiter</span>' : "");
+      b.setAttribute("aria-label", o.name + ": " + info.titel + ". " + geschafft + " von " + anzahl + " Stufen geschafft.");
       b.addEventListener("click", function () { bereichZeigen(lv); });
       box.appendChild(b);
+      gesehen[lv - 1] = o.aktiv;
     });
+    speicher.schreiben("waldGesehen", gesehen);
   }
 
   $("los").addEventListener("click", function () {
@@ -1684,7 +1972,7 @@
         box.appendChild(b);
       })(st);
     }
-    zeige("bereich");
+    panelAuf("bereich");
   }
 
   function hatAufgaben(lv) { return aufgaben.some(function (t) { return t.level === lv; }); }
@@ -1954,7 +2242,6 @@
 
   $("nochmal-knopf").addEventListener("click", function () { if (spiel) starten(spiel.stufe, spiel.ls); });
   $("weiter-stufe").addEventListener("click", function () { if (spiel && spiel.nächste) starten(spiel.nächste.lv, spiel.nächste.st); });
-  $("bereich-zu").addEventListener("click", zurStart);
 
   /* ---------- Lesehilfen ---------- */
   function einstellungenZeigen() {
@@ -1972,8 +2259,6 @@
   einstellungenZeigen();
   $("stufenwahl-knopf").addEventListener("click", zurStart);
   $("neustart-knopf").addEventListener("click", zurStart);
-  $("dorf-auf").addEventListener("click", function () { dorfAufbauen(); zeige("dorf"); });
-  $("dorf-zu").addEventListener("click", zurStart);
   function zurStart() { spiel = null; stufenAufbauen(); waldAufbauen(); zeige("start"); }
 
   /* ---------- Tastatur: 1–9 wählt Antwort, Enter = weiter ---------- */
