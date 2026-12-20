@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4a3a">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta name="description" content="Mit Wido lesen lernen. Silben, Wörter und kurze Sätze im Wichteldorf üben.">
+<title>Wortwichtel – Lesespiel im Zauberwald</title>
+<style>
+  :root{
+    --moos:#2f6b4f; --moos-dunkel:#1f4a3a; --tanne:#16352b;
+    --rinde:#7a4b2a; --mütze:#d8402f; --mütze-dunkel:#a82c20;
+    --gold:#f3c25b; --creme:#fffaf0; --papier:#fff8e8;
+    --tinte:#2a2620; --tinte-hell:#5d554a;
+    --richtig:#3f9b5a; --falsch:#d9663f;
+    --radius:22px;
+    --schatten:0 10px 30px rgba(18,40,30,.28), 0 2px 6px rgba(18,40,30,.18);
+    --schrift:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Avenir Next","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--schrift); color:var(--tinte);
+    background:var(--tanne); overflow-x:hidden;
+    min-height:100dvh;
+  }
+  button{font-family:inherit;color:inherit}
+
+  /* ---------- Wald-Hintergrund ---------- */
+  #wald{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+  .glühwürmchen{animation:schweben 6s ease-in-out infinite}
+  .glühwürmchen:nth-of-type(2n){animation-duration:8s;animation-delay:-2s}
+  .glühwürmchen:nth-of-type(3n){animation-duration:7s;animation-delay:-4s}
+  @keyframes schweben{
+    0%,100%{transform:translate(0,0);opacity:.25}
+    50%{transform:translate(8px,-14px);opacity:1}
+  }
+  .lichtstrahl{animation:strahl 9s ease-in-out infinite alternate}
+  @keyframes strahl{from{opacity:.35}to{opacity:.7}}
+
+  /* ---------- Rahmen ---------- */
+  .app{
+    position:relative;z-index:1;
+    max-width:620px;margin:0 auto;
+    min-height:100dvh;
+    padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 20px);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    color:var(--creme);text-shadow:0 2px 6px rgba(0,0,0,.45);
+  }
+  .logo h1{margin:0;font-size:clamp(1.35rem,5vw,1.8rem);letter-spacing:.02em;font-weight:800}
+  .logo svg{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+  .kopf-knöpfe{display:flex;gap:8px}
+  .rund{
+    width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,250,240,.9);box-shadow:var(--schatten);
+    display:grid;place-items:center;font-size:1.25rem;
+    transition:transform .15s;
+  }
+  .rund:active{transform:scale(.92)}
+  .rund[hidden]{display:none}
+
+  .karte{
+    background:linear-gradient(180deg,rgba(255,250,240,.96),rgba(255,246,226,.94));
+    border-radius:var(--radius);box-shadow:var(--schatten);
+    padding:20px;position:relative;
+    border:2px solid rgba(255,255,255,.6);
+  }
+  .bildschirm{display:none;flex-direction:column;gap:14px;animation:auftauchen .4s ease}
+  .bildschirm.aktiv{display:flex}
+  @keyframes auftauchen{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  /* ---------- Wichtel + Sprechblase ---------- */
+  .wichtel-zeile{display:flex;align-items:flex-end;gap:10px}
+  .wichtel{width:110px;flex:0 0 auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+  .wichtel svg{width:100%;height:auto;display:block;overflow:visible}
+  .wichtel.hüpft svg{animation:hüpfen .7s cubic-bezier(.3,1.6,.5,1)}
+  .wichtel.wackelt svg{animation:wackeln .5s ease}
+  @keyframes hüpfen{0%{transform:translateY(0)}35%{transform:translateY(-22px) rotate(-4deg)}70%{transform:translateY(0) scale(1.04,.96)}100%{transform:none}}
+  @keyframes wackeln{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+  .wichtel .auge{transform-origin:center;transform-box:fill-box;animation:blinzeln 4.5s infinite}
+  @keyframes blinzeln{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  .wichtel .mund{display:none}
+  .wichtel[data-laune="froh"] .mund-froh,
+  .wichtel[data-laune="neutral"] .mund-neutral,
+  .wichtel[data-laune="nachdenklich"] .mund-nachdenklich{display:inline}
+  .wichtel[data-laune="froh"] .wange{opacity:.75}
+  .wichtel .wange{opacity:.35;transition:opacity .3s}
+  .wichtel .mützenspitze{transform-origin:62px 40px;animation:zipfel 3s ease-in-out infinite}
+  @keyframes zipfel{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+
+  .blase{
+    flex:1;background:var(--creme);border-radius:20px;padding:14px 16px;
+    box-shadow:var(--schatten);position:relative;margin-bottom:26px;
+    font-size:clamp(1.02rem,4vw,1.18rem);line-height:1.4;font-weight:600;
+  }
+  .blase::before{
+    content:"";position:absolute;left:-12px;bottom:18px;
+    border:12px solid transparent;border-right-color:var(--creme);border-left:0;
+  }
+  .blase small{display:block;font-weight:500;color:var(--tinte-hell);font-size:.85em;margin-top:4px}
+
+  /* ---------- Stufenwahl ---------- */
+  .stufen{display:grid;gap:12px}
+  .stufe{
+    display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;
+    text-align:left;width:100%;cursor:pointer;
+    background:var(--papier);border:3px solid transparent;border-radius:20px;
+    padding:14px 16px;box-shadow:0 4px 0 rgba(60,40,20,.15);
+    transition:transform .15s,border-color .15s;
+  }
+  .stufe:hover{border-color:var(--gold)}
+  .stufe:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(60,40,20,.15)}
+  .stufe:focus-visible{outline:none;border-color:var(--moos)}
+  .stufe:disabled{opacity:.5;cursor:not-allowed}
+  .stufe-nr{
+    width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+    font-size:1.7rem;font-weight:800;color:#fff;
+    box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);
+  }
+  .stufe[data-stufe="1"] .stufe-nr{background:#e0893a}
+  .stufe[data-stufe="2"] .stufe-nr{background:#4f9a62}
+  .stufe[data-stufe="3"] .stufe-nr{background:#4b7fb8}
+  .stufe h3{margin:0 0 3px;font-size:1.15rem}
+  .stufe p{margin:0;color:var(--tinte-hell);font-size:.93rem;line-height:1.35}
+  .stufe .beispiel{display:inline-block;margin-top:6px;font-size:.85rem;background:rgba(47,107,79,.1);color:var(--moos-dunkel);padding:2px 9px;border-radius:99px;font-weight:700}
+  .stufe-sterne{font-size:1rem;letter-spacing:1px;white-space:nowrap;color:#c9b89a}
+  .stufe-sterne .an{color:var(--gold);text-shadow:0 1px 0 #b8862a}
+
+  /* ---------- Spiel ---------- */
+  .fortschritt{display:flex;align-items:center;gap:10px;color:var(--creme);font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .balken{
+    flex:1;height:18px;border-radius:99px;background:rgba(0,0,0,.3);
+    overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.25)
+  }
+  .balken-füllung{
+    height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#9ccf5a,#f3c25b);
+    transition:width .5s cubic-bezier(.3,1.3,.5,1);
+    position:relative;
+  }
+  .balken-füllung::after{content:"🍄";position:absolute;right:-4px;top:50%;transform:translateY(-50%);font-size:15px}
+  .zähler{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
+
+  .aufgabe{text-align:center;padding:26px 18px 22px}
+  .aufgabe-etikett{
+    position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:var(--moos);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.08em;
+    padding:5px 14px;border-radius:99px;text-transform:uppercase;white-space:nowrap;
+  }
+  .lesetext{
+    font-size:clamp(2.6rem,13vw,4.4rem);font-weight:800;line-height:1.15;
+    letter-spacing:.03em;margin:6px 0 2px;word-break:break-word;color:var(--tinte);
+  }
+  .lesetext.satz{font-size:clamp(1.6rem,7vw,2.3rem);letter-spacing:.01em;line-height:1.35}
+  .lesetext .silbe{color:var(--mütze);}
+  .lesetext .punkte{color:#c9b89a}
+
+  .antworten{display:grid;gap:12px;grid-template-columns:repeat(var(--spalten,3),1fr)}
+  .antworten.wörter{--spalten:1}
+  @media (min-width:440px){.antworten.wörter{--spalten:3}}
+  .antwort{
+    min-height:92px;border:3px solid transparent;border-radius:20px;cursor:pointer;
+    background:var(--papier);box-shadow:0 5px 0 rgba(60,40,20,.18), var(--schatten);
+    font-size:clamp(1.5rem,6.5vw,2rem);font-weight:800;padding:12px 8px;
+    display:grid;place-items:center;position:relative;
+    transition:transform .12s, background .2s, border-color .2s;
+    word-break:break-word;
+  }
+  .antworten.bilder .antwort{font-size:clamp(2.8rem,14vw,4rem);min-height:110px;line-height:1}
+  .antwort:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(60,40,20,.18)}
+  .antwort:focus-visible{outline:none;border-color:var(--gold)}
+  .antwort .silbe{color:var(--mütze)}
+  .antwort.richtig{background:#e4f5e2;border-color:var(--richtig);animation:pop .45s ease}
+  .antwort.richtig::after,.antwort.falsch::after{
+    position:absolute;top:-10px;right:-8px;width:32px;height:32px;border-radius:50%;
+    display:grid;place-items:center;font-size:1rem;color:#fff;font-weight:900;
+    box-shadow:0 2px 5px rgba(0,0,0,.25);
+  }
+  .antwort.richtig::after{content:"✓";background:var(--richtig)}
+  .antwort.falsch{background:#fbe7de;border-color:var(--falsch);animation:schütteln .4s ease;opacity:.7}
+  .antwort.falsch::after{content:"✕";background:var(--falsch)}
+  .antwort:disabled{cursor:default}
+  .antwort.gedimmt{opacity:.45}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  @keyframes schütteln{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+  .weiter{
+    border:0;border-radius:99px;cursor:pointer;
+    background:linear-gradient(180deg,#5bb26f,#3f9b5a);color:#fff;
+    font-size:1.3rem;font-weight:800;padding:16px 28px;
+    box-shadow:0 5px 0 #2a6e3d, var(--schatten);
+    transition:transform .12s;
+  }
+  .weiter:active{transform:translateY(3px);box-shadow:0 2px 0 #2a6e3d}
+  .weiter.zweit{background:linear-gradient(180deg,#fff8e8,#f1e6cc);color:var(--tinte);box-shadow:0 5px 0 #c9b48a, var(--schatten)}
+  .weiter.zweit:active{box-shadow:0 2px 0 #c9b48a}
+  .weiter-zeile{display:flex;justify-content:center;min-height:64px}
+  .weiter-zeile .weiter{animation:auftauchen .3s ease}
+  .weiter[hidden]{display:none}
+
+  /* ---------- Ende ---------- */
+  .ende{text-align:center;padding:28px 20px}
+  .ende h2{margin:4px 0 6px;font-size:clamp(1.7rem,7vw,2.2rem)}
+  .ende p{margin:0 0 6px;font-size:1.1rem;color:var(--tinte-hell)}
+  .gross-sterne{font-size:3.3rem;letter-spacing:6px;margin:10px 0 6px}
+  .gross-sterne span{display:inline-block;color:#d9ccb0;transform:scale(.4);opacity:0;animation:stern .5s cubic-bezier(.3,1.7,.5,1) forwards}
+  .gross-sterne span.an{color:var(--gold);text-shadow:0 3px 0 #b8862a}
+  .gross-sterne span:nth-child(2){animation-delay:.2s}
+  .gross-sterne span:nth-child(3){animation-delay:.4s}
+  @keyframes stern{to{transform:scale(1);opacity:1}}
+  .ende-knöpfe{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+
+  .hinweis{text-align:center}
+  .hinweis code{background:rgba(0,0,0,.07);padding:2px 6px;border-radius:6px;font-size:.9em}
+
+  /* ---------- Blätter-Konfetti ---------- */
+  .blatt{position:fixed;top:-40px;z-index:5;pointer-events:none;font-size:26px;animation:fallen linear forwards}
+  @keyframes fallen{
+    to{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.9}
+  }
+
+  /* ---------- Belohnungs-Wald ---------- */
+  .wald-karte{padding:10px 10px 12px}
+  .wald-titel{margin:0 4px 6px;font-size:.95rem;font-weight:800;color:var(--moos-dunkel);display:flex;justify-content:space-between;gap:8px}
+  .wald-titel span{font-weight:600;color:var(--tinte-hell)}
+  .wald-svg{display:block;width:100%;height:auto;max-height:150px}
+  .orte{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;text-align:center}
+  .ort b{display:block;font-size:.86rem;line-height:1.2}
+  .ort small{display:block;font-size:.74rem;line-height:1.25;color:var(--tinte-hell);margin-top:2px}
+  .ort.aktiv small{color:var(--moos-dunkel);font-weight:700}
+  .wald-svg .b-teil{transform-box:fill-box;transform-origin:50% 100%}
+  .neu .b-teil{animation:wachsen .7s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes wachsen{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  .wald-svg .funkeln{animation:funkeln 2.6s ease-in-out infinite}
+  @keyframes funkeln{0%,100%{opacity:1}50%{opacity:.45}}
+  .wald-svg .flügel{transform-box:fill-box;transform-origin:50% 50%;animation:flattern .5s ease-in-out infinite alternate}
+  @keyframes flattern{to{transform:scaleX(.35)}}
+  /* Widos Haus */
+  .haus-svg{margin-bottom:6px}
+  .haus-svg .bau-1,.haus-svg .bau-2,.haus-svg .bau-3{display:none;transform-box:fill-box;transform-origin:50% 100%}
+  .haus-svg[data-bau="1"] .bau-1,
+  .haus-svg[data-bau="2"] .bau-1,.haus-svg[data-bau="2"] .bau-2,
+  .haus-svg[data-bau="3"] .bau-1,.haus-svg[data-bau="3"] .bau-2,.haus-svg[data-bau="3"] .bau-3{display:inline}
+  .haus-svg:not([data-bau="0"]) .nur-0,
+  .haus-svg[data-bau="3"] .vor-3,.haus-svg[data-bau="3"] .holz{display:none}
+  .haus-svg[data-neu="1"] .bau-1,.haus-svg[data-neu="2"] .bau-2,.haus-svg[data-neu="3"] .bau-3{animation:wachsen .8s cubic-bezier(.3,1.5,.5,1) both}
+  .haus-svg .rauch{transform-box:fill-box;transform-origin:center;opacity:0;animation:rauch 3s ease-out infinite}
+  @keyframes rauch{0%{transform:translate(0,0) scale(.6);opacity:.75}100%{transform:translate(6px,-16px) scale(1.8);opacity:0}}
+  .haus-svg .winken{transform-box:fill-box;transform-origin:0% 100%;animation:winken 1.1s ease-in-out infinite alternate}
+  @keyframes winken{to{transform:rotate(-28deg)}}
+  .ende-bilder{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;align-items:end}
+  .ende-bilder .haus-svg{margin:0}
+  .ende-belohnung .wido-sagt{font-weight:700;color:var(--moos-dunkel)}
+
+  /* Mobil kompakt, damit die Stufen schnell erreichbar sind */
+  @media (max-width:520px){
+    .app{gap:10px}
+    #start .wichtel{width:76px}
+    #start .blase{margin-bottom:14px;padding:11px 13px;font-size:1rem}
+    .wald-karte{padding:8px 8px 10px}
+    #wald-bild .wald-svg{max-height:84px}
+    .ort b{font-size:.8rem}
+    .ort small{font-size:.7rem}
+    .stufen{gap:9px}
+    .stufe{padding:10px 12px;gap:10px;grid-template-columns:50px 1fr auto}
+    .stufe-nr{width:50px;height:50px;font-size:1.4rem}
+    .stufe h3{font-size:1.05rem}
+    .stufe p{font-size:.86rem}
+    .stufe .beispiel{margin-top:4px;font-size:.8rem}
+    .dorf-karte,.zimmer{padding:14px 12px}
+    .dorf-häuser{gap:6px}
+    .dorf-haus b{font-size:.85rem}
+    .dorf-haus small{font-size:.68rem}
+    .geschichte p{font-size:.95rem}
+  }
+
+  /* Wichteldorf */
+  .dorf-auf{display:block;margin:2px auto 8px;font-size:1.02rem;padding:11px 20px}
+  .weiter.klein{font-size:1rem;padding:9px 14px}
+  .dorf-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .dorf-kopf h2{margin:0;font-size:1.3rem}
+  .dorf-kopf span{font-weight:800;color:var(--moos-dunkel);white-space:nowrap}
+  .dorf-ziel{margin:10px 2px;font-size:.95rem;color:var(--tinte-hell);font-weight:600;line-height:1.35}
+  .dorf-häuser{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .dorf-haus{
+    border:3px solid transparent;border-radius:16px;background:var(--papier);padding:5px 4px 8px;cursor:pointer;
+    box-shadow:0 4px 0 rgba(60,40,20,.15);text-align:center;transition:transform .15s,border-color .15s;
+  }
+  .dorf-haus:active:not(:disabled){transform:translateY(2px)}
+  .dorf-haus:focus-visible{outline:none;border-color:var(--moos)}
+  .dorf-haus[aria-pressed="true"]{border-color:var(--gold)}
+  .dorf-haus:disabled{cursor:default}
+  .dorf-haus:disabled svg{opacity:.75}
+  .dorf-haus svg{display:block;width:100%;height:auto;border-radius:12px}
+  .dorf-haus b{display:block;font-size:.95rem;margin-top:4px}
+  .dorf-haus small{display:block;font-size:.72rem;color:var(--tinte-hell);line-height:1.2}
+  .zimmer[hidden]{display:none}
+  .zimmer h3{margin:0 0 8px;font-size:1.2rem}
+  .zimmer-svg{display:block;width:100%;height:auto;border-radius:14px}
+  .geschichte{background:rgba(47,107,79,.08);border-radius:14px;padding:10px 12px;margin-top:8px}
+  .geschichte h4{margin:0 0 3px;font-size:.98rem;color:var(--moos-dunkel)}
+  .geschichte p{margin:0;line-height:1.45;font-size:1rem}
+  .geschichte.zu{background:rgba(0,0,0,.04)}
+  .geschichte.zu h4{color:var(--tinte-hell)}
+  .geschichte.zu p{font-size:.88rem;color:var(--tinte-hell)}
+  .dorf-svg .winken{transform-box:fill-box;transform-origin:0% 100%;animation:winken 1.1s ease-in-out infinite alternate}
+  .dorf-svg .wächst{transform-box:fill-box;transform-origin:50% 100%;animation:wachsen .8s cubic-bezier(.3,1.5,.5,1) both}
+  .ende-belohnung .zimmer-svg{box-shadow:0 6px 16px rgba(18,40,30,.25)}
+  .ende-belohnung .erzählung{text-align:left;background:rgba(47,107,79,.08);border-radius:14px;padding:10px 12px;line-height:1.45}
+  .ende-belohnung .ziel{font-size:.92rem;color:var(--tinte-hell)}
+
+  .ende-belohnung{margin:12px auto 4px;max-width:320px}
+  .ende-belohnung .wald-svg{max-height:none;border-radius:18px;box-shadow:0 6px 16px rgba(18,40,30,.25)}
+  .ende-belohnung p{margin:8px 0 0;font-size:1rem;color:var(--tinte)}
+
+  .unsichtbar{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    .blatt{display:none}
+  }
+  @media (max-width:380px){
+    .wichtel{width:86px}
+    .stufe{grid-template-columns:52px 1fr;}
+    .stufe-nr{width:52px;height:52px;font-size:1.4rem}
+    .stufe-sterne{grid-column:2}
+  }
+</style>
+
+<!-- ===================== Lernheft-Optik (überschreibt die Grundstile) ===================== -->
+<style id="lernheft">
+  :root{
+    --papier:#ffffff; --creme:#ffffff; --tinte:#1f2933; --tinte-hell:#52606d;
+    --linie:#d3dce5; --heft:#f2f6fa;
+    --blau:#2f6fb2; --blau-hell:#e8f1fb; --orange:#c25e14; --orange-hell:#fdf0e3; --grün:#2f8a4f; --grün-hell:#e6f4ea;
+    --richtig:#2f8a4f; --falsch:#c4532b; --moos:#2f7a4f; --moos-dunkel:#1f5a39; --gold:#e3a91f;
+    --schatten:0 1px 0 rgba(31,41,51,.05),0 4px 14px rgba(31,41,51,.06);
+    --schrift:"Andika","Atkinson Hyperlegible","Verdana","Tahoma",ui-sans-serif,system-ui,sans-serif;
+    --radius:18px;
+  }
+  body{
+    background-color:var(--heft);
+    background-image:linear-gradient(rgba(47,111,178,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,178,.07) 1px,transparent 1px);
+    background-size:24px 24px;line-height:1.45;
+  }
+  #wald{display:none}
+  .app{width:100%;max-width:640px}
+  svg{max-width:100%}
+
+  .logo{color:var(--tinte);text-shadow:none}
+  .logo svg{filter:none}
+  .rund{width:56px;height:56px;background:#fff;border:2px solid var(--linie);box-shadow:none;font-size:1.4rem}
+  .rund:focus-visible,.stufe:focus-visible,.dorf-haus:focus-visible,.weiter:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
+
+  .karte{background:#fff;border:2px solid var(--linie);box-shadow:var(--schatten)}
+  .wichtel{filter:none}
+  .blase{background:#fff;border:2px solid var(--linie);box-shadow:none;color:var(--tinte)}
+  .blase::before{left:-14px;bottom:17px;border-width:13px;border-right-color:var(--linie)}
+  .blase::after{content:"";position:absolute;left:-10px;bottom:19px;border:11px solid transparent;border-right-color:#fff;border-left:0}
+
+  /* Lernpfad */
+  .lernpfad-titel{margin:6px 2px -4px;font-size:1.08rem;font-weight:800;color:var(--tinte)}
+  .lernpfad-titel span{color:var(--tinte-hell);font-weight:600}
+  .stufen{position:relative;gap:12px}
+  .stufen::before{content:"";position:absolute;left:49px;top:40px;bottom:40px;width:3px;background:repeating-linear-gradient(var(--linie) 0 6px,transparent 6px 12px)}
+  .stufe{position:relative;min-height:88px;background:#fff;border:3px solid var(--linie);box-shadow:0 4px 0 var(--linie)}
+  .stufe:hover{border-color:var(--farbe)}
+  .stufe[data-stufe="1"]{--farbe:#c25e14;--farbe-hell:#fdf0e3}
+  .stufe[data-stufe="2"]{--farbe:#2f8a4f;--farbe-hell:#e6f4ea}
+  .stufe[data-stufe="3"]{--farbe:#2f6fb2;--farbe-hell:#e8f1fb}
+  .stufe[data-stufe] .stufe-nr{background:var(--farbe-hell);color:var(--farbe);border:3px solid var(--farbe);box-shadow:none}
+  .stufe.empfohlen{border-color:var(--farbe);background:var(--farbe-hell);box-shadow:0 4px 0 var(--farbe)}
+  .stufe.empfohlen .stufe-nr{background:var(--farbe);color:#fff}
+  .stufe .marke{display:inline-block;font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--farbe);color:#fff;margin-bottom:4px}
+  .stufe .marke.ruhig{background:#eef2f5;color:var(--tinte-hell)}
+  .stufe .beispiel{background:#f2f5f8;color:var(--tinte)}
+  .stufe-sterne{color:#b8c2cc}
+  .stufe-sterne .an{color:var(--gold);text-shadow:none}
+
+  /* Spiel */
+  .fortschritt{color:var(--tinte);text-shadow:none}
+  .balken{background:#e9eef3;border:2px solid var(--linie);box-shadow:none}
+  .balken-füllung{background:var(--grün)}
+  .balken-füllung::after{content:none}
+  .aufgabe-etikett{background:var(--blau)}
+  .lesetext{color:var(--tinte);overflow-wrap:anywhere;hyphens:auto}
+  .lesetext .silbe,.antwort .silbe{color:var(--orange)}
+  .lesetext .punkte{color:#9aa5b1}
+  .vorlesen{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:60px;min-width:60px;padding:0 22px;margin-top:14px;cursor:pointer;
+    border-radius:99px;border:3px solid var(--blau);background:var(--blau-hell);color:#1d4f86;
+    font-size:1.15rem;font-weight:800;box-shadow:0 4px 0 #a9c6e6;transition:transform .12s;
+  }
+  .vorlesen svg{width:30px;height:30px;flex:0 0 auto}
+  .vorlesen:active{transform:translateY(2px);box-shadow:0 2px 0 #a9c6e6}
+  .vorlesen:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
+  .vorlesen[hidden]{display:none}
+
+  .antworten{gap:14px;grid-template-columns:repeat(var(--spalten,3),minmax(0,1fr))}
+  .antworten.wörter{--spalten:1}
+  .antwort{
+    min-height:84px;min-width:56px;background:#fff;border:3px solid var(--linie);border-radius:20px;
+    box-shadow:0 4px 0 var(--linie);font-size:clamp(1.8rem,8vw,2.5rem);line-height:1.15;padding:14px 10px;
+    overflow-wrap:anywhere;hyphens:auto;color:var(--tinte);
+  }
+  .antworten.bilder .antwort{min-height:136px;font-size:clamp(3.3rem,16vw,5rem)}
+  .antwort:hover:not(:disabled){border-color:var(--blau)}
+  .antwort:focus-visible{outline:3px solid var(--blau);outline-offset:3px;border-color:var(--blau)}
+  .antwort:active:not(:disabled){box-shadow:0 1px 0 var(--linie)}
+  .antwort.richtig{background:var(--grün-hell);border-color:var(--richtig);box-shadow:0 4px 0 var(--richtig)}
+  .antwort.falsch{background:#fbebe4;border-color:var(--falsch);box-shadow:0 4px 0 var(--falsch);opacity:.8}
+
+  .weiter{min-height:56px;min-width:56px;background:var(--grün);box-shadow:0 4px 0 #1f5a39}
+  .weiter:active{box-shadow:0 1px 0 #1f5a39}
+  .weiter.zweit{background:#fff;color:var(--tinte);border:2px solid var(--linie);box-shadow:0 4px 0 var(--linie)}
+  .weiter.zweit:active{box-shadow:0 1px 0 var(--linie)}
+  .weiter.klein{min-height:56px;padding:0 16px}
+  .weiter-zeile{min-height:60px}
+
+  /* Belohnungen & Dorf */
+  .wald-titel{color:var(--tinte)}
+  .dorf-haus{min-height:56px;background:#fff;border:3px solid var(--linie);box-shadow:0 4px 0 var(--linie)}
+  .dorf-haus[aria-pressed="true"]{border-color:var(--blau)}
+  .geschichte,.ende-belohnung .erzählung{background:#f3f7fb}
+  .ende .gross-sterne span{color:#d3dce5}
+  .ende .gross-sterne span.an{color:var(--gold);text-shadow:none}
+
+  /* Übungsseite: ruhig, hell, viel Freiraum */
+  #spiel{gap:18px}
+  .kopfzeile{
+    display:flex;align-items:center;gap:12px;min-height:56px;
+    background:#eaf2fb;border:2px solid #d6e4f3;border-radius:16px;padding:8px 14px;
+    color:#24486e;font-weight:800;
+  }
+  .kopf-stufe{font-size:.92rem;white-space:nowrap}
+  .kopfzeile .balken{flex:1;min-width:40px;height:14px;background:#fff;border:2px solid #d6e4f3}
+  .kopfzeile .balken-füllung{background:#7fb3e3}
+  .kopfzeile .zähler{min-width:0;font-size:.95rem;white-space:nowrap}
+  .anweisung-zeile{display:flex;align-items:center;gap:12px;padding:2px}
+  .anweisung{flex:1;min-width:0;margin:0;font-size:clamp(1.05rem,4.2vw,1.22rem);line-height:1.4;font-weight:600;color:var(--tinte)}
+  #spiel .wichtel{width:60px;flex:0 0 auto}
+  #spiel .vorlesen{width:64px;height:64px;min-width:64px;padding:0;margin:0;border-radius:18px;flex:0 0 auto}
+  #spiel .vorlesen svg{width:34px;height:34px}
+  .aufgabe{padding:48px 18px;border-color:#e6ebf0;box-shadow:0 10px 30px rgba(31,41,51,.05)}
+  .lesetext{color:#14202b;font-size:clamp(3rem,15vw,5rem);margin:0}
+  .lesetext.satz{font-size:clamp(1.8rem,7.5vw,2.6rem)}
+  .antwort,.antwort:active:not(:disabled),.antwort.richtig,.antwort.falsch{box-shadow:none}
+
+  @media (max-width:520px){
+    #spiel{gap:14px}
+    .aufgabe{padding:36px 14px}
+    #spiel .wichtel{width:48px}
+    .kopf-stufe{font-size:.82rem}
+    .stufen::before{left:38px}
+    .stufe{min-height:80px}
+    .antworten{gap:10px}
+    .antworten.bilder .antwort{min-height:120px}
+    .vorlesen{font-size:1.05rem}
+  }
+  @media (max-width:380px){
+    .stufen::before{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== Illustrierter Wald ===================== -->
+<svg id="wald" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe3a3"/>
+      <stop offset=".28" stop-color="#cfe3a8"/>
+      <stop offset=".6" stop-color="#5f9a6e"/>
+      <stop offset="1" stop-color="#1d4436"/>
+    </linearGradient>
+    <radialGradient id="sonne" cx=".72" cy=".16" r=".5">
+      <stop offset="0" stop-color="#fff6d6" stop-opacity="1"/>
+      <stop offset=".25" stop-color="#ffe9a8" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="strahlVerlauf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4c8" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#fff4c8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="boden" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7a4a"/>
+      <stop offset="1" stop-color="#173a2c"/>
+    </linearGradient>
+    <linearGradient id="stammV" x1="0" x2="1">
+      <stop offset="0" stop-color="#5a3620"/>
+      <stop offset=".5" stop-color="#8a5a34"/>
+      <stop offset="1" stop-color="#4a2c19"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#fffbc2"/>
+      <stop offset=".4" stop-color="#f6e37a" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#f6e37a" stop-opacity="0"/>
+    </radialGradient>
+    <symbol id="tanne" viewBox="0 0 100 200">
+      <rect x="45" y="160" width="10" height="40" fill="currentColor" opacity=".8"/>
+      <path d="M50 0 L78 55 L64 55 L88 100 L70 100 L96 150 L60 150 L60 165 L40 165 L40 150 L4 150 L30 100 L12 100 L36 55 L22 55 Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="farn" viewBox="0 0 60 40">
+      <path d="M30 40 C28 25 18 12 2 6 M30 40 C32 25 42 12 58 6 M30 40 C30 22 30 10 30 0" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M10 10 l-4 -6 M16 14 l-4 -7 M22 19 l-4 -7 M50 10 l4 -6 M44 14 l4 -7 M38 19 l4 -7 M30 8 l-5 -4 M30 8 l5 -4 M30 18 l-6 -4 M30 18 l6 -4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pilz" viewBox="0 0 40 40">
+      <path d="M15 22 Q14 34 12 38 L28 38 Q26 34 25 22 Z" fill="#f6ead2"/>
+      <path d="M2 24 Q4 4 20 3 Q36 4 38 24 Q20 28 2 24 Z" fill="#d8402f"/>
+      <path d="M6 20 Q10 8 20 6" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
+      <circle cx="12" cy="14" r="2.6" fill="#fff"/><circle cx="23" cy="10" r="2.2" fill="#fff"/>
+      <circle cx="29" cy="18" r="2.6" fill="#fff"/><circle cx="18" cy="20" r="1.8" fill="#fff"/>
+    </symbol>
+  </defs>
+
+  <rect width="400" height="800" fill="url(#himmel)"/>
+  <rect width="400" height="800" fill="url(#sonne)"/>
+
+  <!-- ferne Hügel -->
+  <path d="M0 330 Q60 290 120 315 T240 300 T400 290 V800 H0 Z" fill="#8fb98a" opacity=".7"/>
+  <!-- ferne Tannen -->
+  <g color="#6f9f78" opacity=".85">
+    <use href="#tanne" x="-10" y="210" width="50" height="130"/>
+    <use href="#tanne" x="25" y="230" width="40" height="110"/>
+    <use href="#tanne" x="70" y="215" width="48" height="125"/>
+    <use href="#tanne" x="150" y="235" width="40" height="100"/>
+    <use href="#tanne" x="190" y="220" width="46" height="120"/>
+    <use href="#tanne" x="300" y="225" width="44" height="115"/>
+    <use href="#tanne" x="340" y="205" width="52" height="135"/>
+    <use href="#tanne" x="380" y="230" width="40" height="110"/>
+  </g>
+
+  <!-- Lichtstrahlen -->
+  <g class="lichtstrahl" style="mix-blend-mode:screen">
+    <polygon points="270,60 300,60 210,800 120,800" fill="url(#strahlVerlauf)" opacity=".35"/>
+    <polygon points="300,60 315,60 300,800 250,800" fill="url(#strahlVerlauf)" opacity=".3"/>
+    <polygon points="315,60 335,60 400,700 360,800" fill="url(#strahlVerlauf)" opacity=".25"/>
+  </g>
+
+  <!-- mittlere Hügel + Tannen -->
+  <path d="M0 420 Q90 370 190 400 T400 380 V800 H0 Z" fill="#4f8a5c"/>
+  <g color="#3b6f4b">
+    <use href="#tanne" x="-30" y="250" width="90" height="190"/>
+    <use href="#tanne" x="50" y="280" width="70" height="150"/>
+    <use href="#tanne" x="235" y="270" width="78" height="165"/>
+    <use href="#tanne" x="320" y="245" width="95" height="200"/>
+  </g>
+
+  <!-- Vordergrund-Boden -->
+  <path d="M0 560 Q100 520 200 545 T400 530 V800 H0 Z" fill="url(#boden)"/>
+  <!-- Weg -->
+  <path d="M170 800 Q190 690 215 620 Q228 585 250 560 L262 560 Q250 600 250 640 Q252 720 300 800 Z" fill="#c9a66b" opacity=".55"/>
+
+  <!-- große Bäume am Rand -->
+  <g>
+    <rect x="-8" y="0" width="44" height="800" fill="url(#stammV)"/>
+    <path d="M10 120 q8 30 0 60 M22 300 q-6 40 2 80 M8 480 q10 30 0 70" stroke="#3e2414" stroke-width="3" fill="none" opacity=".6"/>
+    <rect x="372" y="0" width="40" height="800" fill="url(#stammV)"/>
+    <path d="M388 200 q-8 40 0 80 M396 420 q8 30 -2 70" stroke="#3e2414" stroke-width="3" fill="none" opacity=".6"/>
+    <!-- Blätterdach -->
+    <path d="M-20 0 H160 Q150 40 110 50 Q90 90 40 80 Q10 110 -20 90 Z" fill="#244f3a"/>
+    <path d="M420 0 H250 Q262 36 300 48 Q320 92 370 78 Q400 104 420 92 Z" fill="#244f3a"/>
+    <path d="M-20 0 H110 Q100 26 70 30 Q50 55 10 48 Q-5 60 -20 55 Z" fill="#1c4030"/>
+    <path d="M420 0 H300 Q312 24 340 28 Q360 54 400 46 Q410 56 420 52 Z" fill="#1c4030"/>
+  </g>
+
+  <!-- Pilze, Farne, Steine -->
+  <g color="#2c6040">
+    <use href="#farn" x="20" y="600" width="90" height="60"/>
+    <use href="#farn" x="300" y="590" width="100" height="66"/>
+    <use href="#farn" x="110" y="700" width="80" height="52" color="#25553a"/>
+    <use href="#farn" x="250" y="730" width="110" height="70" color="#214c34"/>
+  </g>
+  <ellipse cx="90" cy="668" rx="34" ry="12" fill="#5c6b5f"/>
+  <ellipse cx="86" cy="662" rx="30" ry="9" fill="#7d8b7f"/>
+  <use href="#pilz" x="55" y="620" width="44" height="44"/>
+  <use href="#pilz" x="95" y="640" width="28" height="28"/>
+  <use href="#pilz" x="318" y="650" width="50" height="50"/>
+  <use href="#pilz" x="290" y="680" width="26" height="26"/>
+
+  <!-- Glühwürmchen -->
+  <g>
+    <circle class="glühwürmchen" cx="80" cy="470" r="9" fill="url(#glow)"/>
+    <circle class="glühwürmchen" cx="150" cy="520" r="7" fill="url(#glow)"/>
+    <circle class="glühwürmchen" cx="320" cy="470" r="10" fill="url(#glow)"/>
+    <circle class="glühwürmchen" cx="260" cy="610" r="7" fill="url(#glow)"/>
+    <circle class="glühwürmchen" cx="60" cy="560" r="6" fill="url(#glow)"/>
+    <circle class="glühwürmchen" cx="350" cy="560" r="8" fill="url(#glow)"/>
+    <circle class="glühwürmchen" cx="200" cy="450" r="6" fill="url(#glow)"/>
+    <circle class="glühwürmchen" cx="120" cy="740" r="8" fill="url(#glow)"/>
+    <circle class="glühwürmchen" cx="290" cy="760" r="7" fill="url(#glow)"/>
+  </g>
+  <!-- leichte Abdunklung unten für Lesbarkeit -->
+  <rect y="0" width="400" height="800" fill="#0d2219" opacity=".12"/>
+</svg>
+
+<!-- ===================== Wichtel-Vorlage ===================== -->
+<template id="wichtel-vorlage">
+  <svg viewBox="0 0 120 160" role="img" aria-label="Wortwichtel">
+    <!-- Schatten -->
+    <ellipse cx="60" cy="154" rx="34" ry="5" fill="#000" opacity=".25"/>
+    <!-- Stiefel -->
+    <path d="M36 140 q-10 2 -12 10 h22 v-10 z" fill="#4a2c19"/>
+    <path d="M84 140 q10 2 12 10 h-22 v-10 z" fill="#4a2c19"/>
+    <!-- Körper / Kittel -->
+    <path d="M30 104 Q28 140 38 144 L82 144 Q92 140 90 104 Q60 92 30 104 Z" fill="#3f7d4e"/>
+    <path d="M30 104 Q60 96 90 104 L90 112 Q60 104 30 112 Z" fill="#2f6340"/>
+    <rect x="34" y="126" width="52" height="7" rx="3" fill="#6b3f22"/>
+    <rect x="55" y="124.5" width="10" height="10" rx="2" fill="#f3c25b" stroke="#b8862a" stroke-width="1.5"/>
+    <!-- Arme -->
+    <path d="M32 108 Q16 118 20 132" stroke="#3f7d4e" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M88 108 Q104 114 104 98" stroke="#3f7d4e" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <circle cx="20" cy="134" r="6.5" fill="#f2c6a0"/>
+    <circle cx="104" cy="95" r="6.5" fill="#f2c6a0"/>
+    <!-- Bart -->
+    <path d="M32 76 Q30 112 60 124 Q90 112 88 76 Q60 86 32 76 Z" fill="#f7f3ea"/>
+    <path d="M42 96 q4 10 8 14 M60 100 v14 M78 96 q-4 10 -8 14" stroke="#ddd5c5" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Gesicht -->
+    <ellipse cx="60" cy="72" rx="25" ry="20" fill="#f6d0ad"/>
+    <circle class="wange" cx="44" cy="78" r="5" fill="#ef8c7c"/>
+    <circle class="wange" cx="76" cy="78" r="5" fill="#ef8c7c"/>
+    <g class="auge"><ellipse cx="50" cy="68" rx="3.6" ry="4.4" fill="#2a2620"/><circle cx="51.2" cy="66.6" r="1.2" fill="#fff"/></g>
+    <g class="auge"><ellipse cx="70" cy="68" rx="3.6" ry="4.4" fill="#2a2620"/><circle cx="71.2" cy="66.6" r="1.2" fill="#fff"/></g>
+    <!-- Brauen -->
+    <path d="M44 60 q6 -4 11 -1" stroke="#cfc6b6" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M65 59 q5 -3 11 1" stroke="#cfc6b6" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Schnurrbart + Nase -->
+    <path d="M60 82 Q50 78 42 86 Q52 88 60 84 Q68 88 78 86 Q70 78 60 82 Z" fill="#ece6d8"/>
+    <ellipse cx="60" cy="77" rx="7" ry="6" fill="#e9876f"/>
+    <ellipse cx="58" cy="75" rx="2.2" ry="1.5" fill="#fff" opacity=".5"/>
+    <!-- Münder -->
+    <path class="mund mund-froh" d="M52 88 Q60 97 68 88 Q60 92 52 88 Z" fill="#8a2f26"/>
+    <path class="mund mund-neutral" d="M54 89 Q60 92 66 89" stroke="#8a2f26" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path class="mund mund-nachdenklich" d="M54 91 Q60 87 66 91" stroke="#8a2f26" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <!-- Mütze -->
+    <g class="mützenspitze">
+      <path d="M32 60 Q34 30 56 14 Q74 2 98 8 Q80 14 78 26 Q86 44 88 60 Z" fill="#d8402f"/>
+      <path d="M56 14 Q74 2 98 8 Q82 12 76 20 Q66 16 56 14 Z" fill="#a82c20"/>
+      <path d="M46 34 Q52 24 62 18" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="100" cy="9" r="6" fill="#f7f3ea"/>
+    </g>
+    <path d="M28 60 Q60 50 92 60 Q94 66 90 68 Q60 58 30 68 Q26 66 28 60 Z" fill="#a82c20"/>
+    <!-- Blatt an der Mütze -->
+    <path d="M38 52 q-8 -10 4 -16 q4 10 -4 16 z" fill="#8cc265"/>
+  </svg>
+</template>
+
+<div class="app">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 Q10 14 22 6 Q30 2 36 4 Q30 8 29 14 Q32 24 32 32 Z" fill="#d8402f"/><path d="M6 32 Q20 28 34 32 Q35 36 32 37 Q20 33 8 37 Q5 36 6 32Z" fill="#a82c20"/><circle cx="36" cy="4" r="3" fill="#fff"/></svg>
+      <h1>Wortwichtel</h1>
+    </div>
+    <div class="kopf-knöpfe">
+      <button class="rund" id="ton-knopf" type="button" aria-label="Ton aus">🔊</button>
+      <button class="rund" id="neustart-knopf" type="button" aria-label="Neustart – zur Stufenwahl" hidden>↺</button>
+    </div>
+  </header>
+
+  <!-- Start / Stufenwahl -->
+  <section class="bildschirm aktiv" id="start">
+    <div class="wichtel-zeile">
+      <div class="wichtel" data-laune="froh"></div>
+      <div class="blase" id="start-blase">
+        Hallo! Ich bin Wido, der Wortwichtel. Lies mit mir im Zauberwald!
+        <small>Wähle eine Stufe. Jede geschaffte Stufe lässt meinen Wald wachsen.</small>
+      </div>
+    </div>
+    <h2 class="lernpfad-titel">Dein Lernpfad <span>Silben → Wörter → Sätze</span></h2>
+    <div class="stufen" id="stufen"></div>
+    <a style="display:grid;place-items:center;min-height:56px;color:#23486a;background:white;border-radius:16px" href="./datenschutz.html">Datenschutz und Vorlesen</a>
+    <h2 class="lernpfad-titel">Deine Belohnungen</h2>
+    <div class="karte wald-karte" aria-label="Widos Zuhause und dein Zauberwald">
+      <p class="wald-titel">Widos Zuhause <span id="wald-zähler">0 / 3 gebaut</span></p>
+      <div id="haus-bild"></div>
+      <button class="weiter dorf-auf" id="dorf-auf" type="button" hidden>Wichteldorf besuchen ➜</button>
+      <div id="wald-bild"></div>
+      <div class="orte" id="orte"></div>
+    </div>
+  </section>
+
+  <!-- Spiel -->
+  <section class="bildschirm" id="spiel">
+    <div class="kopfzeile">
+      <span class="kopf-stufe" id="etikett">Stufe 1</span>
+      <div class="balken" aria-hidden="true"><div class="balken-füllung" id="balken"></div></div>
+      <span class="zähler" id="zähler">1 / 1</span>
+    </div>
+    <div class="anweisung-zeile">
+      <button class="vorlesen" id="vorlesen" type="button" aria-label="Anhören" title="Anhören">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z" fill="currentColor"/><path d="M21 11q3 5 0 10M24.5 8q5.5 8 0 16" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <p class="anweisung" id="anweisung" aria-live="polite"></p>
+      <div class="wichtel" data-laune="neutral" id="spiel-wichtel"></div>
+    </div>
+    <div class="karte aufgabe">
+      <div class="lesetext" id="lesetext"></div>
+    </div>
+    <div class="antworten" id="antworten" role="group" aria-label="Antworten"></div>
+    <div class="weiter-zeile">
+      <button class="weiter" id="weiter-knopf" type="button" hidden>Weiter ➜</button>
+    </div>
+    <div class="unsichtbar" id="ansage" aria-live="assertive"></div>
+  </section>
+
+  <!-- Wichteldorf -->
+  <section class="bildschirm" id="dorf">
+    <div class="karte dorf-karte">
+      <div class="dorf-kopf">
+        <button class="weiter zweit klein" id="dorf-zu" type="button">← Zurück</button>
+        <h2>Wichteldorf</h2>
+        <span id="dorf-stand" aria-label="Fortschritt im Dorf">0 / 8</span>
+      </div>
+      <p class="dorf-ziel" id="dorf-ziel"></p>
+      <div class="dorf-häuser" id="dorf-häuser"></div>
+    </div>
+    <div class="karte zimmer" id="zimmer" hidden aria-live="polite">
+      <h3 id="zimmer-titel"></h3>
+      <div id="zimmer-bild"></div>
+      <div id="zimmer-geschichten"></div>
+    </div>
+  </section>
+
+  <!-- Ende -->
+  <section class="bildschirm" id="ende">
+    <div class="karte ende">
+      <div class="wichtel" data-laune="froh" style="width:130px;margin:-70px auto 0"></div>
+      <h2 id="ende-titel">Geschafft!</h2>
+      <div class="gross-sterne" id="ende-sterne"></div>
+      <p id="ende-text"></p>
+      <div class="ende-belohnung" id="ende-belohnung"></div>
+      <div class="ende-knöpfe">
+        <button class="weiter" id="nochmal-knopf" type="button">Nochmal spielen</button>
+        <button class="weiter zweit" id="stufenwahl-knopf" type="button">Andere Stufe</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Aufgaben (von Vibe geliefert) -->
+<script src="tasks.js"></script>
+<!-- Belohnungs-Orte (von Vibe geliefert) -->
+<script src="wald.js"></script>
+<!-- Widos Texte (von Vibe geliefert) -->
+<script src="wido.js"></script>
+<!-- Wichteldorf (von Vibe geliefert) -->
+<script src="dorf.js"></script>
+<!-- Lernsteuerung & Vorlesen (von Vibe geliefert) -->
+<script src="lern.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Stufen-Beschreibung ---------- */
+  var STUFEN = {
+    1: {
+      titel: "Silben",
+      kurz: "Welches Wort beginnt mit der Silbe?",
+      beispiel: "Ma … → Mama",
+      etikett: "Stufe 1 · Silbe",
+      anweisung: function (t) { return "Welches Wort beginnt mit <b>„" + esc(t.prompt) + "“</b>? Tippe auf das richtige Wort."; },
+      tipp: "Schau auf den Anfang vom Wort. Sprich die Silbe leise mit."
+    },
+    2: {
+      titel: "Wörter",
+      kurz: "Lies das Wort und wähle das passende Bild.",
+      beispiel: "Hund → 🐶",
+      etikett: "Stufe 2 · Wort",
+      anweisung: function () { return "Lies das Wort. Tippe auf das <b>Bild</b>, das dazu passt."; },
+      tipp: "Lies das Wort noch einmal langsam – Buchstabe für Buchstabe."
+    },
+    3: {
+      titel: "Sätze",
+      kurz: "Lies den kurzen Satz und wähle das passende Bild.",
+      beispiel: "Die Katze schläft. → 😺",
+      etikett: "Stufe 3 · Satz",
+      anweisung: function () { return "Lies den Satz. Welches <b>Bild</b> passt dazu?"; },
+      tipp: "Lies den ganzen Satz bis zum Punkt. Was passiert da?"
+    }
+  };
+  var LOB = ["Super!", "Toll gelesen!", "Klasse!", "Prima!", "Richtig!", "Spitze!", "Wunderbar!"];
+  var TROST = ["Fast!", "Noch nicht ganz.", "Versuch es nochmal!", "Hmm, schau genau."];
+
+  /* ---------- Hilfen ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function mischen(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function zufall(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  var speicher = {
+    lesen: function (k, d) { try { var v = localStorage.getItem("wortwichtel:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    schreiben: function (k, v) { try { localStorage.setItem("wortwichtel:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- Lernsteuerung (lern.js) ---------- */
+  var lern = window.lern && typeof window.lern === "object" ? window.lern : {};
+  function lernRuf(name, args) {
+    if (typeof lern[name] !== "function") return undefined;
+    try { return lern[name].apply(lern, args); }
+    catch (e) { console.warn("Wortwichtel: lern." + name + "() ist fehlgeschlagen.", e); return undefined; }
+  }
+  var kannSprechen = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+  function stoppen() {
+    if (typeof lern.stopp === "function") lernRuf("stopp", []);
+    else if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function vorlesen(t) {
+    if (!t) return;
+    stoppen();
+    if (typeof lern.sprechen === "function") { lernRuf("sprechen", [t]); return; }
+    try {   // Ersatz, falls lern.js fehlt
+      var u = new SpeechSynthesisUtterance(t.level === 1 ? "Welches Wort beginnt mit " + t.prompt + "?" : STUFEN[t.level].anweisung(t).replace(/<[^>]+>/g, ""));
+      u.lang = "de-DE"; u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function gültig(t) {
+    return t && typeof t === "object" && typeof t.prompt === "string" && t.prompt.trim() !== "" &&
+      Array.isArray(t.choices) && t.choices.length >= 2 && t.choices.every(function (c) { return typeof c === "string"; }) &&
+      Number.isInteger(t.correct) && t.correct >= 0 && t.correct < t.choices.length;
+  }
+  function kartenSchlüssel(t) { return JSON.stringify([t.prompt, t.choices, t.correct]); }
+
+  /* ---------- Aufgaben prüfen ---------- */
+  var rohAufgaben = Array.isArray(window.tasks) ? window.tasks : [];
+  var aufgaben = rohAufgaben.filter(function (t) {
+    return t && STUFEN[Number(t.level)] &&
+      typeof t.prompt === "string" && t.prompt.trim() !== "" &&
+      Array.isArray(t.choices) && t.choices.length >= 2 &&
+      Number.isInteger(Number(t.correct)) && Number(t.correct) >= 0 && Number(t.correct) < t.choices.length;
+  }).map(function (t) {
+    return { level: Number(t.level), prompt: t.prompt.trim(), choices: t.choices.map(String), correct: Number(t.correct) };
+  });
+  if (rohAufgaben.length && aufgaben.length < rohAufgaben.length) {
+    console.warn("Wortwichtel: " + (rohAufgaben.length - aufgaben.length) + " Aufgabe(n) in tasks.js sind ungültig und werden übersprungen.");
+  }
+
+  /* ---------- Wichtel einsetzen ---------- */
+  var vorlage = $("wichtel-vorlage");
+  Array.prototype.forEach.call(document.querySelectorAll(".wichtel"), function (el) {
+    el.appendChild(vorlage.content.cloneNode(true));
+  });
+  function wichtelLaune(el, laune, bewegung) {
+    el.setAttribute("data-laune", laune);
+    if (bewegung) {
+      el.classList.remove("hüpft", "wackelt");
+      void el.offsetWidth;
+      el.classList.add(bewegung);
+    }
+  }
+
+  /* ---------- Ton (WebAudio, offline) ---------- */
+  var tonAn = speicher.lesen("ton", true);
+  var audio = null;
+  function ton(art) {
+    if (!tonAn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      var noten = art === "richtig" ? [660, 880, 1320] : art === "ende" ? [523, 659, 784, 1046] : [300, 240];
+      var dauer = art === "falsch" ? 0.16 : 0.11;
+      noten.forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        o.type = art === "falsch" ? "triangle" : "sine";
+        o.frequency.value = f;
+        var t0 = audio.currentTime + i * dauer;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer + 0.18);
+        o.connect(g); g.connect(audio.destination);
+        o.start(t0); o.stop(t0 + dauer + 0.2);
+      });
+    } catch (e) {}
+  }
+  function tonKnopfAktualisieren() {
+    $("ton-knopf").textContent = tonAn ? "🔊" : "🔈";
+    $("ton-knopf").setAttribute("aria-label", tonAn ? "Ton aus" : "Ton an");
+  }
+  $("ton-knopf").addEventListener("click", function () {
+    tonAn = !tonAn; speicher.schreiben("ton", tonAn); tonKnopfAktualisieren();
+    if (tonAn) ton("richtig"); else stoppen();
+  });
+  tonKnopfAktualisieren();
+
+  /* ---------- Blätter ---------- */
+  function blätterRegen(anzahl) {
+    var sorten = ["🍃", "🍂", "✨", "🍁", "⭐"];
+    for (var i = 0; i < anzahl; i++) {
+      var b = document.createElement("div");
+      b.className = "blatt";
+      b.textContent = zufall(sorten);
+      b.style.left = Math.random() * 100 + "vw";
+      b.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+      b.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+      b.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+      b.style.animationDelay = (Math.random() * 0.4) + "s";
+      document.body.appendChild(b);
+      setTimeout(function (x) { x.remove(); }, 4200, b);
+    }
+  }
+
+  /* ---------- Belohnungs-Wald ---------- */
+  var ORT_STANDARD = [
+    { name: "Blumenwiese", belohnung: "Blumen blühen auf der Wiese." },
+    { name: "Pilzhain", belohnung: "Bunte Pilze wachsen im Hain." },
+    { name: "Sternensee", belohnung: "Sterne funkeln über dem See." }
+  ];
+
+  function waldDaten() {
+    var sterne = [1, 2, 3].map(function (lv) { return speicher.lesen("sterne" + lv, 0); });
+    var roh = null;
+    if (typeof window.waldOrte === "function") {
+      try { roh = window.waldOrte(sterne); } catch (e) { console.warn("Wortwichtel: waldOrte() aus wald.js ist fehlgeschlagen.", e); }
+    }
+    return [0, 1, 2].map(function (i) {
+      var o = Array.isArray(roh) && roh[i] && typeof roh[i] === "object" ? roh[i] : {};
+      return {
+        name: typeof o.name === "string" && o.name.trim() ? o.name.trim() : ORT_STANDARD[i].name,
+        aktiv: typeof o.aktiv === "boolean" ? o.aktiv : sterne[i] > 0,
+        belohnung: o.belohnung != null && String(o.belohnung).trim() ? String(o.belohnung).trim() : ORT_STANDARD[i].belohnung
+      };
+    });
+  }
+
+  function teil(inhalt, verzögerung) {
+    return '<g class="b-teil" style="animation-delay:' + verzögerung.toFixed(2) + 's">' + inhalt + "</g>";
+  }
+  function blume(x, y, farbe, s) {
+    var blätter = "";
+    for (var a = 0; a < 360; a += 72) blätter += '<ellipse cx="0" cy="-3.4" rx="2.2" ry="3.4" fill="' + farbe + '" transform="rotate(' + a + ')"/>';
+    return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' +
+      '<path d="M0 0 V13" stroke="#3f7d4e" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M0 9 q4 -4 7 -1 q-3 3 -7 1z" fill="#5fa564"/>' + blätter +
+      '<circle r="2" fill="#f7cf5c"/></g>';
+  }
+  function pilz(x, y, s, farbe) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' +
+      '<path d="M-3.4 -10 Q-4 -3 -4.6 0 H4.6 Q4 -3 3.4 -10Z" fill="#f6ead2"/>' +
+      '<path d="M-11 -9 Q-10 -21 0 -21 Q10 -21 11 -9 Q0 -6.5 -11 -9Z" fill="' + farbe + '"/>' +
+      '<path d="M-7 -12 Q-6 -18 0 -19" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="-4.5" cy="-15" r="1.8" fill="#fff"/><circle cx="3" cy="-17.5" r="1.4" fill="#fff"/><circle cx="5.5" cy="-12" r="1.7" fill="#fff"/></g>';
+  }
+  function stern(x, y, r, farbe) {
+    var p = [];
+    for (var i = 0; i < 10; i++) {
+      var w = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r;
+      p.push((x + Math.cos(w) * rr).toFixed(1) + "," + (y + Math.sin(w) * rr).toFixed(1));
+    }
+    return '<polygon points="' + p.join(" ") + '" fill="' + farbe + '"/>';
+  }
+
+  // Zeichnet einen Ort in einer 120×140-Zelle. i: 0 Wiese, 1 Pilzhain, 2 Sternensee
+  function ortSvg(i, aktiv, px) {
+    var clip = px + "c" + i, himmel = px + "h" + i;
+    var s = '<defs><clipPath id="' + clip + '"><rect x="3" y="3" width="114" height="134" rx="16"/></clipPath>';
+    var b = "";
+    if (i === 0) {
+      s += '<linearGradient id="' + himmel + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f2"/><stop offset="1" stop-color="#fff1c4"/></linearGradient></defs>' +
+        '<g clip-path="url(#' + clip + ')"><rect width="120" height="140" fill="url(#' + himmel + ')"/>' +
+        '<circle cx="94" cy="30" r="15" fill="#fff6d0" opacity=".6"/><circle cx="94" cy="30" r="9" fill="#ffd970"/>' +
+        '<path d="M14 36 q6 -7 13 -2 q7 -4 11 3 q-12 3 -24 -1z" fill="#fff" opacity=".85"/>' +
+        '<path d="M0 84 Q30 66 64 78 T120 74 V140 H0Z" fill="#9fd08a"/>' +
+        '<path d="M0 104 Q60 88 120 102 V140 H0Z" fill="#6db35f"/>' +
+        '<path d="M10 128 l3 -9 l2 9 M30 134 l2 -8 l3 8 M86 132 l2 -9 l3 9 M106 126 l2 -7 l2 7" stroke="#4c9147" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+      if (aktiv) {
+        var bl = [[18, 104, "#e8657a", 1], [34, 112, "#fff", 1.1], [52, 100, "#b58ae0", .9], [66, 114, "#ff9c5b", 1.15], [84, 104, "#e8657a", 1],
+          [100, 112, "#fff", 1], [26, 92, "#ff9c5b", .7], [76, 90, "#b58ae0", .7], [44, 122, "#e8657a", 1.2], [92, 124, "#b58ae0", 1.1]];
+        bl.forEach(function (f, k) { b += teil(blume(f[0], f[1], f[2], f[3]), k * 0.07); });
+        b += teil('<g transform="translate(46 58)"><g class="flügel"><path d="M0 0 q-9 -9 -10 1 q4 5 10 -1z M0 0 q9 -9 10 1 q-4 5 -10 -1z" fill="#ffb14a"/><path d="M0 0 q-6 5 -5 9 q4 -2 5 -9z M0 0 q6 5 5 9 q-4 -2 -5 -9z" fill="#f28a3c"/></g><path d="M0 -4 V4" stroke="#5b3a1e" stroke-width="1.6" stroke-linecap="round"/></g>', 0.75);
+      }
+    } else if (i === 1) {
+      s += '<linearGradient id="' + himmel + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6ecc3"/><stop offset="1" stop-color="#a7d19a"/></linearGradient></defs>' +
+        '<g clip-path="url(#' + clip + ')"><rect width="120" height="140" fill="url(#' + himmel + ')"/>' +
+        '<path d="M20 10 L36 52 H28 L42 86 H-2 L12 52 H4Z" fill="#3b6f4b"/><rect x="17" y="86" width="6" height="12" fill="#6b3f22"/>' +
+        '<path d="M98 4 L116 50 H107 L122 88 H74 L89 50 H80Z" fill="#2f6340"/><rect x="95" y="88" width="6" height="12" fill="#6b3f22"/>' +
+        '<path d="M60 30 L70 56 H65 L74 78 H46 L55 56 H50Z" fill="#4f8a5c" opacity=".8"/>' +
+        '<path d="M0 98 Q60 84 120 98 V140 H0Z" fill="#4f8a5c"/>' +
+        '<path d="M0 116 Q60 106 120 118 V140 H0Z" fill="#3f7a4a"/>' +
+        '<rect x="52" y="100" width="16" height="12" rx="2" fill="#8a5a34"/><ellipse cx="60" cy="100" rx="8" ry="3" fill="#c9a66b"/><ellipse cx="60" cy="100" rx="4" ry="1.4" fill="none" stroke="#8a5a34" stroke-width=".9"/>';
+      if (aktiv) {
+        var pz = [[26, 120, 1.05, "#d8402f"], [42, 126, .65, "#d8402f"], [84, 122, 1, "#e0893a"], [100, 130, .6, "#d8402f"], [60, 98, .55, "#e0893a"], [12, 132, .55, "#e0893a"], [70, 132, .75, "#d8402f"]];
+        pz.forEach(function (p, k) { b += teil(pilz(p[0], p[1], p[2], p[3]), k * 0.08); });
+        b += teil('<circle cx="38" cy="78" r="2" fill="#fff3a0" class="funkeln"/><circle cx="82" cy="70" r="1.6" fill="#fff3a0" class="funkeln" style="animation-delay:-1s"/><circle cx="58" cy="62" r="1.4" fill="#fff3a0" class="funkeln" style="animation-delay:-1.8s"/>', 0.6);
+      }
+    } else {
+      s += '<linearGradient id="' + himmel + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3d6b"/><stop offset=".6" stop-color="#7a6aa8"/><stop offset="1" stop-color="#f0b98a"/></linearGradient></defs>' +
+        '<g clip-path="url(#' + clip + ')"><rect width="120" height="140" fill="url(#' + himmel + ')"/>' +
+        '<path d="M0 86 Q24 66 50 80 Q78 62 120 82 V140 H0Z" fill="#2f5a4a"/>' +
+        '<path d="M0 100 Q60 92 120 100 V140 H0Z" fill="#3f7a4a"/>' +
+        '<ellipse cx="60" cy="114" rx="50" ry="14" fill="#4b6fa0"/>' +
+        '<ellipse cx="60" cy="112" rx="40" ry="8" fill="#6a8fc0" opacity=".55"/>' +
+        '<path d="M46 112 h28 M52 117 h16" stroke="#cfe0f5" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>' +
+        '<path d="M8 128 q2 -16 0 -24 M13 130 q0 -14 4 -22 M106 128 q-2 -14 2 -22 M112 130 q0 -12 -3 -20" stroke="#2a5a3c" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="17" cy="107" rx="1.8" ry="4" fill="#6b3f22"/><ellipse cx="109" cy="107" rx="1.8" ry="4" fill="#6b3f22"/>';
+      if (aktiv) {
+        b += teil('<path d="M92 16 a11 11 0 1 0 8 19 a9 9 0 1 1 -8 -19z" fill="#fff2b8"/>', 0);
+        var st = [[20, 22, 4.5], [44, 14, 3.2], [64, 30, 5], [30, 48, 3], [80, 50, 3.6], [108, 52, 2.8], [52, 56, 2.4], [12, 64, 2.6]];
+        st.forEach(function (p, k) {
+          b += teil('<g class="funkeln" style="animation-delay:-' + (k * 0.4).toFixed(1) + 's">' + stern(p[0], p[1], p[2], "#ffd970") + "</g>", 0.1 + k * 0.07);
+        });
+        b += teil('<g opacity=".7">' + stern(42, 114, 2.2, "#ffe9a0") + stern(72, 110, 2.8, "#ffe9a0") + stern(84, 118, 1.8, "#ffe9a0") + "</g>", 0.75);
+      }
+    }
+    return s + '<g class="belohnung">' + b + "</g></g>" +
+      '<rect x="3" y="3" width="114" height="134" rx="16" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>';
+  }
+
+  /* ---------- Widos Haus ---------- */
+  function bauStand(orte) {
+    return Math.max(0, Math.min(3, orte.filter(function (o) { return o.aktiv; }).length));
+  }
+
+  var WIDO_STANDARD = {
+    start: [
+      "Ich habe noch kein Zuhause. Lies mit mir, dann baue ich mir ein Haus!",
+      "Die Holzwände und die Tür stehen! Lies weiter, dann bekommt mein Haus ein Dach.",
+      "Mein rotes Dach ist fertig! Noch eine Stufe, dann kann ich einziehen.",
+      "Mein Haus ist fertig und ich wohne jetzt hier. Danke! Lies gern weiter mit mir."
+    ],
+    ende: [
+      "Toll gelesen! Bald fange ich an zu bauen.",
+      "Hurra! Die Holzwände und die Tür stehen!",
+      "Juhu! Mein Haus hat jetzt ein rotes Dach!",
+      "Das Fenster leuchtet – ich ziehe ein! Danke, dass du mir geholfen hast!"
+    ]
+  };
+  function widoTexte(n) {
+    var r = null;
+    if (typeof window.widoText === "function") {
+      try { r = window.widoText(n); } catch (e) { console.warn("Wortwichtel: widoText() aus wido.js ist fehlgeschlagen.", e); }
+    }
+    r = r && typeof r === "object" ? r : {};
+    return {
+      start: typeof r.start === "string" && r.start.trim() ? r.start.trim() : WIDO_STANDARD.start[n],
+      ende: typeof r.ende === "string" && r.ende.trim() ? r.ende.trim() : WIDO_STANDARD.ende[n]
+    };
+  }
+
+  function tanne(x, y, h, farbe) {
+    var w = h * 0.42;
+    return '<path d="M' + x + " " + (y - h) + " L" + (x + w * 0.7) + " " + (y - h * 0.5) + " H" + (x + w * 0.4) +
+      " L" + (x + w) + " " + (y - h * 0.12) + " H" + (x - w) + " L" + (x - w * 0.4) + " " + (y - h * 0.5) +
+      " H" + (x - w * 0.7) + ' Z" fill="' + farbe + '"/>' +
+      '<rect x="' + (x - 2.5) + '" y="' + (y - h * 0.12) + '" width="5" height="' + (h * 0.12) + '" fill="#6b3f22"/>';
+  }
+  function holzScheibe(x, y) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#e2bd85" stroke="#8a5a34" stroke-width="1.6"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="2" fill="none" stroke="#b98652" stroke-width=".9"/>';
+  }
+  var MINI_WIDO =
+    '<g transform="translate(180 101) scale(1.15)">' +
+    '<ellipse cx="0" cy="0" rx="7" ry="1.6" fill="#000" opacity=".25"/>' +
+    '<path d="M-6 -1 Q-7 -12 0 -13 Q7 -12 6 -1Z" fill="#3f7d4e"/>' +
+    '<path class="winken" d="M5 -9 Q10 -12 10 -17" stroke="#3f7d4e" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M-5 -14 Q-5 -6 0 -4 Q5 -6 5 -14Z" fill="#f7f3ea"/>' +
+    '<ellipse cx="0" cy="-15" rx="5" ry="4" fill="#f6d0ad"/>' +
+    '<circle cx="-1.9" cy="-15.6" r=".8" fill="#2a2620"/><circle cx="1.9" cy="-15.6" r=".8" fill="#2a2620"/>' +
+    '<circle cx="0" cy="-13.6" r="1.3" fill="#e9876f"/>' +
+    '<path d="M-6 -17 Q-4 -26 2 -29 Q6 -30 9 -28 Q5 -26 5 -22 Q6 -19 6 -17Z" fill="#d8402f"/>' +
+    '<path d="M-6.5 -17 Q0 -19 6.5 -17 V-15.6 Q0 -17.6 -6.5 -15.6Z" fill="#a82c20"/>' +
+    '<circle cx="9" cy="-28" r="1.5" fill="#f7f3ea"/></g>';
+
+  var BAU_NAMEN = ["Bauplatz mit Holzstapel", "Holzwände mit Tür", "Holzhaus mit rotem Dach", "Fertiges Haus mit leuchtendem Fenster, Wido wohnt jetzt hier"];
+
+  // n: Bauzustand 0–3, neu: Teil, der gerade wächst (0 = keiner)
+  function hausSvg(n, neu, px, viewBox) {
+    n = Math.max(0, Math.min(3, n));
+    var h = px + "hh", g = px + "hg", c = px + "hc";
+    return '<svg class="wald-svg haus-svg" viewBox="' + viewBox + '" data-bau="' + n + '" data-neu="' + neu + '" role="img" aria-label="Widos Zuhause: ' + BAU_NAMEN[n] + '">' +
+      '<defs><linearGradient id="' + h + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0ee"/><stop offset="1" stop-color="#fff2cc"/></linearGradient>' +
+      '<radialGradient id="' + g + '"><stop offset="0" stop-color="#ffe88a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe88a" stop-opacity="0"/></radialGradient>' +
+      '<clipPath id="' + c + '"><rect x="2" y="2" width="356" height="116" rx="16"/></clipPath></defs>' +
+      '<g clip-path="url(#' + c + ')">' +
+      '<rect width="360" height="120" fill="url(#' + h + ')"/>' +
+      '<path d="M250 26 q6 -7 13 -2 q7 -4 11 3 q-12 3 -24 -1z M70 20 q5 -6 11 -2 q6 -3 9 3 q-10 2 -20 -1z" fill="#fff" opacity=".85"/>' +
+      '<path d="M0 72 Q60 52 120 66 T240 60 T360 68 V120 H0Z" fill="#a9d39a"/>' +
+      tanne(22, 100, 70, "#3b6f4b") + tanne(54, 98, 52, "#4f8a5c") + tanne(84, 96, 34, "#5f9a6a") +
+      tanne(300, 96, 40, "#5f9a6a") + tanne(328, 98, 58, "#4f8a5c") + tanne(350, 100, 74, "#3b6f4b") +
+      '<path d="M0 96 Q180 84 360 96 V120 H0Z" fill="#6db35f"/>' +
+      '<path d="M0 110 Q180 102 360 110 V120 H0Z" fill="#5a9e52"/>' +
+      pilz(70, 108, 0.55, "#d8402f") + pilz(80, 111, 0.38, "#e0893a") +
+      blume(274, 98, "#b58ae0", 0.7) + blume(286, 94, "#e8657a", 0.8) + blume(298, 99, "#fff", 0.7) +
+
+      /* 0: Bauplatz */
+      '<g class="nur-0">' +
+      '<path d="M150 100 L210 100 L204 91 L156 91Z" fill="#c9a66b" opacity=".55" stroke="#fffaf0" stroke-width="1" stroke-dasharray="3 2"/>' +
+      '<path d="M150 100 v-8 M210 100 v-8 M156 91 v-7 M204 91 v-7" stroke="#7a4b2a" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M150 93 L156 85 L204 85 L210 93" stroke="#f3c25b" stroke-width=".9" fill="none"/>' +
+      '<rect x="162" y="94" width="34" height="3.4" rx="1" fill="#b98652"/>' +
+      '<rect x="166" y="89" width="30" height="3.4" rx="1" fill="#a8703f" transform="rotate(-8 181 90)"/>' +
+      '<g transform="translate(228 100)"><rect x="-1.5" y="-18" width="3" height="18" fill="#7a4b2a"/>' +
+      '<rect x="-17" y="-25" width="34" height="11" rx="2" fill="#e2bd85" stroke="#7a4b2a" stroke-width="1"/>' +
+      '<text x="0" y="-17.4" text-anchor="middle" font-size="6.4" font-weight="800" fill="#4a2c19" style="font-family:inherit">Bauplatz</text></g>' +
+      "</g>" +
+
+      /* Holzstapel (bis Wido einzieht) */
+      '<g class="holz">' + holzScheibe(114, 95) + holzScheibe(124, 95) + holzScheibe(134, 95) +
+      holzScheibe(119, 86.5) + holzScheibe(129, 86.5) + holzScheibe(124, 78) + "</g>" +
+
+      /* 1: Holzwände mit Tür */
+      '<g class="bau-1">' +
+      '<path d="M172 100 Q166 110 158 120 H202 Q194 110 188 100Z" fill="#d9c28c" opacity=".8"/>' +
+      '<rect x="150" y="60" width="60" height="40" fill="#b07a45"/>' +
+      '<path d="M150 68 H210 M150 76 H210 M150 84 H210 M150 92 H210" stroke="#8a5a34" stroke-width="1.2"/>' +
+      '<rect x="147" y="58" width="5" height="42" rx="1.5" fill="#7a4b2a"/><rect x="208" y="58" width="5" height="42" rx="1.5" fill="#7a4b2a"/>' +
+      '<path d="M171 100 V83 a9 9 0 0 1 18 0 V100Z" fill="#6b3f22"/>' +
+      '<path d="M177 76 V100 M183 76 V100" stroke="#55301a" stroke-width="1"/>' +
+      '<circle cx="185.5" cy="91" r="1.4" fill="#f3c25b"/>' +
+      '<rect x="167" y="99" width="26" height="3" rx="1.5" fill="#8f949a"/>' +
+      '<circle class="vor-3" cx="160.5" cy="76" r="6.5" fill="#3d2c20" stroke="#7a4b2a" stroke-width="2"/>' +
+      "</g>" +
+
+      /* 2: rotes Dach mit Schornstein */
+      '<g class="bau-2">' +
+      '<rect x="196" y="26" width="9" height="18" fill="#8a5a34"/><rect x="194" y="24" width="13" height="4" rx="1" fill="#6b3f22"/>' +
+      '<path d="M138 64 Q142 28 180 22 Q218 28 222 64 Q180 57 138 64Z" fill="#d8402f"/>' +
+      '<path d="M138 64 Q180 57 222 64 Q222 68 218 68 Q180 61 142 68 Q138 68 138 64Z" fill="#a82c20"/>' +
+      '<path d="M150 50 Q156 34 174 28" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="164" cy="44" r="3.6" fill="#fff"/><circle cx="188" cy="34" r="3" fill="#fff"/><circle cx="204" cy="50" r="3.4" fill="#fff"/>' +
+      '<circle cx="178" cy="52" r="2.2" fill="#fff"/><circle cx="150" cy="58" r="2" fill="#fff"/>' +
+      "</g>" +
+
+      /* 3: Fenster leuchtet, Laterne, Rauch, Wido wohnt hier */
+      '<g class="bau-3">' +
+      '<circle cx="160.5" cy="76" r="16" fill="url(#' + g + ')"/>' +
+      '<circle cx="160.5" cy="76" r="6.5" fill="#ffd970" stroke="#7a4b2a" stroke-width="2"/>' +
+      '<path d="M160.5 69.5 V82.5 M154 76 H167" stroke="#7a4b2a" stroke-width="1.4"/>' +
+      '<circle cx="199" cy="74" r="8" fill="url(#' + g + ')"/>' +
+      '<path d="M199 66 v4" stroke="#55301a" stroke-width="1"/><rect x="196" y="70" width="6" height="8" rx="1.5" fill="#ffd970" stroke="#55301a" stroke-width="1"/>' +
+      '<circle class="rauch" cx="200.5" cy="19" r="3" fill="#fff"/>' +
+      '<circle class="rauch" cx="200.5" cy="19" r="3" fill="#fff" style="animation-delay:-1s"/>' +
+      '<circle class="rauch" cx="200.5" cy="19" r="3" fill="#fff" style="animation-delay:-2s"/>' +
+      MINI_WIDO +
+      "</g>" +
+      "</g>" +
+      '<rect x="2" y="2" width="356" height="116" rx="16" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>' +
+      "</svg>";
+  }
+
+  /* ---------- Wichteldorf ---------- */
+  var DORF_STANDARD = [
+    { name: "Wido", geschichte: "Ich bin Wido. Lange habe ich unter einem Farnblatt geschlafen. Dann hast du mit mir gelesen, und Brett für Brett ist mein Haus gewachsen. Jetzt schaue ich jeden Abend aus meinem runden Fenster.",
+      moebel: [
+        { name: "Lesesessel", text: "Mein neuer Lesesessel ist rot und weich. Ich kuschle mich hinein und lese, bis mir die Augen zufallen. Manchmal setzt sich ein Eichhörnchen auf die Lehne und liest mit." },
+        { name: "Bücherregal", text: "Endlich habe ich ein Bücherregal! Ich stelle meine Lieblingsbücher hinein: dicke, dünne und bunte. Jeden Tag suche ich mir ein neues aus." }] },
+    { name: "Mina", geschichte: "Ich bin Mina. Ich habe gehört, dass in diesem Wald so fleißig gelesen wird. Da habe ich meinen Rucksack gepackt und bin hergezogen. Mein Steinhaus hat ein blaues Dach und eine runde Tür.",
+      moebel: [
+        { name: "Werktisch", text: "An meinem Werktisch baue ich Vogelhäuser und kleine Boote. Ich klopfe und säge den ganzen Tag. Wido sagt, man hört mich bis zum Sternensee." },
+        { name: "Hocker", text: "Diesen Hocker habe ich selbst gebaut. Wenn ich vom Werkeln müde bin, setze ich mich darauf und trinke einen warmen Pilztee." }] },
+    { name: "Fino", geschichte: "Ich bin Fino, der Kleinste im Dorf. Ich wohne in einem alten Baumstumpf mit Moos auf dem Dach. Als Wido und Mina mich gerufen haben, bin ich sofort eingezogen.",
+      moebel: [
+        { name: "Bett", text: "Mein Bett ist blau mit bunten Flicken. Mein Teddy schläft neben mir. Ich träume davon, über den ganzen Wald zu fliegen." },
+        { name: "Nachttisch", text: "Auf meinem Nachttisch steht eine kleine Kerze. Sie leuchtet, wenn ich abends noch lese. So bin ich nie allein im Dunkeln." }] }
+  ];
+  function text(v, d) { return typeof v === "string" && v.trim() ? v.trim() : d; }
+  function dorfDaten() {
+    var roh = Array.isArray(window.dorf) ? window.dorf : [];
+    return DORF_STANDARD.map(function (st, i) {
+      var o = roh[i] && typeof roh[i] === "object" ? roh[i] : {};
+      var m = Array.isArray(o.moebel) ? o.moebel : [];
+      return {
+        name: text(o.name, st.name),
+        geschichte: text(o.geschichte, st.geschichte),
+        moebel: st.moebel.map(function (sm, j) {
+          var x = m[j] && typeof m[j] === "object" ? m[j] : {};
+          return { name: text(x.name, sm.name), text: text(x.text, sm.text) };
+        })
+      };
+    });
+  }
+  function dorfRunden() {
+    var r = Math.floor(Number(speicher.lesen("dorfRunden", 0)));
+    return isFinite(r) ? Math.max(0, Math.min(8, r)) : 0;
+  }
+  // k: 1–8 → Gewinn-Bezeichnung (0/3/6 Einzug, sonst Möbel)
+  function gewinnName(d, k) {
+    var i = Math.floor(k / 3), slot = k % 3;
+    return slot === 0 ? d[i].name + " zieht ins Dorf" : d[i].moebel[slot - 1].name + " für " + d[i].name;
+  }
+  function zielText(r) {
+    if (r >= 8) return "Das Wichteldorf ist komplett! Alle drei wohnen hier, mit allen Möbeln.";
+    return "Nächstes Ziel: " + gewinnName(dorfDaten(), r + 1) + ". Schaffe dafür eine Stufe bis zum Ende.";
+  }
+
+  var AUSSEHEN = [
+    { mütze: "#d8402f", band: "#a82c20", kittel: "#3f7d4e", bart: true },
+    { mütze: "#8a5cc2", band: "#6a3f9e", kittel: "#e8a83a", zöpfe: true, haar: "#8a4b2a" },
+    { mütze: "#3d7fc4", band: "#2b5f99", kittel: "#e0893a", haar: "#c0662f", sprossen: true, spiegeln: true }
+  ];
+  function gnom(x, y, s, a, winken, klasse) {
+    var hut = '<path d="M-6 -17 Q-4 -26 2 -29 Q6 -30 9 -28 Q5 -26 5 -22 Q6 -19 6 -17Z" fill="' + a.mütze + '"/>' +
+      '<path d="M-6.5 -17 Q0 -19 6.5 -17 V-15.6 Q0 -17.6 -6.5 -15.6Z" fill="' + a.band + '"/>' +
+      '<circle cx="9" cy="-28" r="1.5" fill="#f7f3ea"/>';
+    if (a.spiegeln) hut = '<g transform="scale(-1 1)">' + hut + "</g>";
+    var arm = 'stroke="' + a.kittel + '" stroke-width="2.6" fill="none" stroke-linecap="round"';
+    return '<g' + (klasse ? ' class="' + klasse + '"' : "") + '><g transform="translate(' + x + " " + y + ") scale(" + s + ')">' +
+      '<ellipse cx="0" cy="0" rx="7" ry="1.6" fill="#000" opacity=".22"/>' +
+      '<path d="M-6 -1 Q-7 -12 0 -13 Q7 -12 6 -1Z" fill="' + a.kittel + '"/>' +
+      '<path d="M-5 -10 Q-8 -7 -7 -4" ' + arm + "/>" +
+      (winken ? '<path class="winken" d="M5 -9 Q10 -12 10 -17" ' + arm + "/>" : '<path d="M5 -10 Q8 -7 7 -4" ' + arm + "/>") +
+      (a.zöpfe ? '<path d="M-4.6 -15 Q-7.5 -10 -6.5 -6 M4.6 -15 Q7.5 -10 6.5 -6" stroke="' + a.haar + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="-6.5" cy="-6" r="1.3" fill="' + a.mütze + '"/><circle cx="6.5" cy="-6" r="1.3" fill="' + a.mütze + '"/>' : "") +
+      (a.bart ? '<path d="M-5 -14 Q-5 -6 0 -4 Q5 -6 5 -14Z" fill="#f7f3ea"/>' : "") +
+      '<ellipse cx="0" cy="-15" rx="5" ry="4" fill="#f6d0ad"/>' +
+      '<circle cx="-1.9" cy="-15.6" r=".8" fill="#2a2620"/><circle cx="1.9" cy="-15.6" r=".8" fill="#2a2620"/>' +
+      '<circle cx="0" cy="-13.8" r="' + (a.bart ? 1.3 : 1) + '" fill="#e9876f"/>' +
+      (a.bart ? "" : '<path d="M-1.6 -12.2 Q0 -11 1.6 -12.2" stroke="#8a2f26" stroke-width=".7" fill="none" stroke-linecap="round"/>') +
+      (a.sprossen ? '<circle cx="-3.2" cy="-13.6" r=".45" fill="#c9764f"/><circle cx="-2.3" cy="-12.7" r=".45" fill="#c9764f"/><circle cx="3.2" cy="-13.6" r=".45" fill="#c9764f"/><circle cx="2.3" cy="-12.7" r=".45" fill="#c9764f"/>' : "") +
+      (a.haar ? '<path d="M-5 -16.6 q2.5 ' + (a.zöpfe ? "2.4 5 1.2 q2.5 1.2 5 -1.2" : "2 5 0 q2.5 2 5 0") + ' V-17.6 H-5Z" fill="' + a.haar + '"/>' : "") +
+      hut + "</g></g>";
+  }
+
+  // Haus im Dorf (120×110). frei = Bewohner ist eingezogen
+  function dorfHausSvg(i, frei, px) {
+    var glow = px + "g" + i;
+    var himmel = i === 2 ? "#d4cdee" : i === 1 ? "#d3ecf3" : "#cfe8f0";
+    var s = '<svg class="dorf-svg" viewBox="0 0 120 110" aria-hidden="true">' +
+      '<defs><radialGradient id="' + glow + '"><stop offset="0" stop-color="#ffe88a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe88a" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="120" height="110" fill="' + himmel + '"/>' +
+      '<path d="M0 80 Q60 68 120 80 V110 H0Z" fill="#8cc47a"/>' +
+      '<path d="M0 96 Q60 90 120 96 V110 H0Z" fill="#6db35f"/>';
+    if (!frei) {
+      return s + '<path d="M34 92 V56 L60 30 L86 56 V92Z" fill="#fffaf0" fill-opacity=".25" stroke="#fffaf0" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<g transform="translate(60 98)"><rect x="-1.5" y="-14" width="3" height="14" fill="#7a4b2a"/>' +
+        '<rect x="-19" y="-23" width="38" height="11" rx="2" fill="#e2bd85" stroke="#7a4b2a" stroke-width="1"/>' +
+        '<text x="0" y="-15.3" text-anchor="middle" font-size="6.6" font-weight="800" fill="#4a2c19" style="font-family:inherit">Noch frei</text></g></svg>';
+    }
+    if (i === 0) {
+      s += tanne(14, 92, 40, "#4f8a5c") +
+        '<path d="M54 92 Q51 100 46 110 H74 Q69 100 66 92Z" fill="#d9c28c" opacity=".8"/>' +
+        '<rect x="36" y="54" width="48" height="38" fill="#b07a45"/>' +
+        '<path d="M36 62 H84 M36 70 H84 M36 78 H84 M36 86 H84" stroke="#8a5a34" stroke-width="1"/>' +
+        '<rect x="34" y="52" width="4" height="40" rx="1.2" fill="#7a4b2a"/><rect x="82" y="52" width="4" height="40" rx="1.2" fill="#7a4b2a"/>' +
+        '<path d="M53 92 V79 a7 7 0 0 1 14 0 V92Z" fill="#6b3f22"/><circle cx="64" cy="86" r="1.1" fill="#f3c25b"/>' +
+        '<circle cx="45" cy="68" r="11" fill="url(#' + glow + ')"/><circle cx="45" cy="68" r="5" fill="#ffd970" stroke="#7a4b2a" stroke-width="1.6"/>' +
+        '<path d="M45 63 V73 M40 68 H50" stroke="#7a4b2a" stroke-width="1.1"/>' +
+        '<rect x="70" y="16" width="7" height="18" fill="#8a5a34"/>' +
+        '<path d="M26 58 Q30 26 60 20 Q90 26 94 58 Q60 52 26 58Z" fill="#d8402f"/>' +
+        '<path d="M26 58 Q60 52 94 58 Q94 62 90 62 Q60 56 30 62 Q26 62 26 58Z" fill="#a82c20"/>' +
+        '<circle cx="44" cy="40" r="3.2" fill="#fff"/><circle cx="64" cy="30" r="2.6" fill="#fff"/><circle cx="78" cy="44" r="3" fill="#fff"/><circle cx="56" cy="46" r="2" fill="#fff"/>' +
+        gnom(100, 98, 1.15, AUSSEHEN[0], true);
+    } else if (i === 1) {
+      s += '<circle cx="100" cy="20" r="8" fill="#ffd970"/>' +
+        '<rect x="34" y="56" width="52" height="36" rx="3" fill="#cfc8bb"/>' +
+        '<g fill="#b5ad9f"><ellipse cx="42" cy="64" rx="5" ry="3"/><ellipse cx="56" cy="62" rx="6" ry="3"/><ellipse cx="80" cy="84" rx="4" ry="3"/>' +
+        '<ellipse cx="40" cy="84" rx="5" ry="3"/><ellipse cx="46" cy="89" rx="4" ry="2.4"/><ellipse cx="78" cy="89" rx="5" ry="2.4"/></g>' +
+        '<path d="M28 60 L60 26 L92 60Z" fill="#4b7fb8"/>' +
+        '<path d="M38 50 H82 M46 41 H74 M53 33 H67" stroke="#3a6699" stroke-width="1.4"/>' +
+        '<rect x="26" y="59" width="68" height="4" rx="1.5" fill="#3a6699"/>' +
+        '<path d="M52 92 V78 a8 8 0 0 1 16 0 V92Z" fill="#2f7d7a"/><circle cx="65" cy="85" r="1.1" fill="#f3c25b"/>' +
+        '<rect x="72" y="66" width="11" height="10" rx="1.5" fill="#ffe9a0" stroke="#7a4b2a" stroke-width="1.4"/>' +
+        '<path d="M77.5 66 V76 M72 71 H83" stroke="#7a4b2a" stroke-width="1"/>' +
+        '<rect x="71" y="76" width="13" height="3.5" rx="1" fill="#8a5a34"/>' +
+        '<circle cx="74" cy="75" r="1.6" fill="#e8657a"/><circle cx="77.5" cy="74.6" r="1.6" fill="#f3c25b"/><circle cx="81" cy="75" r="1.6" fill="#e8657a"/>' +
+        '<rect x="37" y="67" width="12" height="9" rx="1.5" fill="#e2bd85" stroke="#7a4b2a" stroke-width="1"/>' +
+        '<path d="M41 74.5 l4 -4" stroke="#5a3620" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<rect x="43.5" y="68" width="4.4" height="2.4" rx=".6" fill="#6b6f75" transform="rotate(45 45.7 69.2)"/>' +
+        gnom(20, 98, 1.15, AUSSEHEN[1], true);
+    } else {
+      s += '<path d="M100 10 a8 8 0 1 0 7 13 a6.5 6.5 0 1 1 -7 -13z" fill="#fff2b8"/>' +
+        stern(18, 16, 2.4, "#fff2b8") + stern(34, 9, 1.8, "#fff2b8") + stern(82, 14, 1.6, "#fff2b8") +
+        '<path d="M34 92 Q31 66 38 46 H82 Q89 66 86 92Z" fill="#8a5a34"/>' +
+        '<path d="M44 54 Q42 70 45 90 M76 54 Q79 70 75 90" stroke="#6b3f22" stroke-width="1.4" fill="none"/>' +
+        '<path d="M34 92 q-6 0 -9 3 h14z M86 92 q6 0 9 3 h-14z" fill="#7a4b2a"/>' +
+        '<ellipse cx="60" cy="46" rx="22" ry="6" fill="#d9b07a"/>' +
+        '<ellipse cx="60" cy="46" rx="14" ry="3.6" fill="none" stroke="#b98652" stroke-width="1"/>' +
+        '<path d="M34 46 q2 -12 14 -10 q6 -10 16 -4 q12 -6 18 6 q8 2 6 10 Q60 52 34 46Z" fill="#5fa564"/>' +
+        '<path d="M40 40 q4 -5 9 -4 M66 31 q5 -2 9 2" stroke="#8cc265" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+        pilz(72, 36, 0.45, "#d8402f") +
+        '<path d="M52 92 V80 a8 8 0 0 1 16 0 V92Z" fill="#4a2c19"/><circle cx="65" cy="86" r="1.1" fill="#f3c25b"/>' +
+        '<circle cx="72" cy="64" r="10" fill="url(#' + glow + ')"/><circle cx="72" cy="64" r="5" fill="#ffd970" stroke="#4a2c19" stroke-width="1.6"/>' +
+        '<circle cx="46" cy="70" r="3.5" fill="#ffd970" stroke="#4a2c19" stroke-width="1.3"/>' +
+        gnom(101, 98, 1.05, AUSSEHEN[2], true);
+    }
+    return s + "</svg>";
+  }
+
+  // Möbel im Zimmer (320×170): [Bewohner][Möbel]
+  function bücher() {
+    var f = ["#d8402f", "#4b7fb8", "#f3c25b", "#3f9b5a", "#b58ae0", "#e0893a"], s = "";
+    [86, 116, 146].forEach(function (boden, reihe) {
+      var x = 225;
+      for (var k = 0; k < 8; k++) {
+        var w = 5 + ((k + reihe) % 3) * 1.5, h = 17 + ((k * 7 + reihe * 3) % 7);
+        if (x + w > 283) break;
+        s += '<rect x="' + x + '" y="' + (boden - h) + '" width="' + w + '" height="' + h + '" rx="1" fill="' + f[(k + reihe * 2) % 6] + '"/>';
+        x += w + 1.2;
+      }
+    });
+    return s;
+  }
+  function möbelSvg(i, j, zg) {
+    if (i === 0 && j === 0) return '<rect x="38" y="92" width="64" height="44" rx="14" fill="#c0503a"/>' +
+      '<rect x="54" y="100" width="32" height="16" rx="6" fill="#f3c25b"/>' +
+      '<rect x="34" y="118" width="72" height="22" rx="8" fill="#d8644a"/>' +
+      '<rect x="27" y="106" width="16" height="36" rx="7" fill="#a83f2d"/><rect x="97" y="106" width="16" height="36" rx="7" fill="#a83f2d"/>' +
+      '<rect x="36" y="142" width="5" height="9" rx="1" fill="#5a3620"/><rect x="99" y="142" width="5" height="9" rx="1" fill="#5a3620"/>' +
+      '<path d="M60 121 q5 -3 10 0 q5 -3 10 0 v4 q-5 -3 -10 0 q-5 -3 -10 0z" fill="#fffaf0" stroke="#7a4b2a" stroke-width=".8"/>';
+    if (i === 0) return '<rect x="218" y="54" width="72" height="97" rx="3" fill="#8a5a34"/><rect x="223" y="59" width="62" height="87" fill="#5a3620"/>' +
+      bücher() + '<rect x="223" y="86" width="62" height="4" fill="#8a5a34"/><rect x="223" y="116" width="62" height="4" fill="#8a5a34"/>' +
+      '<rect x="268" y="44" width="10" height="10" rx="2" fill="#c0662f"/>' +
+      '<path d="M273 44 q-6 -8 -2 -12 M273 44 q4 -9 8 -10" stroke="#3f9b5a" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    if (i === 1 && j === 0) return '<rect x="34" y="50" width="78" height="38" rx="3" fill="#d9b07a" stroke="#8a5a34" stroke-width="2"/>' +
+      '<rect x="44" y="57" width="3" height="22" rx="1" fill="#8a5a34"/><rect x="39" y="55" width="13" height="5" rx="1" fill="#6b6f75"/>' +
+      '<path d="M58 58 h22 l-2 12 h-20z" fill="#b9bec4"/><rect x="80" y="56" width="8" height="10" rx="2" fill="#c0503a"/>' +
+      '<rect x="98" y="56" width="4" height="10" rx="1.5" fill="#f3c25b"/><rect x="99.3" y="66" width="1.4" height="12" fill="#6b6f75"/>' +
+      '<rect x="26" y="108" width="94" height="9" rx="2" fill="#b07a45"/>' +
+      '<rect x="32" y="117" width="7" height="34" fill="#8a5a34"/><rect x="107" y="117" width="7" height="34" fill="#8a5a34"/><rect x="32" y="138" width="82" height="4" fill="#8a5a34"/>' +
+      '<rect x="50" y="94" width="16" height="14" fill="#e2bd85"/><path d="M47 95 L58 85 L69 95Z" fill="#4b7fb8"/><circle cx="58" cy="101" r="2.4" fill="#5a3620"/>' +
+      '<rect x="80" y="103" width="30" height="5" rx="1" fill="#d9b07a"/>';
+    if (i === 1) return '<path d="M234 124 L228 151 M266 124 L272 151 M244 126 L242 151 M256 126 L258 151" stroke="#8a5a34" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M231 140 H269" stroke="#7a4b2a" stroke-width="3"/>' +
+      '<ellipse cx="250" cy="122" rx="24" ry="7" fill="#c9a66b"/><ellipse cx="250" cy="120" rx="24" ry="6" fill="#d9b07a"/>' +
+      '<ellipse cx="250" cy="118.5" rx="15" ry="3.5" fill="#8a5cc2"/>' +
+      '<path d="M241 112 q0 -6 4 -6 h7 q4 0 4 6z" fill="#fffaf0" opacity="0"/>' +
+      '<rect x="280" y="138" width="16" height="13" rx="2" fill="#4b7fb8"/><path d="M283 138 v-3 h10 v3" stroke="#2b5f99" stroke-width="1.6" fill="none"/>';
+    if (i === 2 && j === 0) return '<rect x="20" y="86" width="14" height="65" rx="5" fill="#7a4b2a"/>' +
+      '<rect x="120" y="104" width="11" height="47" rx="4" fill="#7a4b2a"/>' +
+      '<rect x="24" y="124" width="104" height="16" rx="4" fill="#8a5a34"/>' +
+      '<rect x="32" y="110" width="94" height="18" rx="7" fill="#3d7fc4"/>' +
+      '<rect x="62" y="112" width="14" height="14" rx="2" fill="#f3c25b" opacity=".85"/><rect x="96" y="112" width="14" height="14" rx="2" fill="#e8657a" opacity=".85"/>' +
+      stern(86, 119, 3, "#fff") +
+      '<ellipse cx="46" cy="110" rx="13" ry="7" fill="#fffaf0"/>' +
+      '<circle cx="49" cy="102" r="5" fill="#c0803f"/><circle cx="45.5" cy="98" r="1.8" fill="#c0803f"/><circle cx="52.5" cy="98" r="1.8" fill="#c0803f"/>' +
+      '<circle cx="47.5" cy="101.5" r=".7" fill="#2a2620"/><circle cx="50.5" cy="101.5" r=".7" fill="#2a2620"/>';
+    return '<rect x="226" y="108" width="46" height="43" rx="3" fill="#b07a45"/><rect x="223" y="104" width="52" height="6" rx="2" fill="#8a5a34"/>' +
+      '<path d="M230 128 H268" stroke="#8a5a34" stroke-width="1.5"/><circle cx="249" cy="119" r="2" fill="#f3c25b"/><circle cx="249" cy="139" r="2" fill="#f3c25b"/>' +
+      '<circle cx="258" cy="90" r="15" fill="url(#' + zg + ')"/>' +
+      '<ellipse cx="258" cy="104" rx="8" ry="2" fill="#c9a66b"/><rect x="254" y="88" width="8" height="16" rx="1.5" fill="#fffaf0"/>' +
+      '<path d="M258 80 q3.5 4 0 8 q-3.5 -4 0 -8z" fill="#ffb14a"/>' +
+      '<rect x="230" y="99" width="16" height="5" rx="1" fill="#4b7fb8"/>';
+  }
+
+  var ZIMMER_FARBEN = [
+    { wand: "#f3dfb8", muster: "#e6cc9c", boden: "#b98652", fuge: "#9a6b3f", teppich: "#c0503a", fenster: "#bfe3f2" },
+    { wand: "#dbe5ec", muster: "#c3d1db", boden: "#a8a097", fuge: "#857d74", teppich: "#4b7fb8", fenster: "#bfe3f2" },
+    { wand: "#e4dbf2", muster: "#cfc2e8", boden: "#9a6b3f", fuge: "#7a4b2a", teppich: "#e0893a", fenster: "#3b4a7a" }
+  ];
+  var PLATZ = [{ x: 24, y: 88, w: 96, h: 62 }, { x: 216, y: 76, w: 80, h: 74 }];
+
+  // Zimmer eines Bewohners; neuTeil: null | "gnom" | 0 | 1
+  function zimmerSvg(i, r, neuTeil, px) {
+    var f = ZIMMER_FARBEN[i], zg = px + "zg", name = dorfDaten()[i].name, s = "", k;
+    s += '<svg class="dorf-svg zimmer-svg" viewBox="0 0 320 170" role="img" aria-label="Zimmer von ' + esc(name) + '">' +
+      '<defs><radialGradient id="' + zg + '"><stop offset="0" stop-color="#ffe88a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe88a" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="320" height="122" fill="' + f.wand + '"/>';
+    if (i === 0) for (k = 6; k < 320; k += 20) s += '<rect x="' + k + '" y="0" width="7" height="122" fill="' + f.muster + '" opacity=".6"/>';
+    if (i === 1) for (k = 0; k < 14; k++) s += '<ellipse cx="' + ((k * 47) % 320 + 10) + '" cy="' + (12 + (k * 29) % 100) + '" rx="12" ry="6" fill="' + f.muster + '"/>';
+    if (i === 2) for (k = 0; k < 12; k++) s += stern((k * 53) % 310 + 6, 10 + (k * 37) % 100, 3, f.muster);
+    s += '<path d="M138 64 V42 a22 22 0 0 1 44 0 V64Z" fill="' + f.fenster + '" stroke="#7a4b2a" stroke-width="4"/>' +
+      (i === 2
+        ? '<path d="M166 28 a6 6 0 1 0 5 9 a5 5 0 1 1 -5 -9z" fill="#fff2b8"/>' + stern(150, 36, 2, "#fff2b8") + stern(156, 52, 1.6, "#fff2b8")
+        : '<path d="M140 64 Q160 50 180 62 V64Z" fill="#8cc47a"/>' + tanne(152, 60, 18, "#4f8a5c")) +
+      '<path d="M160 22 V64 M138 46 H182" stroke="#7a4b2a" stroke-width="2.4"/>' +
+      '<rect x="132" y="63" width="56" height="5" rx="2" fill="#8a5a34"/>' +
+      '<rect y="118" width="320" height="5" fill="' + f.fuge + '"/>' +
+      '<rect y="122" width="320" height="48" fill="' + f.boden + '"/>' +
+      '<path d="M0 135 H320 M0 149 H320 M0 162 H320" stroke="' + f.fuge + '" stroke-width="1.2"/>' +
+      '<ellipse cx="165" cy="153" rx="72" ry="10" fill="' + f.teppich + '" opacity=".85"/>' +
+      '<ellipse cx="165" cy="153" rx="60" ry="7" fill="none" stroke="#fffaf0" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"/>';
+    [0, 1].forEach(function (j) {
+      if (r >= i * 3 + j + 1) {
+        var m = möbelSvg(i, j, zg);
+        s += neuTeil === j ? '<g class="wächst">' + m + "</g>" : m;
+      } else {
+        var p = PLATZ[j];
+        s += '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" rx="10" fill="#fffaf0" fill-opacity=".35" stroke="' + f.fuge + '" stroke-width="2" stroke-dasharray="5 4"/>' +
+          '<text x="' + (p.x + p.w / 2) + '" y="' + (p.y + p.h / 2 + 9) + '" text-anchor="middle" font-size="26" font-weight="800" fill="' + f.fuge + '" style="font-family:inherit">?</text>';
+      }
+    });
+    s += gnom(165, 152, 2.3, AUSSEHEN[i], true, neuTeil === "gnom" ? "wächst" : "");
+    return s + "</svg>";
+  }
+
+  function dorfAufbauen() {
+    var d = dorfDaten(), r = dorfRunden(), box = $("dorf-häuser");
+    $("dorf-stand").textContent = r + " / 8";
+    $("dorf-ziel").textContent = zielText(r);
+    box.innerHTML = "";
+    d.forEach(function (b, i) {
+      var frei = r >= i * 3;
+      var rest = i * 3 - r;
+      var unter = frei
+        ? Math.min(2, r - i * 3) + " / 2 Möbel"
+        : "Noch " + rest + (rest === 1 ? " Runde" : " Runden") + " bis zum Einzug";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dorf-haus";
+      btn.dataset.haus = i;
+      btn.disabled = !frei;
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", frei ? "Haus von " + b.name + " besuchen. " + unter + "." : "Noch freies Haus. " + unter + ".");
+      btn.innerHTML = dorfHausSvg(i, frei, "d") + "<b>" + (frei ? esc(b.name) : "Noch frei") + "</b><small>" + unter + "</small>";
+      btn.addEventListener("click", function () { zimmerZeigen(i); });
+      box.appendChild(btn);
+    });
+    $("zimmer").hidden = true;
+  }
+
+  function geschichteHtml(titel, inhalt, zu) {
+    return '<article class="geschichte' + (zu ? " zu" : "") + '"><h4>' + esc(titel) + "</h4><p>" + esc(inhalt) + "</p></article>";
+  }
+
+  function zimmerZeigen(i) {
+    var d = dorfDaten(), r = dorfRunden(), b = d[i];
+    if (r < i * 3) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".dorf-haus"), function (x) {
+      x.setAttribute("aria-pressed", String(Number(x.dataset.haus) === i));
+    });
+    $("zimmer-titel").textContent = "Zu Besuch bei " + b.name;
+    $("zimmer-bild").innerHTML = zimmerSvg(i, r, null, "z");
+    var html = geschichteHtml(b.name + " erzählt vom Einzug", b.geschichte);
+    b.moebel.forEach(function (m, j) {
+      var k = i * 3 + j + 1;
+      if (r >= k) html += geschichteHtml(m.name, m.text);
+      else html += geschichteHtml(m.name, k === r + 1 ? "Kommt mit der nächsten geschafften Runde." : "Noch " + (k - r) + " Runden, dann ist es da.", true);
+    });
+    $("zimmer-geschichten").innerHTML = html;
+    $("zimmer").hidden = false;
+    $("zimmer").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function dorfEndeHtml(gewinn) {
+    var d = dorfDaten(), r = dorfRunden();
+    if (gewinn.k) {
+      var k = gewinn.k, i = Math.floor(k / 3), slot = k % 3;
+      var erzählt = slot === 0 ? d[i].geschichte : d[i].moebel[slot - 1].text;
+      return zimmerSvg(i, r, slot === 0 ? "gnom" : slot - 1, "e") +
+        '<p class="wido-sagt">Neu im Wichteldorf: ' + esc(gewinnName(d, k)) + "</p>" +
+        '<p class="erzählung"><b>' + esc(d[i].name) + " erzählt:</b> " + esc(erzählt) + "</p>" +
+        '<p class="ziel">' + esc(zielText(r)) + "</p>";
+    }
+    return hausSvg(3, 0, "e", "100 10 150 110") +
+      '<p class="wido-sagt">' + esc(d[0].name) + ", " + esc(d[1].name) + " und " + esc(d[2].name) + " danken dir fürs Weiterlesen!</p>" +
+      '<p class="ziel">Das Wichteldorf ist komplett. Im Dorf kannst du alle Geschichten wieder lesen.</p>';
+  }
+
+  function waldAufbauen() {
+    var orte = waldDaten();
+    var gesehen = speicher.lesen("waldGesehen", [false, false, false]);
+    var svg = '<svg class="wald-svg" viewBox="0 0 360 140" role="img" aria-label="Zauberwald mit drei Orten">';
+    var html = "", anzahl = 0;
+    orte.forEach(function (o, i) {
+      var neu = o.aktiv && !gesehen[i];
+      if (o.aktiv) anzahl++;
+      svg += '<g transform="translate(' + (i * 120) + ' 0)"' + (neu ? ' class="neu"' : "") + ">" + ortSvg(i, o.aktiv, "w") + "</g>";
+      html += '<div class="ort' + (o.aktiv ? " aktiv" : "") + '"><b>' + esc(o.name) + "</b><small>" +
+        (o.aktiv ? esc(o.belohnung) : "Schaffe Stufe " + (i + 1)) + "</small></div>";
+      gesehen[i] = o.aktiv;
+    });
+    $("wald-bild").innerHTML = svg + "</svg>";
+    $("orte").innerHTML = html;
+    speicher.schreiben("waldGesehen", gesehen);
+
+    // Bauzustand = Anzahl verschiedener geschaffter Stufen (alte Speicherstände zählen mit)
+    var n = bauStand(orte);
+    $("wald-zähler").textContent = n + " / 3 gebaut";
+    var bauAlt = speicher.lesen("bauGesehen", null);
+    if (typeof bauAlt !== "number") bauAlt = n;
+    $("haus-bild").innerHTML = hausSvg(n, n > bauAlt ? n : 0, "s", "0 0 360 120");
+    speicher.schreiben("bauGesehen", n);
+    var r = dorfRunden();
+    $("dorf-auf").hidden = n < 3;
+    $("dorf-auf").textContent = "Wichteldorf besuchen ➜ " + r + " / 8";
+    if (aufgaben.length) {
+      var e = empfohleneStufe();
+      var hinweis = n < 3
+        ? (e ? "Tipp: Weiter geht es mit Stufe " + e + " (" + STUFEN[e].titel + "). " : "") + "Jede neu geschaffte Stufe baut mein Haus weiter."
+        : zielText(r);
+      $("start-blase").innerHTML = esc(widoTexte(n).start) + "<small>" + esc(hinweis) + "</small>";
+    }
+  }
+
+  function endeBelohnung(lv, n, neuGebaut, wiederholung, dorfGewinn) {
+    var o = waldDaten()[lv - 1];
+    if (dorfGewinn) {
+      $("ende-belohnung").innerHTML = dorfEndeHtml(dorfGewinn) +
+        "<p><b>" + esc(o.name) + ":</b> " + esc(o.aktiv ? o.belohnung : "Hier wächst bald etwas!") + "</p>";
+      return;
+    }
+    var text = neuGebaut || !wiederholung
+      ? widoTexte(n).ende
+      : (n >= 3
+        ? "Mein Haus ist schon fertig. Schön, dass du weiter mit mir übst!"
+        : "Diese Stufe hast du schon geschafft – heute baue ich nicht weiter. Mit einer neuen Stufe wächst mein Haus!");
+    $("ende-belohnung").innerHTML =
+      '<div class="ende-bilder">' +
+      hausSvg(n, neuGebaut ? n : 0, "e", "100 10 150 110") +
+      '<svg class="wald-svg" viewBox="0 0 120 140" role="img" aria-label="' + esc(o.name) + '"><g' + (neuGebaut ? ' class="neu"' : "") + ">" + ortSvg(lv - 1, o.aktiv, "e") + "</g></svg>" +
+      "</div>" +
+      '<p class="wido-sagt">Wido: „' + esc(text) + "“</p>" +
+      "<p><b>" + esc(o.name) + ":</b> " + esc(o.aktiv ? o.belohnung : "Hier wächst bald etwas!") + "</p>";
+  }
+
+  /* ---------- Bildschirme ---------- */
+  function zeige(id) {
+    stoppen();
+    Array.prototype.forEach.call(document.querySelectorAll(".bildschirm"), function (s) {
+      s.classList.toggle("aktiv", s.id === id);
+    });
+    $("neustart-knopf").hidden = id === "start";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- Stufenwahl ---------- */
+  function sterneHtml(n) {
+    var s = "";
+    for (var i = 1; i <= 3; i++) s += '<span class="' + (i <= n ? "an" : "") + '">★</span>';
+    return s;
+  }
+  function stufenAufbauen() {
+    var box = $("stufen");
+    box.innerHTML = "";
+    if (!aufgaben.length) {
+      $("start-blase").innerHTML = "Oh! Ich finde keine Aufgaben.<small>Lege die Datei <code>tasks.js</code> in denselben Ordner wie <code>index.html</code> und lade die Seite neu.</small>";
+      wichtelLaune(document.querySelector("#start .wichtel"), "nachdenklich");
+    }
+    var empf = empfohleneStufe();
+    [1, 2, 3].forEach(function (lv) {
+      var info = STUFEN[lv];
+      var anzahl = aufgaben.filter(function (t) { return t.level === lv; }).length;
+      var best = speicher.lesen("sterne" + lv, 0);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "stufe" + (lv === empf ? " empfohlen" : "");
+      b.dataset.stufe = lv;
+      b.disabled = anzahl === 0;
+      var marke = lv === empf ? '<span class="marke">Als Nächstes</span>'
+        : best > 0 ? '<span class="marke ruhig">Wiederholen</span>'
+        : '<span class="marke ruhig">Frei</span>';
+      b.innerHTML =
+        '<div class="stufe-nr">' + lv + "</div>" +
+        "<div>" + (anzahl ? marke : "") + "<h3>" + info.titel + "</h3><p>" + info.kurz + "</p>" +
+        '<span class="beispiel">' + esc(info.beispiel) + "</span></div>" +
+        '<div class="stufe-sterne" aria-label="Beste Wertung: ' + best + ' von 3 Sternen">' +
+        (anzahl ? sterneHtml(best) : "<small>keine Aufgaben</small>") + "</div>";
+      b.setAttribute("aria-label", "Stufe " + lv + ": " + info.titel + ". " + (lv === empf ? "Empfohlen als Nächstes. " : "") + info.kurz + " " + anzahl + " Aufgaben.");
+      b.addEventListener("click", function () { starten(lv); });
+      box.appendChild(b);
+    });
+  }
+
+  function hatAufgaben(lv) { return aufgaben.some(function (t) { return t.level === lv; }); }
+
+  // Empfehlung: zuerst lern.naechste(), sonst erste noch nicht geschaffte Stufe, sonst schwächste
+  function empfohleneStufe() {
+    var n = Number(lernRuf("naechste", []));
+    if ((n === 1 || n === 2 || n === 3) && hatAufgaben(n)) return n;
+    var frei = [1, 2, 3].filter(hatAufgaben);
+    if (!frei.length) return 0;
+    for (var i = 0; i < frei.length; i++) if (speicher.lesen("sterne" + frei[i], 0) === 0) return frei[i];
+    return frei.reduce(function (a, b) { return speicher.lesen("sterne" + b, 0) < speicher.lesen("sterne" + a, 0) ? b : a; });
+  }
+
+  // Liste aus lern.liste() (feste Reihenfolge mit Wiederholungen), sonst gemischt
+  function rundenListe(lv) {
+    var roh = lernRuf("liste", [lv, aufgaben.slice()]);
+    var liste = Array.isArray(roh) ? roh.filter(function (t) {
+      return gültig(t) && (t.level == null || Number(t.level) === lv);
+    }) : [];
+    if (Array.isArray(roh) && liste.length < roh.length) console.warn("Wortwichtel: lern.liste() lieferte ungültige Einträge, sie werden übersprungen.");
+    return liste.length ? liste : mischen(aufgaben.filter(function (t) { return t.level === lv; }));
+  }
+
+  /* ---------- Spiel ---------- */
+  var spiel = null;
+
+  function starten(lv) {
+    var liste = rundenListe(lv);
+    if (!liste.length) return;
+    spiel = { stufe: lv, liste: liste, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {} };
+    zeige("spiel");
+    aufgabeZeigen();
+  }
+
+  function silbeMarkieren(wort, silbe) {
+    if (wort.toLowerCase().indexOf(silbe.toLowerCase()) === 0) {
+      return '<span class="silbe">' + esc(wort.slice(0, silbe.length)) + "</span>" + esc(wort.slice(silbe.length));
+    }
+    return esc(wort);
+  }
+
+  function aufgabeZeigen() {
+    stoppen();
+    var t = spiel.liste[spiel.nr];
+    var info = STUFEN[spiel.stufe];
+    spiel.fehlerHier = 0;
+    spiel.fertig = false;
+
+    // Antworten mischen, richtige Antwort merken
+    var reihenfolge = mischen(t.choices.map(function (c, i) { return { text: c, richtig: i === t.correct }; }));
+    spiel.reihenfolge = reihenfolge;
+
+    $("zähler").textContent = (spiel.nr + 1) + " / " + spiel.liste.length;
+    $("balken").style.width = (spiel.nr / spiel.liste.length * 100) + "%";
+    $("etikett").textContent = info.etikett;
+    $("anweisung").innerHTML = info.anweisung(t);
+    wichtelLaune($("spiel-wichtel"), "neutral");
+
+    var lt = $("lesetext");
+    lt.classList.toggle("satz", spiel.stufe === 3);
+    if (spiel.stufe === 1) {
+      lt.innerHTML = '<span class="silbe">' + esc(t.prompt) + '</span><span class="punkte">…</span>';
+    } else {
+      lt.textContent = t.prompt;
+    }
+
+    var box = $("antworten");
+    box.innerHTML = "";
+    box.className = "antworten " + (spiel.stufe === 1 ? "wörter" : "bilder");
+    box.style.setProperty("--spalten", spiel.stufe === 1 ? "" : Math.min(reihenfolge.length, 3));
+    if (spiel.stufe === 1) box.style.removeProperty("--spalten");
+
+    reihenfolge.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "antwort";
+      b.textContent = c.text;
+      b.setAttribute("aria-label", "Antwort " + (i + 1) + ": " + c.text);
+      b.addEventListener("click", function () { antworten(b, c, t); });
+      box.appendChild(b);
+    });
+
+    $("weiter-knopf").hidden = true;
+    $("ansage").textContent = "";
+
+    // Stufe 1 und 2 automatisch vorlesen, wenn der Ton an ist
+    if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t);
+  }
+
+  $("vorlesen").hidden = !kannSprechen;
+  $("vorlesen").addEventListener("click", function () {
+    if (spiel && spiel.liste[spiel.nr]) vorlesen(spiel.liste[spiel.nr]);   // auch bei stummem Ton
+  });
+
+  function antworten(knopf, wahl, t) {
+    if (spiel.fertig || knopf.disabled) return;
+    var w = $("spiel-wichtel");
+    lernRuf("antwort", [t, !!wahl.richtig]);
+    if (wahl.richtig) {
+      stoppen();
+      spiel.fertig = true;
+      if (spiel.fehlerHier === 0) spiel.ersterVersuch++;
+      // Doppelte Karten zählen einmal: es gilt das Ergebnis beim letzten Auftreten
+      spiel.karten[kartenSchlüssel(t)] = spiel.fehlerHier === 0;
+      knopf.classList.add("richtig");
+      if (spiel.stufe === 1) knopf.innerHTML = silbeMarkieren(wahl.text, t.prompt);
+      Array.prototype.forEach.call(document.querySelectorAll(".antwort"), function (b) {
+        b.disabled = true;
+        if (b !== knopf && !b.classList.contains("falsch")) b.classList.add("gedimmt");
+      });
+      var lob = zufall(LOB);
+      var zusatz = spiel.stufe === 1
+        ? "„" + esc(wahl.text) + "“ beginnt mit „" + esc(t.prompt) + "“."
+        : (spiel.fehlerHier === 0 ? "Gleich beim ersten Mal!" : "Gut, dass du nochmal geschaut hast.");
+      $("anweisung").innerHTML = "<b>" + lob + "</b> " + zusatz;
+      $("ansage").textContent = lob;
+      wichtelLaune(w, "froh", "hüpft");
+      ton("richtig");
+      $("balken").style.width = ((spiel.nr + 1) / spiel.liste.length * 100) + "%";
+      var wk = $("weiter-knopf");
+      wk.textContent = spiel.nr + 1 < spiel.liste.length ? "Weiter ➜" : "Fertig ★";
+      wk.hidden = false;
+      setTimeout(function () { wk.focus({ preventScroll: true }); }, 50);
+    } else {
+      spiel.fehlerHier++;
+      knopf.classList.add("falsch");
+      knopf.disabled = true;
+      var trost = zufall(TROST);
+      $("anweisung").innerHTML = "<b>" + trost + "</b> " + STUFEN[spiel.stufe].tipp;
+      $("ansage").textContent = trost + " Versuch es nochmal.";
+      wichtelLaune(w, "nachdenklich", "wackelt");
+      ton("falsch");
+      // Wenn nur noch eine Antwort übrig ist, bleibt sie klickbar – das Kind findet sie sicher.
+    }
+  }
+
+  $("weiter-knopf").addEventListener("click", function () {
+    if (!spiel || !spiel.fertig) return;
+    spiel.nr++;
+    if (spiel.nr < spiel.liste.length) aufgabeZeigen();
+    else beenden();
+  });
+
+  function beenden() {
+    if (spiel.beendet) return;   // Schutz gegen Doppeltipp: jede Runde zählt nur einmal
+    spiel.beendet = true;
+    var schlüssel = Object.keys(spiel.karten);
+    var gesamt = Math.max(1, schlüssel.length);
+    var gekonnt = schlüssel.filter(function (k) { return spiel.karten[k]; }).length;
+    var doppelt = spiel.liste.length > schlüssel.length;
+    var quote = gekonnt / gesamt;
+    lernRuf("fertig", [spiel.stufe]);
+    var sterne = quote >= 0.9 ? 3 : quote >= 0.6 ? 2 : 1;
+    var nVorher = bauStand(waldDaten());
+    var alt = speicher.lesen("sterne" + spiel.stufe, 0);
+    if (sterne > alt) speicher.schreiben("sterne" + spiel.stufe, sterne);
+    var nNach = bauStand(waldDaten());
+    var neuGebaut = nNach > nVorher;
+    // Dorf-Fortschritt: nur wenn Widos Haus schon vor dieser Runde fertig war
+    var dorfGewinn = null;
+    if (nVorher === 3) {
+      var rAlt = dorfRunden();
+      if (rAlt < 8) { speicher.schreiben("dorfRunden", rAlt + 1); dorfGewinn = { k: rAlt + 1 }; }
+      else dorfGewinn = { komplett: true };
+    }
+
+    $("ende-titel").textContent = sterne === 3 ? "Großartig gelesen!" : sterne === 2 ? "Gut gemacht!" : "Geschafft!";
+    $("ende-sterne").innerHTML = sterneHtml(sterne);
+    $("ende-sterne").setAttribute("aria-label", sterne + " von 3 Sternen");
+    $("ende-text").innerHTML = "Du kannst jetzt <b>" + gekonnt + " von " + gesamt +
+      "</b> " + (gesamt === 1 ? "Aufgabe" : "verschiedenen Aufgaben") + " auf Anhieb." +
+      (doppelt ? "<br><small>Doppelte Karten zählen nur einmal – es gilt dein letzter Versuch.</small>" : "") +
+      (sterne < 3 ? "<br>Übung macht den Wichtel-Meister!" : "<br>Wido ist mächtig stolz auf dich!");
+    endeBelohnung(spiel.stufe, nNach, neuGebaut, alt > 0, dorfGewinn);
+    speicher.schreiben("bauGesehen", nNach);
+    zeige("ende");
+    var ew = document.querySelector("#ende .wichtel");
+    wichtelLaune(ew, "froh", "hüpft");
+    ton("ende");
+    blätterRegen(14);
+  }
+
+  $("nochmal-knopf").addEventListener("click", function () { if (spiel) starten(spiel.stufe); });
+  $("stufenwahl-knopf").addEventListener("click", zurStart);
+  $("neustart-knopf").addEventListener("click", zurStart);
+  $("dorf-auf").addEventListener("click", function () { dorfAufbauen(); zeige("dorf"); });
+  $("dorf-zu").addEventListener("click", zurStart);
+  function zurStart() { spiel = null; stufenAufbauen(); waldAufbauen(); zeige("start"); }
+
+  /* ---------- Tastatur: 1–9 wählt Antwort, Enter = weiter ---------- */
+  document.addEventListener("keydown", function (e) {
+    if (!spiel || !$("spiel").classList.contains("aktiv")) return;
+    var n = parseInt(e.key, 10);
+    if (n >= 1) {
+      var b = document.querySelectorAll(".antwort")[n - 1];
+      if (b) b.click();
+    }
+  });
+
+  stufenAufbauen();
+  waldAufbauen();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.impeccable/
+.DS_Store
+.claude/
+# Lokale Testausgaben von macOS-Systemstimmen
+/audio/
+*.mp3
