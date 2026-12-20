@@ -489,6 +489,13 @@
   .kopfzeile .balken{flex:1;min-width:40px;height:14px;background:#fff;border:2px solid #d6e4f3}
   .kopfzeile .balken-füllung{background:#7fb3e3}
   .kopfzeile .zähler{min-width:0;font-size:.95rem;white-space:nowrap}
+  .punkte-anzeige{position:relative;display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:99px;background:#fff6d6;border:2px solid #f3d27a;font-size:1rem;white-space:nowrap}
+  .punkte-anzeige b{min-width:1.2em;text-align:center}
+  .punkte-anzeige i{position:absolute;left:50%;margin-left:-.8em;top:calc(100% + 2px);font-size:1.35rem;line-height:1.4;font-style:normal;font-weight:800;-webkit-text-stroke:.04em currentColor;opacity:0;pointer-events:none}
+  .punkte-anzeige i.plus{color:#2f8a4c;animation:punkteflug 1s ease-out}
+  .punkte-anzeige i.minus{color:#c8402f;animation:punkteflug 1s ease-out}
+  @keyframes punkteflug{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+  .antworten.neu-gemischt .antwort{animation:auftauchen .35s ease}
   .anweisung-zeile{display:flex;align-items:center;gap:12px;padding:2px}
   .anweisung{flex:1;min-width:0;margin:0;font-size:clamp(1.05rem,4.2vw,1.22rem);line-height:1.55;font-weight:600;-webkit-text-stroke:.02em currentColor;color:var(--tinte)}
   #spiel .wichtel{width:60px;flex:0 0 auto}
@@ -1083,6 +1090,7 @@
       <span class="kopf-stufe" id="etikett">Stufe 1</span>
       <div class="balken" aria-hidden="true"><div class="balken-füllung" id="balken"></div></div>
       <span class="zähler" id="zähler">1 / 1</span>
+      <span class="punkte-anzeige" id="punkte" aria-label="Punkte in dieser Runde"><span aria-hidden="true">💎</span> <b id="punkte-zahl">0</b><i id="punkte-flug" aria-hidden="true"></i></span>
     </div>
     <div class="anweisung-zeile">
       <button class="vorlesen" id="vorlesen" type="button" aria-label="Anhören" title="Anhören">
@@ -1147,21 +1155,39 @@
   /* ---------- Hilfen ---------- */
   // Bereich 0 (Buchstaben): a = Anweisung, s = Sprechtext, tipp = Hilfe nach einer falschen Antwort
   function zielBuchstabe(t) { return t.choices[t.correct]; }
+  // Für die Stimme: ein einzelner Großbuchstabe wird sonst als „Großbuchstabe M“ gelesen.
+  // NAME = wie der Buchstabe heißt, LAUT = wie er klingt. Nur Laute, die man dehnen kann,
+  // spricht die Systemstimme sauber; bei b, d, t, k, h, z hilft ein Beispielwort.
+  var NAME = { A: "Ah", B: "Be", C: "Ze", D: "De", E: "Eh", F: "Eff", G: "Ge", H: "Ha", I: "Ih", J: "Jott", K: "Ka",
+    L: "Ell", M: "Emm", N: "Enn", O: "Oh", P: "Pe", Q: "Ku", R: "Err", S: "Ess", T: "Te", U: "Uh", V: "Fau",
+    W: "We", X: "Ix", Y: "Üpsilon", Z: "Zett", Ä: "Äh", Ö: "Öh", Ü: "Üh" };
+  var LAUT = { A: "ah", E: "eh", I: "ih", O: "oh", U: "uh", M: "mmm", N: "nnn", L: "lll", S: "sss", F: "fff", W: "www", R: "rrr" };
+  function bName(b) { return NAME[String(b).charAt(0).toUpperCase()] || b; }
+  function bLaut(b) { return LAUT[String(b).charAt(0).toUpperCase()] || ""; }
   var ARTEN = {
     gleich: { a: function () { return "Finde den <b>gleichen</b> Buchstaben."; },
       s: function () { return "Finde den gleichen Buchstaben."; },
       tipp: function (t) { return /[bdpq]/.test(t.prompt) ? "Schau genau: Wo ist der Bauch? Wo ist der Strich?" : "Schau ganz genau hin. Welcher sieht genauso aus?"; } },
     grossklein: { a: function () { return "Welcher <b>kleine</b> Buchstabe gehört dazu?"; },
-      s: function (t) { return "Das ist ein großes " + t.prompt + ". Wo ist das kleine " + t.prompt + "?"; },
+      s: function (t) { var n = bName(t.prompt); return "Das ist ein großes " + n + ". Wo ist das kleine " + n + "?"; },
       tipp: "Groß und klein klingen gleich. Sprich den Buchstaben laut." },
     hören: { a: function (t) { return "Hör gut zu. Welchen <b>Buchstaben</b> hörst du?" + (kannSprechen ? "" : " Es ist das " + esc(zielBuchstabe(t)) + "."); },
-      s: function (t) { var b = zielBuchstabe(t); return "Hör gut zu. Wo ist das " + b + "? " + b + " wie " + t.prompt + "."; },
+      s: function (t) {
+        var l = bLaut(zielBuchstabe(t));
+        return l ? "Hör gut zu: " + l + ", wie bei " + t.prompt + ". Welcher Buchstabe macht " + l + "?"
+          : "Hör gut zu: " + t.prompt + ". Welchen Buchstaben hörst du am Anfang?";
+      },
       tipp: function (t) { return "Hör noch einmal genau hin: " + t.prompt + ". Was hörst du am Anfang?"; } },
     bildlaut: { a: function () { return "Womit fängt das Wort zum <b>Bild</b> an?"; },
       s: function (t) { return "Hör gut zu: " + t.wort + ". Womit fängt " + t.wort + " an?"; },
       tipp: function (t) { return "Sprich ganz langsam: " + t.wort + ". Was hörst du am Anfang?"; } },
     lautbild: { a: function (t) { return "Welches <b>Bild</b> fängt mit " + esc(t.prompt.charAt(0)) + " an?"; },
-      s: function (t) { return "Welches Bild fängt mit " + t.prompt.charAt(0) + " an?"; },
+      s: function (t) {
+        var b = t.prompt.charAt(0), l = bLaut(b);
+        if (l && bName(b).toLowerCase() === l) return "Welches Bild fängt mit " + l + " an?";
+        return l ? "Das " + bName(b) + " macht " + l + ". Welches Bild fängt mit " + l + " an?"
+          : "Welches Bild fängt mit dem " + bName(b) + " an?";
+      },
       tipp: "Sag die Wörter zu den Bildern laut. Was hörst du am Anfang?" },
     anfang: { a: function (t) { return "Welches Wort beginnt mit <b>„" + esc(t.prompt) + "“</b>?"; }, tipp: "Schau auf den Anfang vom Wort." },
     bildsilbe: { a: function () { return "Womit beginnt das Wort zum <b>Bild</b>?"; }, tipp: "Sprich das Wort zum Bild langsam. Hör auf den Anfang." },
@@ -2207,7 +2233,8 @@
     st = st || lsAktuell(lv) || 1;
     var liste = rundenListe(lv, st);
     if (!liste.length) return;
-    spiel = { stufe: lv, ls: st, liste: liste, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {} };
+    spiel = { stufe: lv, ls: st, liste: liste, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {}, punkte: 0 };
+    punkteZeigen(0);
     zeige("spiel");
     aufgabeZeigen();
   }
@@ -2316,7 +2343,21 @@
     if (bilder) box.style.setProperty("--spalten", Math.min(reihenfolge.length, 3));
     else box.style.removeProperty("--spalten");
 
-    reihenfolge.forEach(function (c, i) {
+    antwortKnöpfe(t);
+
+    lt.tabIndex = -1;
+    lt.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    // Buchstaben, Silben und Wörter automatisch vorlesen, wenn der Ton an ist
+    if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t);
+  }
+
+  function antwortKnöpfe(t) {
+    var a = art(t), box = $("antworten");
+    var bilder = box.classList.contains("bilder"), bst = spiel.stufe === 0;
+    var zählen = bilder && spiel.reihenfolge.some(function (c) { return /^(.+?)\1+$/u.test(c.text); });
+    box.innerHTML = "";
+    spiel.reihenfolge.forEach(function (c, i) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "antwort";
@@ -2325,15 +2366,46 @@
       else b.innerHTML = "<span>" + silbenHtml(c.text) + "</span>";   // eine Einheit im Raster
       if (zählen) b.classList.add("sterne-zählen");
       b.setAttribute("aria-label", "Antwort " + (i + 1) + ": " + c.text);
+      if (c.falsch) { b.classList.add("falsch"); b.disabled = true; }
       b.addEventListener("click", function () { antworten(b, c, t); });
       box.appendChild(b);
     });
+  }
 
-    lt.tabIndex = -1;
-    lt.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
-    // Buchstaben, Silben und Wörter automatisch vorlesen, wenn der Ton an ist
-    if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t);
+  // Punkte der Runde: +1 für richtig beim ersten Versuch, −1 für jede falsche Antwort.
+  // Bei den Buchstaben (Stufe 0) kostet der erste Fehler je Aufgabe nichts. Nie unter 0.
+  function punkteZeigen(d) {
+    $("punkte-zahl").textContent = spiel ? spiel.punkte : 0;
+    $("punkte").setAttribute("aria-label", (spiel ? spiel.punkte : 0) + " Punkte in dieser Runde");
+    var f = $("punkte-flug");
+    f.className = "";
+    if (!d) return;
+    void f.offsetWidth;
+    f.textContent = d > 0 ? "+" + d : "−" + (-d);
+    f.className = d > 0 ? "plus" : "minus";
+  }
+  // Einzelbuchstaben: eine falsch getippte Antwort wird durch einen neuen Buchstaben ersetzt
+  var VERWECHSLER = { I: "l", l: "I" };
+  // Ähnlich aussehende Buchstaben: ein Ersatz aus derselben Gruppe bleibt gleich schwer
+  var ÄHNLICH = ["bdpq", "mnwu", "iljt", "ecoa", "hkn", "fts", "BDPR", "MNWV", "ILTJ", "OQCG", "EFH", "AKX"];
+  function neuerAblenker(t, weg) {
+    var jetzt = spiel.reihenfolge.map(function (c) { return c.text; });
+    var richtig = t.choices[t.correct];
+    if (!jetzt.every(function (x) { return /^[A-Za-zÄÖÜäöü]$/.test(x); })) return null;
+    var gross = richtig === richtig.toUpperCase();
+    var pool = [];
+    aufgaben.forEach(function (x) {
+      if (x.level !== 0) return;
+      x.choices.forEach(function (c) {
+        if (!/^[A-Za-zÄÖÜäöü]$/.test(c) || (c === c.toUpperCase()) !== gross) return;
+        if (jetzt.indexOf(c) >= 0 || c === richtig || VERWECHSLER[richtig] === c || pool.indexOf(c) >= 0) return;
+        if (t.prompt.length === 1 && c.toLowerCase() === t.prompt.toLowerCase()) return;
+        pool.push(c);
+      });
+    });
+    var gruppe = ÄHNLICH.filter(function (g) { return g.indexOf(weg) >= 0; }).join("");
+    var nah = pool.filter(function (c) { return gruppe.indexOf(c) >= 0; });
+    return nah.length ? zufall(nah) : pool.length ? zufall(pool) : null;
   }
 
   $("vorlesen").hidden = !kannSprechen;
@@ -2346,14 +2418,14 @@
   });
 
   function antworten(knopf, wahl, t) {
-    if (spiel.fertig || knopf.disabled) return;
+    if (spiel.fertig || spiel.sperre || knopf.disabled) return;
     var w = $("spiel-wichtel");
     lernRuf("antwort", [t, !!wahl.richtig]);
     if (wahl.richtig) {
       stoppen();
       hörtext("");
       spiel.fertig = true;
-      if (spiel.fehlerHier === 0) spiel.ersterVersuch++;
+      if (spiel.fehlerHier === 0) { spiel.ersterVersuch++; spiel.punkte++; punkteZeigen(1); }
       // Doppelte Karten zählen einmal: es gilt das Ergebnis beim letzten Auftreten
       spiel.karten[kartenSchlüssel(t)] = spiel.fehlerHier === 0;
       knopf.classList.add("richtig");
@@ -2379,6 +2451,35 @@
       spiel.fehlerHier++;
       knopf.classList.add("falsch");
       knopf.disabled = true;
+      var abzug = spiel.stufe === 0 && spiel.fehlerHier === 1 ? 0 : 1;
+      abzug = Math.min(abzug, spiel.punkte);
+      spiel.punkte -= abzug;
+      punkteZeigen(-abzug);
+      // Nach kurzer Zeit neu mischen: Buchstaben bekommen einen neuen Ablenker,
+      // sonst bleibt die falsche Antwort ausgegraut. Ja/Nein bleibt, wie es ist.
+      if (art(t) !== "janein") {
+        var dieses = spiel, nr = spiel.nr;
+        spiel.sperre = true;
+        setTimeout(function () {
+          if (spiel !== dieses || spiel.nr !== nr || spiel.fertig) return;
+          var neu = neuerAblenker(t, wahl.text);
+          var platzVorher = spiel.reihenfolge.findIndex(function (c) { return c.richtig; });
+          spiel.reihenfolge = spiel.reihenfolge.map(function (c) {
+            if (c.text !== wahl.text) return c;
+            return neu ? { text: neu, richtig: false } : { text: c.text, richtig: false, falsch: true };
+          });
+          // Die richtige Antwort wandert immer an einen anderen Platz
+          var gemischt = mischen(spiel.reihenfolge);
+          for (var v = 0; v < 8 && gemischt.length > 2 && gemischt.findIndex(function (c) { return c.richtig; }) === platzVorher; v++) gemischt = mischen(spiel.reihenfolge);
+          spiel.reihenfolge = gemischt;
+          var box = $("antworten");
+          box.classList.remove("neu-gemischt");
+          void box.offsetWidth;
+          box.classList.add("neu-gemischt");
+          antwortKnöpfe(t);
+          spiel.sperre = false;
+        }, 750);
+      }
       stoppen();
       var tipp = lesehilfe(t);
       hörtext(tipp);
@@ -2386,7 +2487,6 @@
       if (tonAn && kannSprechen) vorlesen(t, tipp);
       wichtelLaune(w, "nachdenklich", "wackelt");
       ton("falsch");
-      // Wenn nur noch eine Antwort übrig ist, bleibt sie klickbar – das Kind findet sie sicher.
     }
   }
 
@@ -2404,7 +2504,7 @@
     var schlüssel = Object.keys(spiel.karten);
     var gesamt = Math.max(1, schlüssel.length);
     var gekonnt = schlüssel.filter(function (k) { return spiel.karten[k]; }).length;
-    var quote = gekonnt / gesamt;
+    var quote = Math.min(gekonnt / gesamt, spiel.punkte / Math.max(1, spiel.liste.length));
     lernRuf("fertig", [spiel.stufe]);
     var sterne = quote >= 0.9 ? 3 : quote >= 0.6 ? 2 : 1;
     var lsVorher = lsSterne(spiel.stufe, spiel.ls);
@@ -2435,6 +2535,7 @@
         : nächste && nächste.lv === spiel.stufe && lsVorher < 2
           ? "Stufe " + nächste.st + " ist jetzt offen!"
           : "Du hast alle Aufgaben gelöst!";
+    $("ende-text").textContent += " Du hast " + spiel.punkte + " von " + spiel.liste.length + " Punkten.";
     var wst = $("weiter-stufe");
     wst.hidden = !nächste;
     if (nächste) wst.textContent = nächste.lv === spiel.stufe ? "Stufe " + nächste.st + " ➜" : STUFEN[nächste.lv].titel + " ➜";
