@@ -266,6 +266,50 @@
   @keyframes rauch{0%{transform:translate(0,0) scale(.6);opacity:.75}100%{transform:translate(6px,-16px) scale(1.8);opacity:0}}
   .haus-svg .winken{transform-box:fill-box;transform-origin:0% 100%;animation:winken 1.1s ease-in-out infinite alternate}
   @keyframes winken{to{transform:rotate(-28deg)}}
+  /* Lebendiges Dorf auf der Startseite */
+  #haus-bild{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .leben .wolke{animation:wolke var(--dauer) linear var(--start) infinite}
+  @keyframes wolke{from{transform:translateX(-70px)}to{transform:translateX(430px)}}
+  .leben .vogel-bahn{animation:vogelflug var(--dauer) linear var(--start) infinite}
+  @keyframes vogelflug{0%{transform:translate(390px,0)}55%{transform:translate(-40px,-8px)}100%{transform:translate(-40px,-8px)}}
+  .leben .vogel{transform-box:fill-box;transform-origin:50% 50%;animation:flügelschlag .45s ease-in-out infinite alternate}
+  @keyframes flügelschlag{to{transform:scaleY(.4)}}
+  .leben .falter{animation:falter 7s ease-in-out infinite}
+  .leben .falter.zwei{animation-duration:9s;animation-delay:-3s}
+  @keyframes falter{0%,100%{transform:translate(0,0)}25%{transform:translate(10px,-9px)}50%{transform:translate(-4px,-16px)}75%{transform:translate(-11px,-5px)}}
+  .leben .falter-flügel{transform-box:fill-box;transform-origin:50% 50%;animation:flattern .3s ease-in-out infinite alternate}
+  .leben .hase-bahn{animation:hasenweg 28s linear -6s infinite}
+  @keyframes hasenweg{0%{transform:translateX(-20px)}40%{transform:translateX(130px)}42%,58%{transform:translateX(130px)}100%{transform:translateX(380px)}}
+  .leben .hase{animation:hoppeln .55s ease-in-out infinite}
+  @keyframes hoppeln{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .haus-svg .mini-wido{transform-box:fill-box;transform-origin:50% 100%;animation:atmen 3.4s ease-in-out infinite}
+  @keyframes atmen{0%,100%{transform:scale(1)}50%{transform:scale(1.03,.97)}}
+  .haus-svg.jubel .mini-wido{animation:hüpfen .7s ease-out 2}
+  .haus-svg.jubel .falter{animation-duration:1.6s}
+  .leben .herz{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:herz 1.3s ease-out forwards}
+  @keyframes herz{0%{opacity:0;translate:0 0;scale:.6}20%{opacity:1}100%{opacity:0;translate:0 -34px;scale:1.3}}
+  .dorf-svg .rauch{transform-box:fill-box;transform-origin:center;opacity:0;animation:rauch 3s ease-out infinite}
+  .dorf-svg .falter{animation:falter 6s ease-in-out infinite}
+  .dorf-svg .falter-flügel{transform-box:fill-box;transform-origin:50% 50%;animation:flattern .3s ease-in-out infinite alternate}
+  .dorf-svg .glüh{animation:glühen 5s ease-in-out infinite}
+  .dorf-svg .dorf-gnom{transform-box:fill-box;transform-origin:50% 100%;animation:atmen 3.8s ease-in-out infinite}
+  .dorf-haus:nth-child(2) .dorf-gnom{animation-delay:-1.2s}
+  .dorf-haus:nth-child(3) .dorf-gnom{animation-delay:-2.4s}
+  .dorf-haus:not(:disabled):active .dorf-gnom{animation:hüpfen .6s ease-out}
+  .leben .nacht-teil,.leben .abend-teil{display:none}
+  [data-zeit="nacht"] .leben .nacht-teil{display:inline}
+  [data-zeit="abend"] .leben .abend-teil,[data-zeit="morgen"] .leben .abend-teil{display:inline}
+  [data-zeit="nacht"] .leben .falter,[data-zeit="nacht"] .leben .vogel-bahn,[data-zeit="nacht"] .leben .hase-bahn{display:none}
+  [data-zeit="nacht"] .dorf-svg{filter:brightness(.72) saturate(.85)}
+  .leben .stern-funkeln{animation:funkeln 2.4s ease-in-out infinite}
+  .leben .glüh{animation:glühen 5s ease-in-out infinite}
+  @keyframes glühen{0%,100%{opacity:.2;transform:translate(0,0)}50%{opacity:1;transform:translate(6px,-6px)}}
+  @media (prefers-reduced-motion:reduce){
+    .leben .vogel-bahn,.leben .hase-bahn,.leben .glüh,.leben .herz{display:none}
+    .leben .wolke,.leben .falter,.leben .falter-flügel,.haus-svg .mini-wido,.dorf-svg .falter,.dorf-svg .falter-flügel,.dorf-svg .dorf-gnom{animation:none!important}
+    .dorf-svg .glüh,.dorf-svg .rauch{display:none}
+    .leben .wolke{transform:translateX(120px)}
+  }
   .ende-bilder{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;align-items:end}
   .ende-bilder .haus-svg{margin:0}
   .ende-belohnung .wido-sagt{font-weight:700;-webkit-text-stroke:.035em currentColor;color:var(--moos-dunkel)}
@@ -1448,7 +1492,7 @@
       '<circle cx="' + x + '" cy="' + y + '" r="2" fill="none" stroke="#b98652" stroke-width=".9"/>';
   }
   var MINI_WIDO =
-    '<g transform="translate(180 101) scale(1.15)">' +
+    '<g transform="translate(180 101) scale(1.15)"><g class="mini-wido">' +
     '<ellipse cx="0" cy="0" rx="7" ry="1.6" fill="#000" opacity=".25"/>' +
     '<path d="M-6 -1 Q-7 -12 0 -13 Q7 -12 6 -1Z" fill="#3f7d4e"/>' +
     '<path class="winken" d="M5 -9 Q10 -12 10 -17" stroke="#3f7d4e" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
@@ -1458,7 +1502,7 @@
     '<circle cx="0" cy="-13.6" r="1.3" fill="#e9876f"/>' +
     '<path d="M-6 -17 Q-4 -26 2 -29 Q6 -30 9 -28 Q5 -26 5 -22 Q6 -19 6 -17Z" fill="#d8402f"/>' +
     '<path d="M-6.5 -17 Q0 -19 6.5 -17 V-15.6 Q0 -17.6 -6.5 -15.6Z" fill="#a82c20"/>' +
-    '<circle cx="9" cy="-28" r="1.5" fill="#f7f3ea"/></g>';
+    '<circle cx="9" cy="-28" r="1.5" fill="#f7f3ea"/></g></g>';
 
   var BAU_NAMEN = ["Bauplatz mit Holzstapel", "Holzwände mit Tür", "Holzhaus mit rotem Dach", "Fertiges Haus mit leuchtendem Fenster, Wido wohnt jetzt hier"];
 
@@ -1536,6 +1580,80 @@
       '<rect x="2" y="2" width="356" height="116" rx="16" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>' +
       "</svg>";
   }
+
+  /* ---------- Lebendiges Dorf auf der Startseite ---------- */
+  // Tageszeit nach der Uhr des Geräts: morgen, tag, abend, nacht
+  function tageszeit() {
+    var h = new Date().getHours();
+    return h >= 21 || h < 6 ? "nacht" : h < 8 ? "morgen" : h >= 18 ? "abend" : "tag";
+  }
+  // Zusätzliche Ebene für Widos Zuhause (viewBox 360×120): Wolken, Vögel, Falter, Hase, Nacht
+  function lebenSvg(n) {
+    function wolke(x, y, s) {
+      return '<path transform="translate(' + x + " " + y + ") scale(" + s + ')" d="M0 8 q2 -9 11 -6 q5 -8 14 -2 q9 -3 10 6 q5 1 4 6 H-2 q-4 -1 2 -4z" fill="#fff" opacity=".9"/>';
+    }
+    var vogel = '<g class="vogel"><path d="M-6 0 q3 -4 6 0 q3 -4 6 0" stroke="#45525e" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>';
+    var s = '<g class="leben" aria-hidden="true">' +
+      '<g class="wolke" style="--dauer:95s;--start:-30s">' + wolke(0, 14, 1) + "</g>" +
+      '<g class="wolke" style="--dauer:130s;--start:-85s">' + wolke(0, 30, .7) + "</g>" +
+      '<g class="vogel-bahn" style="--dauer:26s;--start:-4s"><g transform="translate(0 22)">' + vogel + '<g transform="translate(14 6)">' + vogel + "</g></g></g>" +
+      '<g class="vogel-bahn spät" style="--dauer:34s;--start:-20s"><g transform="translate(0 40) scale(.8)">' + vogel + "</g></g>" +
+      '<g transform="translate(282 84)"><g class="falter"><g class="falter-flügel">' +
+      '<path d="M0 0 q-5 -6 -7 0 q2 4 7 0z M0 0 q5 -6 7 0 q-2 4 -7 0z" fill="#ffb14a"/></g><path d="M0 -2 V2" stroke="#5b3a1e" stroke-width="1.1" stroke-linecap="round"/></g></g>' +
+      '<g transform="translate(96 92)"><g class="falter zwei"><g class="falter-flügel">' +
+      '<path d="M0 0 q-5 -6 -7 0 q2 4 7 0z M0 0 q5 -6 7 0 q-2 4 -7 0z" fill="#b58ae0"/></g><path d="M0 -2 V2" stroke="#5b3a1e" stroke-width="1.1" stroke-linecap="round"/></g></g>' +
+      '<g class="hase-bahn"><g transform="translate(0 112)"><g class="hase">' +
+      '<ellipse cx="0" cy="-4" rx="6" ry="4.4" fill="#c9b49a"/><circle cx="5.5" cy="-7" r="3.2" fill="#c9b49a"/>' +
+      '<ellipse cx="5" cy="-12.5" rx="1.2" ry="3.6" fill="#c9b49a" transform="rotate(-12 5 -12.5)"/><ellipse cx="7" cy="-12" rx="1.1" ry="3.4" fill="#b9a286" transform="rotate(10 7 -12)"/>' +
+      '<circle cx="6.8" cy="-7.6" r=".7" fill="#2a2620"/><circle cx="-6" cy="-5" r="1.8" fill="#fff"/></g></g></g>' +
+      // Nacht: dunkler Himmel, Mond, Sterne, Glühwürmchen und leuchtende Fenster
+      '<g class="nacht-teil"><rect width="360" height="120" fill="#16224a" opacity=".5"/>' +
+      '<path d="M300 14 a9 9 0 1 0 7 15 a7 7 0 1 1 -7 -15z" fill="#fff2b8"/>';
+    [[40, 12], [92, 26], [130, 10], [236, 18], [262, 34], [330, 40], [20, 40], [170, 8]].forEach(function (p, k) {
+      s += '<circle class="stern-funkeln" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (k % 3 ? 1 : 1.4) + '" fill="#fff6d0" style="animation-delay:-' + (k * .5) + 's"/>';
+    });
+    [[60, 96], [118, 88], [250, 92], [318, 100], [210, 106]].forEach(function (p, k) {
+      s += '<circle class="glüh" cx="' + p[0] + '" cy="' + p[1] + '" r="1.6" fill="#f6ff9a" style="animation-delay:-' + (k * 1.3) + 's"/>';
+    });
+    if (n >= 3) {
+      s += '<circle cx="160.5" cy="76" r="11" fill="#ffe88a" opacity=".4"/><circle cx="160.5" cy="76" r="6.5" fill="#ffd970"/>' +
+        '<circle cx="199" cy="74" r="6" fill="#ffe88a" opacity=".4"/><rect x="196" y="70" width="6" height="8" rx="1.5" fill="#ffd970"/>';
+    }
+    s += "</g>" +
+      '<g class="abend-teil"><rect width="360" height="120" fill="#ff9a4a" opacity=".16"/></g>' +
+      '<g class="jubel-teil"></g></g>';
+    return s;
+  }
+  function dorfLebendig(n) {
+    var bild = $("haus-bild"), svg = bild.querySelector("svg");
+    if (!svg) return;
+    var rahmen = svg.querySelector("g[clip-path]");
+    if (rahmen) rahmen.insertAdjacentHTML("beforeend", lebenSvg(n));
+    zeitSetzen();
+  }
+  function zeitSetzen() {
+    var z = tageszeit();
+    $("start").dataset.zeit = z;
+  }
+  setInterval(zeitSetzen, 10 * 60 * 1000);
+  // Antippen: Wido hüpft, Herzen steigen auf, die Falter flattern schneller
+  $("haus-bild").addEventListener("click", function () {
+    var svg = $("haus-bild").querySelector("svg");
+    if (!svg) return;
+    var j = svg.querySelector(".jubel-teil");
+    if (j) {
+      var x = 150 + Math.round(Math.random() * 60);
+      j.innerHTML = [0, 1, 2].map(function (k) {
+        return '<path class="herz" style="animation-delay:' + (k * .15) + 's" transform="translate(' + (x + k * 12 - 12) + ' 70)" d="M0 3 C-6 -2 -3 -7 0 -4 C3 -7 6 -2 0 3z" fill="#e8657a"/>';
+      }).join("");
+    }
+    svg.classList.remove("jubel");
+    void svg.getBoundingClientRect();
+    svg.classList.add("jubel");
+    ton("richtig");
+    clearTimeout(svg._jubel);
+    svg._jubel = setTimeout(function () { svg.classList.remove("jubel"); if (j) j.innerHTML = ""; }, 1600);
+  });
 
   /* ---------- Wichteldorf ---------- */
   var DORF_STANDARD = [
@@ -1638,7 +1756,8 @@
         '<path d="M26 58 Q30 26 60 20 Q90 26 94 58 Q60 52 26 58Z" fill="#d8402f"/>' +
         '<path d="M26 58 Q60 52 94 58 Q94 62 90 62 Q60 56 30 62 Q26 62 26 58Z" fill="#a82c20"/>' +
         '<circle cx="44" cy="40" r="3.2" fill="#fff"/><circle cx="64" cy="30" r="2.6" fill="#fff"/><circle cx="78" cy="44" r="3" fill="#fff"/><circle cx="56" cy="46" r="2" fill="#fff"/>' +
-        gnom(100, 98, 1.15, AUSSEHEN[0], true);
+'<circle class="rauch" cx="73.5" cy="13" r="2.6" fill="#fff"/><circle class="rauch" cx="73.5" cy="13" r="2.6" fill="#fff" style="animation-delay:-1.5s"/>' +
+        '<g class="dorf-gnom">' + gnom(100, 98, 1.15, AUSSEHEN[0], true) + "</g>";
     } else if (i === 1) {
       s += '<circle cx="100" cy="20" r="8" fill="#ffd970"/>' +
         '<rect x="34" y="56" width="52" height="36" rx="3" fill="#cfc8bb"/>' +
@@ -1655,7 +1774,8 @@
         '<rect x="37" y="67" width="12" height="9" rx="1.5" fill="#e2bd85" stroke="#7a4b2a" stroke-width="1"/>' +
         '<path d="M41 74.5 l4 -4" stroke="#5a3620" stroke-width="1.4" stroke-linecap="round"/>' +
         '<rect x="43.5" y="68" width="4.4" height="2.4" rx=".6" fill="#6b6f75" transform="rotate(45 45.7 69.2)"/>' +
-        gnom(20, 98, 1.15, AUSSEHEN[1], true);
+        '<g transform="translate(92 80)"><g class="falter"><g class="falter-flügel"><path d="M0 0 q-4 -5 -6 0 q2 3 6 0z M0 0 q4 -5 6 0 q-2 3 -6 0z" fill="#e8657a"/></g></g></g>' +
+        '<g class="dorf-gnom">' + gnom(20, 98, 1.15, AUSSEHEN[1], true) + "</g>";
     } else {
       s += '<path d="M100 10 a8 8 0 1 0 7 13 a6.5 6.5 0 1 1 -7 -13z" fill="#fff2b8"/>' +
         stern(18, 16, 2.4, "#fff2b8") + stern(34, 9, 1.8, "#fff2b8") + stern(82, 14, 1.6, "#fff2b8") +
@@ -1670,7 +1790,8 @@
         '<path d="M52 92 V80 a8 8 0 0 1 16 0 V92Z" fill="#4a2c19"/><circle cx="65" cy="86" r="1.1" fill="#f3c25b"/>' +
         '<circle cx="72" cy="64" r="10" fill="url(#' + glow + ')"/><circle cx="72" cy="64" r="5" fill="#ffd970" stroke="#4a2c19" stroke-width="1.6"/>' +
         '<circle cx="46" cy="70" r="3.5" fill="#ffd970" stroke="#4a2c19" stroke-width="1.3"/>' +
-        gnom(101, 98, 1.05, AUSSEHEN[2], true);
+        '<circle class="glüh" cx="24" cy="70" r="1.4" fill="#f6ff9a"/><circle class="glüh" cx="96" cy="58" r="1.4" fill="#f6ff9a" style="animation-delay:-2s"/>' +
+        '<g class="dorf-gnom">' + gnom(101, 98, 1.05, AUSSEHEN[2], true) + "</g>";
     }
     return s + "</svg>";
   }
@@ -1843,6 +1964,7 @@
     var bauAlt = speicher.lesen("bauGesehen", null);
     if (typeof bauAlt !== "number") bauAlt = n;
     $("haus-bild").innerHTML = hausSvg(n, n > bauAlt ? n : 0, "s", "0 0 360 120");
+    dorfLebendig(n);
     speicher.schreiben("bauGesehen", n);
     if (aufgaben.length) {
       $("start-blase").textContent = n ? widoTexte(n).start : "Hallo! Ich bin Wido. Lies mit mir!";
