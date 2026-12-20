@@ -212,8 +212,6 @@
   .weiter:active{transform:translateY(3px);box-shadow:0 2px 0 #2a6e3d}
   .weiter.zweit{background:linear-gradient(180deg,#fff8e8,#f1e6cc);color:var(--tinte);box-shadow:0 5px 0 #c9b48a, var(--schatten)}
   .weiter.zweit:active{box-shadow:0 2px 0 #c9b48a}
-  .weiter-zeile{display:flex;justify-content:center;min-height:64px}
-  .weiter-zeile .weiter{animation:auftauchen .3s ease}
   .weiter[hidden]{display:none}
 
   /* ---------- Ende ---------- */
@@ -471,7 +469,6 @@
   .weiter.zweit{background:#fff;color:var(--tinte);border:2px solid var(--linie);box-shadow:0 4px 0 var(--linie)}
   .weiter.zweit:active{box-shadow:0 1px 0 var(--linie)}
   .weiter.klein{min-height:56px;padding:0 16px}
-  .weiter-zeile{min-height:60px}
 
   /* Belohnungen & Dorf */
   .wald-titel{color:var(--tinte)}
@@ -758,8 +755,6 @@
   .bühne .antworten.buchstaben .antwort{min-height:clamp(96px,18vh,190px);font-size:clamp(3rem,min(12vw,9vh),5.6rem)}
   .gross #spiel.buchstaben .lesetext,.gross #spiel.buchstaben .antwort{text-transform:none}
   .antwort.richtig::after,.antwort.falsch::after{top:8px;right:8px}
-  .weiter-zeile{min-height:64px}
-  #weiter-knopf{min-width:min(320px,80vw);min-height:60px}
 
   @media (min-width:900px) and (min-aspect-ratio:5/4){
     .bühne{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -1101,9 +1096,6 @@
         <div class="lesetext" id="lesetext"></div>
       </div>
       <div class="antworten" id="antworten" role="group" aria-label="Antworten"></div>
-    </div>
-    <div class="weiter-zeile">
-      <button class="weiter" id="weiter-knopf" type="button" hidden>Weiter ➜</button>
     </div>
   </section>
 
@@ -2337,8 +2329,6 @@
       box.appendChild(b);
     });
 
-    $("weiter-knopf").hidden = true;
-
     lt.tabIndex = -1;
     lt.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -2378,10 +2368,13 @@
       wichtelLaune(w, "froh", "hüpft");
       ton("richtig");
       $("balken").style.width = ((spiel.nr + 1) / spiel.liste.length * 100) + "%";
-      var wk = $("weiter-knopf");
-      wk.textContent = spiel.nr + 1 < spiel.liste.length ? "Weiter ➜" : "Fertig ★";
-      wk.hidden = false;
-      wk.focus();
+      // Kurze Pause, damit das Kind das Lob sieht und hört, dann geht es von selbst weiter
+      var dieses = spiel, nr = spiel.nr;
+      clearTimeout(weiterTimer);
+      weiterTimer = setTimeout(function () {
+        if (spiel !== dieses || spiel.nr !== nr || spiel.beendet || !$("spiel").classList.contains("aktiv")) return;
+        weiter();
+      }, WEITER_PAUSE);
     } else {
       spiel.fehlerHier++;
       knopf.classList.add("falsch");
@@ -2397,12 +2390,13 @@
     }
   }
 
-  $("weiter-knopf").addEventListener("click", function () {
+  var WEITER_PAUSE = 1600, weiterTimer = 0;
+  function weiter() {
     if (!spiel || !spiel.fertig) return;
     spiel.nr++;
     if (spiel.nr < spiel.liste.length) aufgabeZeigen();
     else beenden();
-  });
+  }
 
   function beenden() {
     if (spiel.beendet) return;   // Schutz gegen Doppeltipp: jede Runde zählt nur einmal
@@ -2473,7 +2467,7 @@
   einstellungenZeigen();
   $("stufenwahl-knopf").addEventListener("click", zurStart);
   $("neustart-knopf").addEventListener("click", zurStart);
-  function zurStart() { spiel = null; stufenAufbauen(); waldAufbauen(); zeige("start"); }
+  function zurStart() { clearTimeout(weiterTimer); spiel = null; stufenAufbauen(); waldAufbauen(); zeige("start"); }
 
   /* ---------- Tastatur: 1–9 wählt Antwort, Enter = weiter ---------- */
   document.addEventListener("keydown", function (e) {
