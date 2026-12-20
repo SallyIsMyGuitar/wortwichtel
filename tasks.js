@@ -1,10 +1,15 @@
 // Aufgaben für Wortwichtel.
-// level: Bereich (1 Silben, 2 Wörter, 3 Sätze). stufe: Lesestufe im Bereich.
+// level: Bereich (0 Buchstaben, 1 Silben, 2 Wörter, 3 Sätze). stufe: Lesestufe im Bereich.
 // type: anfang, bildsilbe, silben, wortbild, bildwort, satzbild, janein, luecke, text.
+// Buchstaben (level 0): gleich (gleicher Buchstabe), grossklein (großer zu kleinem Buchstaben),
+// hören (prompt ist das Wort, das Wido sagt), bildlaut (Anfangsbuchstabe zum Bild, wort = Name des Bildes),
+// lautbild (Bild zum Buchstaben, prompt wie "Mm").
 // Ohne type gilt: Stufe 1 anfang, Stufe 2 wortbild, Stufe 3 satzbild.
 // correct ist ein nullbasierter Index in choices. Jede Kombination aus level und prompt nur einmal verwenden.
 
 window.lesestufen = {
+  0: ["A, M und O", "L, S und I", "Was hörst du am Anfang?", "E, R, N und U", "Groß und klein",
+      "Welches Bild passt?", "Genau hinschauen", "Buchstaben-Mix"],
   1: ["Erste Silben", "Neue Buchstaben", "Silbe zum Bild", "Silben genau lesen", "Silbe zum Bild",
       "Zwei Silben", "Drei Silben", "Au, Ei, Eu und Sch"],
   2: ["Einfache Wörter", "Kurze Wörter", "Genau lesen", "Au, Ei und Eu", "Sch und Ch", "Genau lesen",
@@ -15,6 +20,64 @@ window.lesestufen = {
 };
 
 window.tasks = [
+  // ---------- Buchstaben (für Kindergartenkinder) ----------
+  // 1: A, M, O
+  { level: 0, stufe: 1, type: "gleich", prompt: "a", choices: ["a", "o", "e"], correct: 0 },
+  { level: 0, stufe: 1, type: "gleich", prompt: "m", choices: ["n", "m", "w"], correct: 1 },
+  { level: 0, stufe: 1, type: "grossklein", prompt: "A", choices: ["o", "a", "e"], correct: 1 },
+  { level: 0, stufe: 1, type: "grossklein", prompt: "O", choices: ["o", "a", "u"], correct: 0 },
+  { level: 0, stufe: 1, type: "hören", prompt: "Maus", choices: ["M", "O", "A"], correct: 0 },
+  { level: 0, stufe: 1, type: "hören", prompt: "Oma", choices: ["A", "O", "M"], correct: 1 },
+  // 2: L, S, I
+  { level: 0, stufe: 2, type: "gleich", prompt: "l", choices: ["i", "t", "l"], correct: 2 },
+  { level: 0, stufe: 2, type: "gleich", prompt: "s", choices: ["s", "z", "c"], correct: 0 },
+  { level: 0, stufe: 2, type: "grossklein", prompt: "L", choices: ["t", "l", "i"], correct: 1 },
+  { level: 0, stufe: 2, type: "grossklein", prompt: "I", choices: ["t", "j", "i"], correct: 2 },
+  { level: 0, stufe: 2, type: "hören", prompt: "Sonne", choices: ["L", "S", "I"], correct: 1 },
+  { level: 0, stufe: 2, type: "hören", prompt: "Löwe", choices: ["I", "S", "L"], correct: 2 },
+  // 3: Anlaute hören
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "🍎", wort: "Apfel", choices: ["O", "A", "I"], correct: 1 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "🌙", wort: "Mond", choices: ["M", "L", "S"], correct: 0 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "👂", wort: "Ohr", choices: ["A", "M", "O"], correct: 2 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "🦔", wort: "Igel", choices: ["I", "L", "A"], correct: 0 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "☀️", wort: "Sonne", choices: ["M", "S", "O"], correct: 1 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "🦁", wort: "Löwe", choices: ["I", "S", "L"], correct: 2 },
+  // 4: E, R, N, U
+  { level: 0, stufe: 4, type: "gleich", prompt: "e", choices: ["c", "e", "o"], correct: 1 },
+  { level: 0, stufe: 4, type: "gleich", prompt: "u", choices: ["n", "v", "u"], correct: 2 },
+  { level: 0, stufe: 4, type: "grossklein", prompt: "R", choices: ["r", "n", "v"], correct: 0 },
+  { level: 0, stufe: 4, type: "grossklein", prompt: "N", choices: ["m", "u", "n"], correct: 2 },
+  { level: 0, stufe: 4, type: "hören", prompt: "Rose", choices: ["E", "R", "N"], correct: 1 },
+  { level: 0, stufe: 4, type: "bildlaut", prompt: "🐘", wort: "Elefant", choices: ["E", "U", "R"], correct: 0 },
+  // 5: Groß und klein
+  { level: 0, stufe: 5, type: "grossklein", prompt: "T", choices: ["f", "t", "l"], correct: 1 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "F", choices: ["t", "k", "f"], correct: 2 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "D", choices: ["d", "b", "p"], correct: 0 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "K", choices: ["h", "k", "x"], correct: 1 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "H", choices: ["n", "k", "h"], correct: 2 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "B", choices: ["b", "d", "p"], correct: 0 },
+  // 6: Bild zum Buchstaben
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Mm", choices: ["🐭", "🍎", "☀️"], correct: 0, hint: "Sag die Wörter laut: Maus, Apfel, Sonne. Was fängt mit M an?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Ss", choices: ["🦔", "☀️", "🌙"], correct: 1, hint: "Sag die Wörter laut: Igel, Sonne, Mond. Was fängt mit S an?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Aa", choices: ["🐟", "🍎", "🐶"], correct: 1, hint: "Sag die Wörter laut: Fisch, Apfel, Hund. Was fängt mit A an?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Tt", choices: ["🍅", "🍌", "🐭"], correct: 0, hint: "Sag die Wörter laut: Tomate, Banane, Maus. Was fängt mit T an?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Ff", choices: ["🐶", "🐱", "🐟"], correct: 2, hint: "Sag die Wörter laut: Hund, Katze, Fisch. Was fängt mit F an?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Hh", choices: ["🐶", "🦁", "🌹"], correct: 0, hint: "Sag die Wörter laut: Hund, Löwe, Rose. Was fängt mit H an?" },
+  // 7: Ähnliche Buchstaben genau anschauen
+  { level: 0, stufe: 7, type: "gleich", prompt: "b", choices: ["d", "b", "p"], correct: 1 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "d", choices: ["b", "p", "d"], correct: 2 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "p", choices: ["p", "q", "b"], correct: 0 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "w", choices: ["m", "w", "v"], correct: 1 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "h", choices: ["n", "k", "h"], correct: 2 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "f", choices: ["f", "t", "l"], correct: 0 },
+  // 8: Alles gemischt
+  { level: 0, stufe: 8, type: "bildlaut", prompt: "🐱", wort: "Katze", choices: ["T", "K", "H"], correct: 1 },
+  { level: 0, stufe: 8, type: "bildlaut", prompt: "🐳", wort: "Wal", choices: ["M", "V", "W"], correct: 2 },
+  { level: 0, stufe: 8, type: "hören", prompt: "Ball", choices: ["B", "D", "P"], correct: 0 },
+  { level: 0, stufe: 8, type: "hören", prompt: "Zebra", choices: ["S", "Z", "C"], correct: 1 },
+  { level: 0, stufe: 8, type: "lautbild", prompt: "Ee", choices: ["🌙", "🐭", "🐘"], correct: 2, hint: "Sag die Wörter laut: Mond, Maus, Elefant. Was fängt mit E an?" },
+  { level: 0, stufe: 8, type: "grossklein", prompt: "W", choices: ["v", "w", "m"], correct: 1 },
+
   // ---------- Silben ----------
   // 1: M, L, N, R, S
   { level: 1, stufe: 1, prompt: "Ma", choices: ["Lampe", "Mama", "Oma"], correct: 1 },

@@ -637,7 +637,7 @@
   .platz-dorf .dorf-haus:disabled{background:rgba(255,255,255,.6)}
   .platz-dorf .dorf-haus:disabled svg{filter:grayscale(.6);opacity:.7}
 
-  .orte-leiste{grid-area:orte;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--abstand)}
+  .orte-leiste{grid-area:orte;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:var(--abstand)}
   .ort-karte{
     --farbe:#c25e14;--farbe-hell:#fdf0e3;
     position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;
@@ -645,6 +645,7 @@
     background:#fff;border:3px solid var(--linie);box-shadow:0 4px 0 var(--linie),var(--hud-schatten);
     transition:transform .12s,border-color .15s;
   }
+  .ort-karte[data-stufe="0"]{--farbe:#7b4fb5;--farbe-hell:#f1eafa}
   .ort-karte[data-stufe="2"]{--farbe:#2f8a4f;--farbe-hell:#e6f4ea}
   .ort-karte[data-stufe="3"]{--farbe:#2f6fb2;--farbe-hell:#e8f1fb}
   .ort-karte:hover{border-color:var(--farbe)}
@@ -707,6 +708,11 @@
   .bühne .antwort{min-height:clamp(64px,9vh,110px);font-size:clamp(1.5rem,min(6vw,4.2vh),2.4rem);border-radius:20px}
   .bühne .antworten.bilder .antwort{min-height:clamp(96px,15vh,170px);font-size:clamp(3rem,min(14vw,9vh),5.4rem)}
   .bühne .antworten.bilder .sterne-zählen{font-size:clamp(1.6rem,min(6vw,4.6vh),2.6rem)}
+  /* Buchstaben (Bereich 0): sehr groß, ohne Großschreibung, das Ohr spielt die Aufgabe noch einmal ab */
+  .lesetext.buchstabe{font-size:clamp(5.5rem,min(34vw,24vh),12rem);line-height:1;letter-spacing:.04em}
+  .lesetext.ohr{cursor:pointer}
+  .bühne .antworten.buchstaben .antwort{min-height:clamp(96px,18vh,190px);font-size:clamp(3rem,min(12vw,9vh),5.6rem)}
+  .gross #spiel.buchstaben .lesetext,.gross #spiel.buchstaben .antwort{text-transform:none}
   .antwort.richtig::after,.antwort.falsch::after{top:8px;right:8px}
   .weiter-zeile{min-height:64px}
   #weiter-knopf{min-width:min(320px,80vw);min-height:60px}
@@ -751,6 +757,7 @@
     .orte-leiste{gap:8px}
     .ort-karte{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:8px 6px;gap:6px}
     .ort-text small,.ort-stand{display:none}
+    .ort-text b{font-size:clamp(.95rem,4.4vw,1.25rem);hyphens:manual}
     .ort-bild{width:min(76px,100%)}
     .platz-dorf .dorf-häuser{gap:6px}
     .platz-dorf .dorf-haus{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:6px 4px}
@@ -957,7 +964,7 @@
     </div>
     <div class="hud-werte">
       <span class="hud-wert stern" id="hud-sterne" title="Sterne">⭐ <b>0</b></span>
-      <span class="hud-wert buch" id="hud-stufen" title="Geschaffte Stufen">📖 <b>0 / 35</b></span>
+      <span class="hud-wert buch" id="hud-stufen" title="Geschaffte Stufen">📖 <b>0 / 43</b></span>
       <span class="hud-wert dorf" id="hud-dorf" title="Wichteldorf">🏡 <b>0 / 8</b></span>
     </div>
     <div class="kopf-knöpfe">
@@ -1092,6 +1099,7 @@
 
   /* ---------- Stufen-Beschreibung ---------- */
   var STUFEN = {
+    0: { titel: "Buchstaben" },
     1: { titel: "Silben" },
     2: { titel: "Wörter" },
     3: { titel: "Sätze" }
@@ -1101,7 +1109,24 @@
   var TROST = ["Fast!", "Noch nicht ganz.", "Versuch es nochmal!", "Hmm, schau genau."];
 
   /* ---------- Hilfen ---------- */
+  // Bereich 0 (Buchstaben): a = Anweisung, s = Sprechtext, tipp = Hilfe nach einer falschen Antwort
+  function zielBuchstabe(t) { return t.choices[t.correct]; }
   var ARTEN = {
+    gleich: { a: function () { return "Finde den <b>gleichen</b> Buchstaben."; },
+      s: function () { return "Finde den gleichen Buchstaben."; },
+      tipp: function (t) { return /[bdpq]/.test(t.prompt) ? "Schau genau: Wo ist der Bauch? Wo ist der Strich?" : "Schau ganz genau hin. Welcher sieht genauso aus?"; } },
+    grossklein: { a: function () { return "Welcher <b>kleine</b> Buchstabe gehört dazu?"; },
+      s: function (t) { return "Das ist ein großes " + t.prompt + ". Wo ist das kleine " + t.prompt + "?"; },
+      tipp: "Groß und klein klingen gleich. Sprich den Buchstaben laut." },
+    hören: { a: function (t) { return "Hör gut zu. Welchen <b>Buchstaben</b> hörst du?" + (kannSprechen ? "" : " Es ist das " + esc(zielBuchstabe(t)) + "."); },
+      s: function (t) { var b = zielBuchstabe(t); return "Hör gut zu. Wo ist das " + b + "? " + b + " wie " + t.prompt + "."; },
+      tipp: function (t) { return "Hör noch einmal genau hin: " + t.prompt + ". Was hörst du am Anfang?"; } },
+    bildlaut: { a: function () { return "Womit fängt das Wort zum <b>Bild</b> an?"; },
+      s: function (t) { return "Hör gut zu: " + t.wort + ". Womit fängt " + t.wort + " an?"; },
+      tipp: function (t) { return "Sprich ganz langsam: " + t.wort + ". Was hörst du am Anfang?"; } },
+    lautbild: { a: function (t) { return "Welches <b>Bild</b> fängt mit " + esc(t.prompt.charAt(0)) + " an?"; },
+      s: function (t) { return "Welches Bild fängt mit " + t.prompt.charAt(0) + " an?"; },
+      tipp: "Sag die Wörter zu den Bildern laut. Was hörst du am Anfang?" },
     anfang: { a: function (t) { return "Welches Wort beginnt mit <b>„" + esc(t.prompt) + "“</b>?"; }, tipp: "Schau auf den Anfang vom Wort." },
     bildsilbe: { a: function () { return "Womit beginnt das Wort zum <b>Bild</b>?"; }, tipp: "Sprich das Wort zum Bild langsam. Hör auf den Anfang." },
     silben: { a: function () { return "Lies die Silben. Welches <b>Bild</b> passt?"; }, tipp: "Lies Silbe für Silbe. Dann sprich das ganze Wort." },
@@ -1112,10 +1137,11 @@
     luecke: { a: function () { return "Welches <b>Wort</b> fehlt?"; }, tipp: "Setze jedes Wort in die Lücke. Welcher Satz klingt richtig?" },
     text: { a: function () { return "Lies den Text. Beantworte die Frage."; }, tipp: "Lies den Text noch einmal. Die Antwort steht darin." }
   };
-  function art(t) { return ARTEN[t.type] ? t.type : t.level === 1 ? "anfang" : t.level === 2 ? "wortbild" : "satzbild"; }
+  function art(t) { return ARTEN[t.type] ? t.type : t.level === 0 ? "gleich" : t.level === 1 ? "anfang" : t.level === 2 ? "wortbild" : "satzbild"; }
   function anweisungHtml(t) { return t.frage ? "<b>" + esc(t.frage) + "</b>" : ARTEN[art(t)].a(t); }
   function sprechtext(t) {
     if (t.frage) return (art(t) === "text" || art(t) === "janein" ? "Lies den Text. " : "Lies genau. ") + t.frage;
+    if (ARTEN[art(t)].s) return ARTEN[art(t)].s(t);
     return ARTEN[art(t)].a(t).replace(/<[^>]+>/g, "").replace(/[„“]/g, "");
   }
 
@@ -1181,6 +1207,7 @@
   }).map(function (t) {
     return { level: Number(t.level), prompt: t.prompt.trim(), choices: t.choices.map(String), correct: Number(t.correct),
       focus: t.focus, hint: t.hint, type: t.type, frage: typeof t.frage === "string" ? t.frage : "",
+      wort: typeof t.wort === "string" ? t.wort : "",
       stufe: Math.max(1, Math.floor(Number(t.stufe)) || 1) };
   });
   if (rohAufgaben.length && aufgaben.length < rohAufgaben.length) {
@@ -1306,7 +1333,28 @@
     var clip = px + "c" + i, himmel = px + "h" + i;
     var s = '<defs><clipPath id="' + clip + '"><rect x="3" y="3" width="114" height="134" rx="16"/></clipPath>';
     var b = "";
-    if (i === 0) {
+    if (i === -1) {
+      s += '<linearGradient id="' + himmel + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cde9f7"/><stop offset="1" stop-color="#f3f8d8"/></linearGradient></defs>' +
+        '<g clip-path="url(#' + clip + ')"><rect width="120" height="140" fill="url(#' + himmel + ')"/>' +
+        '<path d="M16 30 q6 -7 13 -2 q7 -4 11 3 q-12 3 -24 -1z" fill="#fff" opacity=".85"/>' +
+        '<path d="M0 70 Q34 58 70 68 T120 64 V140 H0Z" fill="#a9d68f"/>' +
+        '<path d="M44 66 Q34 86 54 98 Q76 112 58 140 H96 Q114 112 90 96 Q70 84 78 66Z" fill="#5aa6d6"/>' +
+        '<path d="M58 78 q6 3 12 0 M64 96 q8 4 16 0 M70 118 q7 3 14 0" stroke="#d6eefb" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+        '<path d="M8 128 l3 -9 l2 9 M24 116 l2 -8 l3 8 M104 130 l2 -9 l3 9 M110 104 l2 -7 l2 7" stroke="#4c9147" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+      var steine = [[54, 80, "A"], [76, 98, "B"], [62, 120, "C"]];
+      steine.forEach(function (st) {
+        s += '<ellipse cx="' + st[0] + '" cy="' + (st[1] + 3) + '" rx="13" ry="7" fill="#6f7f8c"/><ellipse cx="' + st[0] + '" cy="' + st[1] + '" rx="13" ry="7.5" fill="#c3ccd3"/>';
+      });
+      steine.forEach(function (st, k) {
+        var farbe = aktiv ? ["#d8402f", "#2f6fb2", "#2f8a4f"][k] : "#8b97a1";
+        s += '<text x="' + st[0] + '" y="' + (st[1] + 4.5) + '" text-anchor="middle" font-size="12" font-weight="800" font-family="ABeeZee,sans-serif" fill="' + farbe + '">' + st[2] + "</text>";
+      });
+      if (aktiv) {
+        b += teil('<g transform="translate(26 92)"><path d="M0 0 q8 -8 16 0 q-8 8 -16 0z" fill="#ff9c5b"/><path d="M16 0 l6 -5 v10z" fill="#ff9c5b"/><circle cx="4" cy="-1" r="1.2" fill="#1f2933"/></g>', 0.1);
+        b += teil('<g transform="translate(96 78)"><path d="M0 0 q7 -7 14 0 q-7 7 -14 0z" fill="#ffd25c"/><path d="M14 0 l5 -4 v8z" fill="#ffd25c"/><circle cx="3.5" cy="-1" r="1.1" fill="#1f2933"/></g>', 0.25);
+        [[14, 74, "#e8657a", .9], [104, 120, "#b58ae0", 1], [20, 108, "#fff", 1]].forEach(function (f, k) { b += teil(blume(f[0], f[1], f[2], f[3]), 0.35 + k * 0.08); });
+      }
+    } else if (i === 0) {
       s += '<linearGradient id="' + himmel + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f2"/><stop offset="1" stop-color="#fff1c4"/></linearGradient></defs>' +
         '<g clip-path="url(#' + clip + ')"><rect width="120" height="140" fill="url(#' + himmel + ')"/>' +
         '<circle cx="94" cy="30" r="15" fill="#fff6d0" opacity=".6"/><circle cx="94" cy="30" r="9" fill="#ffd970"/>' +
@@ -1806,7 +1854,7 @@
   // HUD: Sterne aller Lesestufen, geschaffte Stufen, Dorf
   function hudAktualisieren() {
     var sterne = 0, geschafft = 0, alle = 0;
-    [1, 2, 3].forEach(function (lv) {
+    BEREICHE.forEach(function (lv) {
       for (var st = 1; st <= lsAnzahl(lv); st++) {
         if (!lsHat(lv, st)) continue;
         alle++;
@@ -1824,13 +1872,15 @@
   }
 
   function endeBelohnung(lv, n, neuGebaut, wiederholung, dorfGewinn) {
-    var o = waldDaten()[lv - 1];
+    var o = ortDaten(lv);
     if (dorfGewinn) {
       $("ende-belohnung").innerHTML = dorfEndeHtml(dorfGewinn) +
         "<p><b>" + esc(o.name) + ":</b> " + esc(o.aktiv ? o.belohnung : "Hier wächst bald etwas!") + "</p>";
       return;
     }
-    var text = neuGebaut || !wiederholung
+    var text = lv === 0 && n < 3
+      ? "Toll, du kennst schon viele Buchstaben! Bei den Silben fange ich an, mein Haus zu bauen."
+      : neuGebaut || !wiederholung
       ? widoTexte(n).ende
       : (n >= 3
         ? "Mein Haus ist schon fertig. Schön, dass du weiter mit mir übst!"
@@ -1931,14 +1981,14 @@
       $("los").innerHTML = "Los geht’s ➜<small>" + esc(STUFEN[empf.lv].titel) + " · Stufe " + empf.st + "</small>";
       $("los").setAttribute("aria-label", "Los geht’s mit " + STUFEN[empf.lv].titel + ", Stufe " + empf.st);
     }
-    var orte = waldDaten();
     var gesehen = speicher.lesen("waldGesehen", [false, false, false]);
     if (!Array.isArray(gesehen)) gesehen = [false, false, false];
-    [1, 2, 3].forEach(function (lv) {
-      var info = STUFEN[lv], o = orte[lv - 1];
+    BEREICHE.forEach(function (lv) {
+      if (!hatAufgaben(lv)) return;
+      var info = STUFEN[lv], o = ortDaten(lv);
       var anzahl = lsAnzahl(lv);
       var geschafft = lsGeschafft(lv);
-      var neu = o.aktiv && !gesehen[lv - 1];
+      var neu = lv > 0 && o.aktiv && !gesehen[lv - 1];
       var b = document.createElement("button");
       b.type = "button";
       b.className = "ort-karte" + (empf && lv === empf.lv ? " empfohlen" : "");
@@ -1946,14 +1996,14 @@
       b.disabled = anzahl === 0;
       b.innerHTML = '<svg class="wald-svg ort-bild" viewBox="0 0 120 140" aria-hidden="true"><g' + (neu ? ' class="neu"' : "") + ">" +
         ortSvg(lv - 1, o.aktiv, "k") + "</g></svg>" +
-        '<span class="ort-text"><small>' + esc(o.name) + "</small><b>" + info.titel + "</b>" +
+        '<span class="ort-text"><small>' + esc(o.name) + "</small><b>" + info.titel.replace("Buchstaben", "Buch&shy;staben") + "</b>" +
         '<span class="ort-balken" aria-hidden="true"><i style="width:' + (anzahl ? Math.round(geschafft / anzahl * 100) : 0) + '%"></i></span>' +
         '<span class="ort-stand">' + geschafft + " / " + anzahl + " Stufen</span></span>" +
         (empf && lv === empf.lv ? '<span class="ort-marke">Weiter</span>' : "");
       b.setAttribute("aria-label", o.name + ": " + info.titel + ". " + geschafft + " von " + anzahl + " Stufen geschafft.");
       b.addEventListener("click", function () { bereichZeigen(lv); });
       box.appendChild(b);
-      gesehen[lv - 1] = o.aktiv;
+      if (lv > 0) gesehen[lv - 1] = o.aktiv;
     });
     speicher.schreiben("waldGesehen", gesehen);
   }
@@ -1988,11 +2038,21 @@
     panelAuf("bereich");
   }
 
+  // Bereich 0 sind die Buchstaben. Er bekommt einen eigenen Ort und baut nicht an Widos Haus.
+  var BEREICHE = [0, 1, 2, 3];
+  function ortDaten(lv) {
+    if (lv > 0) return waldDaten()[lv - 1];
+    var aktiv = lsGeschafft(0) > 0;
+    return { name: "Buchstabenbach", aktiv: aktiv, belohnung: "Die Steine im Bach leuchten bunt." };
+  }
   function hatAufgaben(lv) { return aufgaben.some(function (t) { return t.level === lv; }); }
 
   // Empfehlung: erster Bereich mit offener Lesestufe. Ist alles geschafft, die schwächste Stufe.
   function empfehlung() {
-    var frei = [1, 2, 3].filter(hatAufgaben);
+    var frei = BEREICHE.filter(hatAufgaben);
+    // Wer schon Silben, Wörter oder Sätze übt, bekommt die Buchstaben nicht mehr vorgeschlagen.
+    var schonWeiter = [1, 2, 3].some(function (lv) { return lsGeschafft(lv) > 0 || speicher.lesen("sterne" + lv, 0) > 0; });
+    if (schonWeiter && lsGeschafft(0) === 0 && frei.length > 1) frei = frei.filter(function (lv) { return lv !== 0; });
     if (!frei.length) return null;
     for (var i = 0; i < frei.length; i++) {
       var st = lsAktuell(frei[i]);
@@ -2071,7 +2131,8 @@
       return "Wo steht „" + t.prompt + "“ am Anfang?";
     }
     if (t.focus && t.prompt.indexOf(t.focus) >= 0) $("lesetext").innerHTML = markieren(t.prompt, t.focus);
-    return t.hint || ARTEN[art(t)].tipp;
+    var tipp = ARTEN[art(t)].tipp;
+    return t.hint || (typeof tipp === "function" ? tipp(t) : tipp);
   }
 
   function hörtext(tipp) {
@@ -2103,7 +2164,21 @@
 
     var lt = $("lesetext");
     lt.className = "lesetext";
-    if (a === "anfang") {
+    var bst = spiel.stufe === 0;   // Buchstaben: ohne Silbenfarben und ohne Großschreibung
+    $("spiel").classList.toggle("buchstaben", bst);
+    if (a === "gleich" || a === "grossklein") {
+      lt.classList.add("buchstabe");
+      lt.textContent = t.prompt;
+    } else if (a === "lautbild") {
+      lt.classList.add("buchstabe");
+      lt.textContent = t.prompt.split("").join(" ");
+    } else if (a === "hören") {
+      lt.classList.add("bild", "ohr");
+      lt.innerHTML = '<span aria-hidden="true">👂</span>';
+    } else if (a === "bildlaut") {
+      lt.classList.add("bild");
+      lt.textContent = t.prompt;
+    } else if (a === "anfang") {
       lt.innerHTML = '<span class="silbe">' + esc(t.prompt) + '</span><span class="punkte">…</span>';
     } else if (a === "bildsilbe" || a === "bildwort") {
       lt.classList.add("bild");
@@ -2123,7 +2198,7 @@
     var kurz = !bilder && t.choices.every(function (c) { return c.length <= 5; });
     var zählen = bilder && t.choices.some(function (c) { return /^(.+?)\1+$/u.test(c); });
     box.innerHTML = "";
-    box.className = "antworten " + (a === "janein" ? "janein" : bilder ? "bilder" : kurz ? "wörter kurz" : "wörter");
+    box.className = "antworten " + (a === "janein" ? "janein" : bilder ? "bilder" : bst ? "wörter kurz buchstaben" : kurz ? "wörter kurz" : "wörter");
     if (bilder) box.style.setProperty("--spalten", Math.min(reihenfolge.length, 3));
     else box.style.removeProperty("--spalten");
 
@@ -2132,7 +2207,7 @@
       b.type = "button";
       b.className = "antwort";
       if (a === "janein") b.innerHTML = '<span aria-hidden="true">' + (c.text === "Ja" ? "👍" : "👎") + "</span>" + esc(c.text);
-      else if (bilder) b.textContent = c.text;
+      else if (bilder || bst) b.textContent = c.text;
       else b.innerHTML = "<span>" + silbenHtml(c.text) + "</span>";   // eine Einheit im Raster
       if (zählen) b.classList.add("sterne-zählen");
       b.setAttribute("aria-label", "Antwort " + (i + 1) + ": " + c.text);
@@ -2145,11 +2220,15 @@
     lt.tabIndex = -1;
     lt.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    // Stufe 1 und 2 automatisch vorlesen, wenn der Ton an ist
+    // Buchstaben, Silben und Wörter automatisch vorlesen, wenn der Ton an ist
     if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t);
   }
 
   $("vorlesen").hidden = !kannSprechen;
+  $("lesetext").addEventListener("click", function () {
+    var t = spiel && spiel.liste[spiel.nr];
+    if (t && art(t) === "hören" && !spiel.fertig) vorlesen(t, spiel.tipp);
+  });
   $("vorlesen").addEventListener("click", function () {
     if (spiel && spiel.liste[spiel.nr]) vorlesen(spiel.liste[spiel.nr], spiel.tipp);   // auch bei stummem Ton
   });

@@ -29,6 +29,7 @@ window.lern = (function() {
     return {
       version: 1,
       stufen: {
+        "0": neueStufe(),
         "1": neueStufe(),
         "2": neueStufe(),
         "3": neueStufe()
@@ -64,7 +65,8 @@ window.lern = (function() {
       type: t.type,
       frage: t.frage,
       focus: t.focus,
-      hint: t.hint
+      hint: t.hint,
+      wort: t.wort
     };
   }
 
@@ -172,7 +174,7 @@ window.lern = (function() {
         var daten = JSON.parse(roh);
         var quellen = daten && (daten.stufen || daten.levels);
         if (quellen) {
-          for (var lv = 1; lv <= 3; lv++) {
+          for (var lv = 0; lv <= 3; lv++) {
             if (quellen[lv]) {
               normalisiereStufe(z.stufen[String(lv)], quellen[lv]);
             }
@@ -191,7 +193,7 @@ window.lern = (function() {
 
   function stufeFuer(lv) {
     var n = Number(lv);
-    if (n !== 1 && n !== 2 && n !== 3) return null;
+    if (n !== 0 && n !== 1 && n !== 2 && n !== 3) return null;
     return zustand.stufen[String(n)];
   }
 
