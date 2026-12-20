@@ -57,12 +57,12 @@ window.tasks = [
   { level: 0, stufe: 5, type: "grossklein", prompt: "H", choices: ["n", "k", "h"], correct: 2 },
   { level: 0, stufe: 5, type: "grossklein", prompt: "B", choices: ["b", "d", "p"], correct: 0 },
   // 6: Bild zum Buchstaben
-  { level: 0, stufe: 6, type: "lautbild", prompt: "Mm", choices: ["🐭", "🍎", "☀️"], correct: 0, hint: "Sag die Wörter laut: Maus, Apfel, Sonne. Was fängt mit M an?" },
-  { level: 0, stufe: 6, type: "lautbild", prompt: "Ss", choices: ["🦔", "☀️", "🌙"], correct: 1, hint: "Sag die Wörter laut: Igel, Sonne, Mond. Was fängt mit S an?" },
-  { level: 0, stufe: 6, type: "lautbild", prompt: "Aa", choices: ["🐟", "🍎", "🐶"], correct: 1, hint: "Sag die Wörter laut: Fisch, Apfel, Hund. Was fängt mit A an?" },
-  { level: 0, stufe: 6, type: "lautbild", prompt: "Tt", choices: ["🍅", "🍌", "🐭"], correct: 0, hint: "Sag die Wörter laut: Tomate, Banane, Maus. Was fängt mit T an?" },
-  { level: 0, stufe: 6, type: "lautbild", prompt: "Ff", choices: ["🐶", "🐱", "🐟"], correct: 2, hint: "Sag die Wörter laut: Hund, Katze, Fisch. Was fängt mit F an?" },
-  { level: 0, stufe: 6, type: "lautbild", prompt: "Hh", choices: ["🐶", "🦁", "🌹"], correct: 0, hint: "Sag die Wörter laut: Hund, Löwe, Rose. Was fängt mit H an?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Mm", choices: ["🐭", "🍎", "☀️"], correct: 0, hint: "Sag die Wörter laut: Maus, Apfel, Sonne. Was fängt so an wie Mama?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Ss", choices: ["🦔", "☀️", "🌙"], correct: 1, hint: "Sag die Wörter laut: Igel, Sonne, Mond. Was fängt so an wie Sofa?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Aa", choices: ["🐟", "🍎", "🐶"], correct: 1, hint: "Sag die Wörter laut: Fisch, Apfel, Hund. Was fängt so an wie Affe?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Tt", choices: ["🍅", "🍌", "🐭"], correct: 0, hint: "Sag die Wörter laut: Tomate, Banane, Maus. Was fängt so an wie Tiger?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Ff", choices: ["🐶", "🐱", "🐟"], correct: 2, hint: "Sag die Wörter laut: Hund, Katze, Fisch. Was fängt so an wie Feder?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Hh", choices: ["🐶", "🦁", "🌹"], correct: 0, hint: "Sag die Wörter laut: Hund, Löwe, Rose. Was fängt so an wie Hase?" },
   // 7: Ähnliche Buchstaben genau anschauen
   { level: 0, stufe: 7, type: "gleich", prompt: "b", choices: ["d", "b", "p"], correct: 1 },
   { level: 0, stufe: 7, type: "gleich", prompt: "d", choices: ["b", "p", "d"], correct: 2 },
@@ -75,7 +75,7 @@ window.tasks = [
   { level: 0, stufe: 8, type: "bildlaut", prompt: "🐳", wort: "Wal", choices: ["M", "V", "W"], correct: 2 },
   { level: 0, stufe: 8, type: "hören", prompt: "Ball", choices: ["B", "D", "P"], correct: 0 },
   { level: 0, stufe: 8, type: "hören", prompt: "Zebra", choices: ["S", "Z", "C"], correct: 1 },
-  { level: 0, stufe: 8, type: "lautbild", prompt: "Ee", choices: ["🌙", "🐭", "🐘"], correct: 2, hint: "Sag die Wörter laut: Mond, Maus, Elefant. Was fängt mit E an?" },
+  { level: 0, stufe: 8, type: "lautbild", prompt: "Ee", choices: ["🌙", "🐭", "🐘"], correct: 2, hint: "Sag die Wörter laut: Mond, Maus, Elefant. Was fängt so an wie Esel?" },
   { level: 0, stufe: 8, type: "grossklein", prompt: "W", choices: ["v", "w", "m"], correct: 1 },
 
   // ---------- Silben ----------
