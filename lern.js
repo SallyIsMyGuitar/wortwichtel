@@ -59,7 +59,12 @@ window.lern = (function() {
       level: t.level,
       prompt: t.prompt,
       choices: Array.isArray(t.choices) ? t.choices.slice() : [],
-      correct: t.correct
+      correct: t.correct,
+      stufe: t.stufe,
+      type: t.type,
+      frage: t.frage,
+      focus: t.focus,
+      hint: t.hint
     };
   }
 
@@ -214,7 +219,8 @@ window.lern = (function() {
     }
   }
 
-  function liste(lv, aufgaben) {
+  // lesestufe (optional): nur Aufgaben dieser Lesestufe, dazu bis zu zwei Wiederholungen.
+  function liste(lv, aufgaben, lesestufe) {
     var stufe = stufeFuer(lv);
     if (!stufe || !Array.isArray(aufgaben)) return [];
 
@@ -226,6 +232,20 @@ window.lern = (function() {
     for (i = 0; i < aufgaben.length; i++) {
       if (aufgaben[i] && Number(aufgaben[i].level) === niveau) {
         ergebnis.push(aufgaben[i]);
+      }
+    }
+
+    if (lesestufe != null) {
+      ergebnis = ergebnis.filter(function(t) {
+        return Number(t.stufe || 1) === Number(lesestufe);
+      });
+    } else {
+      // Sechs Karten pro Runde, auch nach einem Neustart dieselbe Auswahl.
+      var pool = ergebnis;
+      ergebnis = [];
+      var start = Math.max(0, stufe.runde - 1) * 6;
+      for (i = 0; i < Math.min(6, pool.length); i++) {
+        ergebnis.push(pool[(start + i) % pool.length]);
       }
     }
 
@@ -250,7 +270,7 @@ window.lern = (function() {
       if (!task && karte.aufgabe && Number(karte.aufgabe.level) === niveau) {
         task = karte.aufgabe;
       }
-      if (task) {
+      if (task && ergebnis.indexOf(task) === -1) {
         ergebnis.push(task);
         wiederholteIds.push(id);
         anzahl += 1;
@@ -314,8 +334,8 @@ window.lern = (function() {
   function textFuer(t) {
     if (Number(t.level) === 1) return "Welches Wort beginnt mit " + t.prompt + "?";
     return Number(t.level) === 2
-      ? "Lies das Wort. Tippe auf das passende Bild."
-      : "Lies den Satz. Tippe auf das passende Bild.";
+      ? "Lies das Wort. Welches Bild passt?"
+      : "Lies den Satz. Welches Bild passt?";
   }
 
   function spracheAnhalten() {
@@ -334,7 +354,7 @@ window.lern = (function() {
     spracheAnhalten();
   }
 
-  function sprichText(t, nummer) {
+  function sprichText(text, nummer) {
     if (nummer !== ausgabeNummer) return;
     spracheAnhalten();
 
@@ -343,7 +363,7 @@ window.lern = (function() {
     if (!synth || !Utterance) return;
 
     try {
-      var utterance = new Utterance(textFuer(t));
+      var utterance = new Utterance(text);
       utterance.lang = "de-DE";
       utterance.rate = 0.88;
       var stimmen = synth.getVoices ? synth.getVoices() : [];
@@ -368,10 +388,10 @@ window.lern = (function() {
     }
   }
 
-  function sprechen(t) {
+  function sprechen(t, tipp) {
     if (!t) return;
     stopp();
-    sprichText(t, ausgabeNummer);
+    sprichText(tipp || textFuer(t), ausgabeNummer);
   }
 
   zustand = laden();

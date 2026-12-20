@@ -128,8 +128,6 @@
   .stufe[data-stufe="2"] .stufe-nr{background:#4f9a62}
   .stufe[data-stufe="3"] .stufe-nr{background:#4b7fb8}
   .stufe h3{margin:0 0 3px;font-size:1.15rem}
-  .stufe p{margin:0;color:var(--tinte-hell);font-size:.93rem;line-height:1.35}
-  .stufe .beispiel{display:inline-block;margin-top:6px;font-size:.85rem;background:rgba(47,107,79,.1);color:var(--moos-dunkel);padding:2px 9px;border-radius:99px;font-weight:700}
   .stufe-sterne{font-size:1rem;letter-spacing:1px;white-space:nowrap;color:#c9b89a}
   .stufe-sterne .an{color:var(--gold);text-shadow:0 1px 0 #b8862a}
 
@@ -272,8 +270,6 @@
     .stufe{padding:10px 12px;gap:10px;grid-template-columns:50px 1fr auto}
     .stufe-nr{width:50px;height:50px;font-size:1.4rem}
     .stufe h3{font-size:1.05rem}
-    .stufe p{font-size:.86rem}
-    .stufe .beispiel{margin-top:4px;font-size:.8rem}
     .dorf-karte,.zimmer{padding:14px 12px}
     .dorf-häuser{gap:6px}
     .dorf-haus b{font-size:.85rem}
@@ -366,8 +362,6 @@
   .blase::after{content:"";position:absolute;left:-10px;bottom:19px;border:11px solid transparent;border-right-color:#fff;border-left:0}
 
   /* Lernpfad */
-  .lernpfad-titel{margin:6px 2px -4px;font-size:1.08rem;font-weight:800;color:var(--tinte)}
-  .lernpfad-titel span{color:var(--tinte-hell);font-weight:600}
   .stufen{position:relative;gap:12px}
   .stufen::before{content:"";position:absolute;left:49px;top:40px;bottom:40px;width:3px;background:repeating-linear-gradient(var(--linie) 0 6px,transparent 6px 12px)}
   .stufe{position:relative;min-height:88px;background:#fff;border:3px solid var(--linie);box-shadow:0 4px 0 var(--linie)}
@@ -378,9 +372,6 @@
   .stufe[data-stufe] .stufe-nr{background:var(--farbe-hell);color:var(--farbe);border:3px solid var(--farbe);box-shadow:none}
   .stufe.empfohlen{border-color:var(--farbe);background:var(--farbe-hell);box-shadow:0 4px 0 var(--farbe)}
   .stufe.empfohlen .stufe-nr{background:var(--farbe);color:#fff}
-  .stufe .marke{display:inline-block;font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--farbe);color:#fff;margin-bottom:4px}
-  .stufe .marke.ruhig{background:#eef2f5;color:var(--tinte-hell)}
-  .stufe .beispiel{background:#f2f5f8;color:var(--tinte)}
   .stufe-sterne{color:#b8c2cc}
   .stufe-sterne .an{color:var(--gold);text-shadow:none}
 
@@ -452,7 +443,61 @@
   .aufgabe{padding:48px 18px;border-color:#e6ebf0;box-shadow:0 10px 30px rgba(31,41,51,.05)}
   .lesetext{color:#14202b;font-size:clamp(3rem,15vw,5rem);margin:0}
   .lesetext.satz{font-size:clamp(1.8rem,7.5vw,2.6rem)}
+  #los{width:100%;font-size:1.55rem}
+  .datenschutz{display:grid;place-items:center;min-height:56px;color:#23486a}
+  .stufen .stufe{grid-template-columns:56px 1fr auto;font-size:1.35rem}
+  .stufen .stufe-sterne{grid-column:3}
+  .antworten.bilder .sterne-zählen{font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.25}
+  @media(max-width:380px){
+    .stufen .stufe{font-size:1.15rem;gap:6px;padding:8px}
+    .logo svg{display:none}
+  }
+  .lesehilfe{
+    background:#ffedac;color:inherit;border-radius:.12em;
+    text-decoration:underline .07em #955400;text-underline-offset:.1em;
+  }
   .antwort,.antwort:active:not(:disabled),.antwort.richtig,.antwort.falsch{box-shadow:none}
+
+  /* Lesestufen, Übungsarten und Lesehilfen */
+  #los small,.stufe strong small{display:block;font-size:1rem;font-weight:700;color:inherit;opacity:.85}
+  .stufe strong small{color:var(--tinte-hell);opacity:1}
+  .bereich-text{margin:10px 0 14px;color:var(--tinte-hell);font-weight:600}
+  .lesestufen{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .lesestufe{
+    display:grid;grid-template-columns:52px 1fr;align-items:center;column-gap:10px;min-height:76px;
+    padding:10px;text-align:left;background:#fff;border:3px solid var(--linie);border-radius:16px;
+    font:inherit;color:var(--tinte);cursor:pointer;
+  }
+  .lesestufe b{grid-row:span 2;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;
+    background:var(--blau-hell);color:#1d4f86;border:3px solid var(--blau);font-size:1.3rem}
+  .lesestufe span{font-weight:700;line-height:1.2}
+  .lesestufe .stufe-sterne{font-size:1rem}
+  .lesestufe.empfohlen{border-color:var(--blau);background:var(--blau-hell)}
+  .lesestufe.empfohlen b{background:var(--blau);color:#fff}
+  .lesestufe:hover:not(:disabled){border-color:var(--blau)}
+  .lesestufe:disabled{opacity:.55;cursor:not-allowed}
+  .lesestufe:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
+  .lesetext.bild{font-size:clamp(5rem,26vw,8rem);line-height:1.1}
+  .lesetext.satz.text{font-size:clamp(1.35rem,5.4vw,1.9rem);line-height:1.5;text-align:left}
+  .luecke{display:inline-block;min-width:3em;border-bottom:.08em solid currentColor;line-height:1}
+  .luecke.gefüllt{min-width:0;color:var(--richtig);border-bottom-color:var(--richtig)}
+  .sb0{color:#1d5fa8}
+  .sb1{color:#b8332a}
+  .trenn{color:#9aa5b1;padding:0 .1em}
+  .antworten.wörter.kurz{--spalten:3}
+  .antworten.janein{--spalten:2}
+  .antworten.janein .antwort span{display:block;font-size:1.4em}
+  .gross .lesetext,.gross .antwort{text-transform:uppercase}
+  .einstellungen{display:grid;gap:10px}
+  .einstellungen p{margin:0;font-weight:800}
+  .schalter-zeile{display:flex;flex-wrap:wrap;gap:10px}
+  .schalter{
+    min-height:56px;min-width:56px;padding:0 16px;border-radius:14px;border:3px solid var(--linie);
+    background:#fff;font:inherit;font-weight:800;color:var(--tinte);cursor:pointer;
+  }
+  .schalter[aria-pressed="true"]{border-color:var(--grün);background:var(--grün-hell)}
+  .schalter[aria-pressed="true"]::before{content:"✓ "}
+  .schalter:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
 
   @media (max-width:520px){
     #spiel{gap:14px}
@@ -661,7 +706,7 @@
     </div>
     <div class="kopf-knöpfe">
       <button class="rund" id="ton-knopf" type="button" aria-label="Ton aus">🔊</button>
-      <button class="rund" id="neustart-knopf" type="button" aria-label="Neustart – zur Stufenwahl" hidden>↺</button>
+      <button class="rund" id="neustart-knopf" type="button" aria-label="Zur Startseite" hidden>⌂</button>
     </div>
   </header>
 
@@ -670,20 +715,38 @@
     <div class="wichtel-zeile">
       <div class="wichtel" data-laune="froh"></div>
       <div class="blase" id="start-blase">
-        Hallo! Ich bin Wido, der Wortwichtel. Lies mit mir im Zauberwald!
-        <small>Wähle eine Stufe. Jede geschaffte Stufe lässt meinen Wald wachsen.</small>
+        Hallo! Ich bin Wido. Lies mit mir!
       </div>
     </div>
-    <h2 class="lernpfad-titel">Dein Lernpfad <span>Silben → Wörter → Sätze</span></h2>
+    <button class="weiter" id="los" type="button">Los geht’s ➜</button>
     <div class="stufen" id="stufen"></div>
-    <a style="display:grid;place-items:center;min-height:56px;color:#23486a;background:white;border-radius:16px" href="./datenschutz.html">Datenschutz und Vorlesen</a>
-    <h2 class="lernpfad-titel">Deine Belohnungen</h2>
     <div class="karte wald-karte" aria-label="Widos Zuhause und dein Zauberwald">
       <p class="wald-titel">Widos Zuhause <span id="wald-zähler">0 / 3 gebaut</span></p>
       <div id="haus-bild"></div>
       <button class="weiter dorf-auf" id="dorf-auf" type="button" hidden>Wichteldorf besuchen ➜</button>
       <div id="wald-bild"></div>
       <div class="orte" id="orte"></div>
+    </div>
+    <div class="karte einstellungen">
+      <p>Lesehilfen</p>
+      <div class="schalter-zeile">
+        <button class="schalter" id="silben-knopf" type="button" aria-pressed="false"><span class="sb0">Sil</span><span class="sb1">ben</span> in Farbe</button>
+        <button class="schalter" id="gross-knopf" type="button" aria-pressed="false">GROSSBUCHSTABEN</button>
+      </div>
+    </div>
+    <a class="datenschutz" href="./datenschutz.html">Datenschutz und Vorlesen</a>
+  </section>
+
+  <!-- Lesestufen eines Bereichs -->
+  <section class="bildschirm" id="bereich">
+    <div class="karte">
+      <div class="dorf-kopf">
+        <button class="weiter zweit klein" id="bereich-zu" type="button">← Zurück</button>
+        <h2 id="bereich-titel">Silben</h2>
+        <span id="bereich-stand"></span>
+      </div>
+      <p class="bereich-text">Ab 2 Sternen öffnet sich die nächste Stufe.</p>
+      <div class="lesestufen" id="lesestufen"></div>
     </div>
   </section>
 
@@ -708,7 +771,6 @@
     <div class="weiter-zeile">
       <button class="weiter" id="weiter-knopf" type="button" hidden>Weiter ➜</button>
     </div>
-    <div class="unsichtbar" id="ansage" aria-live="assertive"></div>
   </section>
 
   <!-- Wichteldorf -->
@@ -738,8 +800,9 @@
       <p id="ende-text"></p>
       <div class="ende-belohnung" id="ende-belohnung"></div>
       <div class="ende-knöpfe">
-        <button class="weiter" id="nochmal-knopf" type="button">Nochmal spielen</button>
-        <button class="weiter zweit" id="stufenwahl-knopf" type="button">Andere Stufe</button>
+        <button class="weiter" id="weiter-stufe" type="button" hidden>Weiter ➜</button>
+        <button class="weiter" id="nochmal-knopf" type="button">Noch mal</button>
+        <button class="weiter zweit" id="stufenwahl-knopf" type="button">Zurück</button>
       </div>
     </div>
   </section>
@@ -755,6 +818,8 @@
 <script src="dorf.js"></script>
 <!-- Lernsteuerung & Vorlesen (von Vibe geliefert) -->
 <script src="lern.js"></script>
+<!-- Silbentrennung für die Lesehilfe -->
+<script src="silben.js"></script>
 
 <script>
 (function () {
@@ -762,35 +827,33 @@
 
   /* ---------- Stufen-Beschreibung ---------- */
   var STUFEN = {
-    1: {
-      titel: "Silben",
-      kurz: "Welches Wort beginnt mit der Silbe?",
-      beispiel: "Ma … → Mama",
-      etikett: "Stufe 1 · Silbe",
-      anweisung: function (t) { return "Welches Wort beginnt mit <b>„" + esc(t.prompt) + "“</b>? Tippe auf das richtige Wort."; },
-      tipp: "Schau auf den Anfang vom Wort. Sprich die Silbe leise mit."
-    },
-    2: {
-      titel: "Wörter",
-      kurz: "Lies das Wort und wähle das passende Bild.",
-      beispiel: "Hund → 🐶",
-      etikett: "Stufe 2 · Wort",
-      anweisung: function () { return "Lies das Wort. Tippe auf das <b>Bild</b>, das dazu passt."; },
-      tipp: "Lies das Wort noch einmal langsam – Buchstabe für Buchstabe."
-    },
-    3: {
-      titel: "Sätze",
-      kurz: "Lies den kurzen Satz und wähle das passende Bild.",
-      beispiel: "Die Katze schläft. → 😺",
-      etikett: "Stufe 3 · Satz",
-      anweisung: function () { return "Lies den Satz. Welches <b>Bild</b> passt dazu?"; },
-      tipp: "Lies den ganzen Satz bis zum Punkt. Was passiert da?"
-    }
+    1: { titel: "Silben" },
+    2: { titel: "Wörter" },
+    3: { titel: "Sätze" }
   };
+
   var LOB = ["Super!", "Toll gelesen!", "Klasse!", "Prima!", "Richtig!", "Spitze!", "Wunderbar!"];
   var TROST = ["Fast!", "Noch nicht ganz.", "Versuch es nochmal!", "Hmm, schau genau."];
 
   /* ---------- Hilfen ---------- */
+  var ARTEN = {
+    anfang: { a: function (t) { return "Welches Wort beginnt mit <b>„" + esc(t.prompt) + "“</b>?"; }, tipp: "Schau auf den Anfang vom Wort." },
+    bildsilbe: { a: function () { return "Womit beginnt das Wort zum <b>Bild</b>?"; }, tipp: "Sprich das Wort zum Bild langsam. Hör auf den Anfang." },
+    silben: { a: function () { return "Lies die Silben. Welches <b>Bild</b> passt?"; }, tipp: "Lies Silbe für Silbe. Dann sprich das ganze Wort." },
+    wortbild: { a: function () { return "Lies das Wort. Welches <b>Bild</b> passt?"; }, tipp: "Lies das Wort noch einmal langsam – Buchstabe für Buchstabe." },
+    bildwort: { a: function () { return "Welches <b>Wort</b> passt zum Bild?"; }, tipp: "Lies jedes Wort ganz genau." },
+    satzbild: { a: function () { return "Lies den Satz. Welches <b>Bild</b> passt?"; }, tipp: "Lies den ganzen Satz bis zum Punkt. Was passiert da?" },
+    janein: { a: function () { return "Lies den Satz. <b>Stimmt</b> das?"; }, tipp: "Lies den Satz noch einmal. Ist das wahr?" },
+    luecke: { a: function () { return "Welches <b>Wort</b> fehlt?"; }, tipp: "Setze jedes Wort in die Lücke. Welcher Satz klingt richtig?" },
+    text: { a: function () { return "Lies den Text. Beantworte die Frage."; }, tipp: "Lies den Text noch einmal. Die Antwort steht darin." }
+  };
+  function art(t) { return ARTEN[t.type] ? t.type : t.level === 1 ? "anfang" : t.level === 2 ? "wortbild" : "satzbild"; }
+  function anweisungHtml(t) { return t.frage ? "<b>" + esc(t.frage) + "</b>" : ARTEN[art(t)].a(t); }
+  function sprechtext(t) {
+    if (t.frage) return (art(t) === "text" || art(t) === "janein" ? "Lies den Text. " : "Lies genau. ") + t.frage;
+    return ARTEN[art(t)].a(t).replace(/<[^>]+>/g, "").replace(/[„“]/g, "");
+  }
+
   function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -818,17 +881,20 @@
     try { return lern[name].apply(lern, args); }
     catch (e) { console.warn("Wortwichtel: lern." + name + "() ist fehlgeschlagen.", e); return undefined; }
   }
+  var einst = speicher.lesen("lesehilfen", null);
+  if (!einst || typeof einst !== "object") einst = { silben: false, gross: false };
   var kannSprechen = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
   function stoppen() {
     if (typeof lern.stopp === "function") lernRuf("stopp", []);
     else if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   }
-  function vorlesen(t) {
+  function vorlesen(t, tipp) {
     if (!t) return;
     stoppen();
-    if (typeof lern.sprechen === "function") { lernRuf("sprechen", [t]); return; }
+    var text = tipp || sprechtext(t);
+    if (typeof lern.sprechen === "function") { lernRuf("sprechen", [t, text]); return; }
     try {   // Ersatz, falls lern.js fehlt
-      var u = new SpeechSynthesisUtterance(t.level === 1 ? "Welches Wort beginnt mit " + t.prompt + "?" : STUFEN[t.level].anweisung(t).replace(/<[^>]+>/g, ""));
+      var u = new SpeechSynthesisUtterance(text);
       u.lang = "de-DE"; u.rate = 0.85;
       window.speechSynthesis.speak(u);
     } catch (e) {}
@@ -848,7 +914,9 @@
       Array.isArray(t.choices) && t.choices.length >= 2 &&
       Number.isInteger(Number(t.correct)) && Number(t.correct) >= 0 && Number(t.correct) < t.choices.length;
   }).map(function (t) {
-    return { level: Number(t.level), prompt: t.prompt.trim(), choices: t.choices.map(String), correct: Number(t.correct) };
+    return { level: Number(t.level), prompt: t.prompt.trim(), choices: t.choices.map(String), correct: Number(t.correct),
+      focus: t.focus, hint: t.hint, type: t.type, frage: typeof t.frage === "string" ? t.frage : "",
+      stufe: Math.max(1, Math.floor(Number(t.stufe)) || 1) };
   });
   if (rohAufgaben.length && aufgaben.length < rohAufgaben.length) {
     console.warn("Wortwichtel: " + (rohAufgaben.length - aufgaben.length) + " Aufgabe(n) in tasks.js sind ungültig und werden übersprungen.");
@@ -1464,7 +1532,7 @@
       if (o.aktiv) anzahl++;
       svg += '<g transform="translate(' + (i * 120) + ' 0)"' + (neu ? ' class="neu"' : "") + ">" + ortSvg(i, o.aktiv, "w") + "</g>";
       html += '<div class="ort' + (o.aktiv ? " aktiv" : "") + '"><b>' + esc(o.name) + "</b><small>" +
-        (o.aktiv ? esc(o.belohnung) : "Schaffe Stufe " + (i + 1)) + "</small></div>";
+        (o.aktiv ? esc(o.belohnung) : "Übe " + esc(STUFEN[i + 1].titel)) + "</small></div>";
       gesehen[i] = o.aktiv;
     });
     $("wald-bild").innerHTML = svg + "</svg>";
@@ -1482,11 +1550,7 @@
     $("dorf-auf").hidden = n < 3;
     $("dorf-auf").textContent = "Wichteldorf besuchen ➜ " + r + " / 8";
     if (aufgaben.length) {
-      var e = empfohleneStufe();
-      var hinweis = n < 3
-        ? (e ? "Tipp: Weiter geht es mit Stufe " + e + " (" + STUFEN[e].titel + "). " : "") + "Jede neu geschaffte Stufe baut mein Haus weiter."
-        : zielText(r);
-      $("start-blase").innerHTML = esc(widoTexte(n).start) + "<small>" + esc(hinweis) + "</small>";
+      $("start-blase").textContent = n ? widoTexte(n).start : "Hallo! Ich bin Wido. Lies mit mir!";
     }
   }
 
@@ -1527,6 +1591,40 @@
     for (var i = 1; i <= 3; i++) s += '<span class="' + (i <= n ? "an" : "") + '">★</span>';
     return s;
   }
+  /* ---------- Lesestufen ---------- */
+  function lsDaten() {
+    var d = speicher.lesen("lesestufen", {});
+    return d && typeof d === "object" && !Array.isArray(d) ? d : {};
+  }
+  function lsSterne(lv, st) { var d = lsDaten()[lv]; return d && Number(d[st]) > 0 ? Number(d[st]) : 0; }
+  function lsAnzahl(lv) {
+    return aufgaben.reduce(function (m, t) { return t.level === lv ? Math.max(m, t.stufe) : m; }, 0);
+  }
+  function lsHat(lv, st) { return aufgaben.some(function (t) { return t.level === lv && t.stufe === st; }); }
+  function lsOffen(lv, st) { return st <= 1 || lsSterne(lv, st - 1) >= 2 || !lsHat(lv, st - 1); }
+  function lsGeschafft(lv) {
+    var n = 0;
+    for (var st = 1; st <= lsAnzahl(lv); st++) if (lsSterne(lv, st) >= 2) n++;
+    return n;
+  }
+  // Erste offene Lesestufe mit weniger als 2 Sternen; 0, wenn alle geschafft sind
+  function lsAktuell(lv) {
+    for (var st = 1; st <= lsAnzahl(lv); st++) {
+      if (lsHat(lv, st) && lsOffen(lv, st) && lsSterne(lv, st) < 2) return st;
+    }
+    return 0;
+  }
+  function lsTitel(lv, st) {
+    var namen = window.lesestufen && window.lesestufen[lv];
+    return Array.isArray(namen) && typeof namen[st - 1] === "string" ? namen[st - 1] : "Stufe " + st;
+  }
+  function lsSpeichern(lv, st, sterne) {
+    var d = lsDaten();
+    if (!d[lv] || typeof d[lv] !== "object") d[lv] = {};
+    if (sterne > (Number(d[lv][st]) || 0)) d[lv][st] = sterne;
+    speicher.schreiben("lesestufen", d);
+  }
+
   function stufenAufbauen() {
     var box = $("stufen");
     box.innerHTML = "";
@@ -1534,122 +1632,225 @@
       $("start-blase").innerHTML = "Oh! Ich finde keine Aufgaben.<small>Lege die Datei <code>tasks.js</code> in denselben Ordner wie <code>index.html</code> und lade die Seite neu.</small>";
       wichtelLaune(document.querySelector("#start .wichtel"), "nachdenklich");
     }
-    var empf = empfohleneStufe();
+    var empf = empfehlung();
+    $("los").hidden = !empf;
+    if (empf) {
+      $("los").innerHTML = "Los geht’s ➜<small>" + esc(STUFEN[empf.lv].titel) + " · Stufe " + empf.st + "</small>";
+      $("los").setAttribute("aria-label", "Los geht’s mit " + STUFEN[empf.lv].titel + ", Stufe " + empf.st);
+    }
     [1, 2, 3].forEach(function (lv) {
       var info = STUFEN[lv];
-      var anzahl = aufgaben.filter(function (t) { return t.level === lv; }).length;
+      var anzahl = lsAnzahl(lv);
+      var geschafft = lsGeschafft(lv);
       var best = speicher.lesen("sterne" + lv, 0);
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "stufe" + (lv === empf ? " empfohlen" : "");
+      b.className = "stufe" + (empf && lv === empf.lv ? " empfohlen" : "");
       b.dataset.stufe = lv;
       b.disabled = anzahl === 0;
-      var marke = lv === empf ? '<span class="marke">Als Nächstes</span>'
-        : best > 0 ? '<span class="marke ruhig">Wiederholen</span>'
-        : '<span class="marke ruhig">Frei</span>';
-      b.innerHTML =
-        '<div class="stufe-nr">' + lv + "</div>" +
-        "<div>" + (anzahl ? marke : "") + "<h3>" + info.titel + "</h3><p>" + info.kurz + "</p>" +
-        '<span class="beispiel">' + esc(info.beispiel) + "</span></div>" +
-        '<div class="stufe-sterne" aria-label="Beste Wertung: ' + best + ' von 3 Sternen">' +
-        (anzahl ? sterneHtml(best) : "<small>keine Aufgaben</small>") + "</div>";
-      b.setAttribute("aria-label", "Stufe " + lv + ": " + info.titel + ". " + (lv === empf ? "Empfohlen als Nächstes. " : "") + info.kurz + " " + anzahl + " Aufgaben.");
-      b.addEventListener("click", function () { starten(lv); });
+      b.innerHTML = '<span class="stufe-nr">' + lv + '</span><strong>' + info.titel +
+        "<small>" + geschafft + " von " + anzahl + " Stufen</small></strong>" +
+        '<span class="stufe-sterne">' + sterneHtml(best) + "</span>";
+      b.setAttribute("aria-label", info.titel + ". " + geschafft + " von " + anzahl + " Stufen geschafft.");
+      b.addEventListener("click", function () { bereichZeigen(lv); });
       box.appendChild(b);
     });
   }
 
-  function hatAufgaben(lv) { return aufgaben.some(function (t) { return t.level === lv; }); }
+  $("los").addEventListener("click", function () {
+    var e = empfehlung();
+    if (e) starten(e.lv, e.st);
+  });
 
-  // Empfehlung: zuerst lern.naechste(), sonst erste noch nicht geschaffte Stufe, sonst schwächste
-  function empfohleneStufe() {
-    var n = Number(lernRuf("naechste", []));
-    if ((n === 1 || n === 2 || n === 3) && hatAufgaben(n)) return n;
-    var frei = [1, 2, 3].filter(hatAufgaben);
-    if (!frei.length) return 0;
-    for (var i = 0; i < frei.length; i++) if (speicher.lesen("sterne" + frei[i], 0) === 0) return frei[i];
-    return frei.reduce(function (a, b) { return speicher.lesen("sterne" + b, 0) < speicher.lesen("sterne" + a, 0) ? b : a; });
+  function bereichZeigen(lv) {
+    var anzahl = lsAnzahl(lv), akt = lsAktuell(lv), box = $("lesestufen");
+    $("bereich-titel").textContent = STUFEN[lv].titel;
+    $("bereich-stand").textContent = lsGeschafft(lv) + " / " + anzahl;
+    $("bereich-stand").setAttribute("aria-label", lsGeschafft(lv) + " von " + anzahl + " Stufen geschafft");
+    box.innerHTML = "";
+    for (var st = 1; st <= anzahl; st++) {
+      if (!lsHat(lv, st)) continue;
+      (function (st) {
+        var offen = lsOffen(lv, st), sterne = lsSterne(lv, st);
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "lesestufe" + (st === akt ? " empfohlen" : "");
+        b.disabled = !offen;
+        b.innerHTML = "<b>" + st + "</b><span>" + esc(lsTitel(lv, st)) + '</span><span class="stufe-sterne">' +
+          (offen ? sterneHtml(sterne) : "🔒") + "</span>";
+        b.setAttribute("aria-label", "Stufe " + st + ": " + lsTitel(lv, st) + ". " +
+          (offen ? sterne + " von 3 Sternen." : "Noch zu. Schaffe erst Stufe " + (st - 1) + " mit 2 Sternen."));
+        b.addEventListener("click", function () { starten(lv, st); });
+        box.appendChild(b);
+      })(st);
+    }
+    zeige("bereich");
   }
 
-  // Liste aus lern.liste() (feste Reihenfolge mit Wiederholungen), sonst gemischt
-  function rundenListe(lv) {
-    var roh = lernRuf("liste", [lv, aufgaben.slice()]);
+  function hatAufgaben(lv) { return aufgaben.some(function (t) { return t.level === lv; }); }
+
+  // Empfehlung: erster Bereich mit offener Lesestufe. Ist alles geschafft, die schwächste Stufe.
+  function empfehlung() {
+    var frei = [1, 2, 3].filter(hatAufgaben);
+    if (!frei.length) return null;
+    for (var i = 0; i < frei.length; i++) {
+      var st = lsAktuell(frei[i]);
+      if (st) return { lv: frei[i], st: st };
+    }
+    var n = Number(lernRuf("naechste", []));
+    var lv = frei.indexOf(n) >= 0 ? n : frei[0];
+    var beste = 1, wenigste = 4;
+    for (var k = 1; k <= lsAnzahl(lv); k++) {
+      if (lsHat(lv, k) && lsSterne(lv, k) < wenigste) { wenigste = lsSterne(lv, k); beste = k; }
+    }
+    return { lv: lv, st: beste };
+  }
+
+  // Nach einer Runde: nächste Lesestufe oder nächster Bereich, sonst null
+  function nächsteRunde(lv, st) {
+    for (var k = st + 1; k <= lsAnzahl(lv); k++) {
+      if (lsHat(lv, k)) return lsOffen(lv, k) ? { lv: lv, st: k } : null;
+    }
+    for (var n = lv + 1; n <= 3; n++) if (hatAufgaben(n)) return { lv: n, st: lsAktuell(n) || 1 };
+    return null;
+  }
+
+  // Liste aus lern.liste() (Lesestufe mit Wiederholungen), sonst nur die Lesestufe
+  function rundenListe(lv, st) {
+    var roh = lernRuf("liste", [lv, aufgaben.slice(), st]);
     var liste = Array.isArray(roh) ? roh.filter(function (t) {
       return gültig(t) && (t.level == null || Number(t.level) === lv);
     }) : [];
     if (Array.isArray(roh) && liste.length < roh.length) console.warn("Wortwichtel: lern.liste() lieferte ungültige Einträge, sie werden übersprungen.");
-    return liste.length ? liste : mischen(aufgaben.filter(function (t) { return t.level === lv; }));
+    return mischen(liste.length ? liste : aufgaben.filter(function (t) { return t.level === lv && t.stufe === st; }));
   }
 
   /* ---------- Spiel ---------- */
   var spiel = null;
 
-  function starten(lv) {
-    var liste = rundenListe(lv);
+  function starten(lv, st) {
+    st = st || lsAktuell(lv) || 1;
+    var liste = rundenListe(lv, st);
     if (!liste.length) return;
-    spiel = { stufe: lv, liste: liste, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {} };
+    spiel = { stufe: lv, ls: st, liste: liste, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {} };
     zeige("spiel");
     aufgabeZeigen();
   }
 
-  function silbeMarkieren(wort, silbe) {
-    if (wort.toLowerCase().indexOf(silbe.toLowerCase()) === 0) {
-      return '<span class="silbe">' + esc(wort.slice(0, silbe.length)) + "</span>" + esc(wort.slice(silbe.length));
+  function markieren(text, teil) {
+    var pos = text.indexOf(teil);
+    if (!teil || pos < 0) return esc(text);
+    return esc(text.slice(0, pos)) + '<mark class="lesehilfe">' + esc(teil) +
+      "</mark>" + esc(text.slice(pos + teil.length));
+  }
+
+  // Silben abwechselnd blau und rot färben (immer = auch ohne Einstellung, mit Trennpunkt)
+  function silbenHtml(text, immer) {
+    if (!(immer || einst.silben) || typeof window.silben !== "function") return esc(text);
+    return String(text).split(/([A-Za-zÄÖÜäöüß]+)/).map(function (teil, i) {
+      if (i % 2 === 0) return esc(teil);
+      return window.silben(teil).map(function (s, k) {
+        return '<span class="sb' + (k % 2) + '">' + esc(s) + "</span>";
+      }).join(immer ? '<span class="trenn" aria-hidden="true">·</span>' : "");
+    }).join("");
+  }
+  function lückeHtml(text, wort) {
+    var teile = String(text).split("___");
+    return silbenHtml(teile[0]) + '<span class="luecke' + (wort ? ' gefüllt">' + silbenHtml(wort) : '"><span class="unsichtbar">Lücke</span>') +
+      "</span>" + silbenHtml(teile.slice(1).join("___"));
+  }
+
+  function lesehilfe(t) {
+    if (art(t) === "anfang") {
+      // Alle Anfänge gleich markieren, damit das Kind selbst vergleicht.
+      Array.prototype.forEach.call($("antworten").children, function (knopf) {
+        var wort = knopf.textContent;
+        knopf.innerHTML = "<span>" + markieren(wort, wort.slice(0, t.prompt.length)) + "</span>";
+      });
+      return "Wo steht „" + t.prompt + "“ am Anfang?";
     }
-    return esc(wort);
+    if (t.focus && t.prompt.indexOf(t.focus) >= 0) $("lesetext").innerHTML = markieren(t.prompt, t.focus);
+    return t.hint || ARTEN[art(t)].tipp;
+  }
+
+  function hörtext(tipp) {
+    spiel.tipp = tipp;
+    var titel = tipp ? "Tipp anhören" : "Aufgabe anhören";
+    $("vorlesen").setAttribute("aria-label", titel);
+    $("vorlesen").title = titel;
   }
 
   function aufgabeZeigen() {
     stoppen();
     var t = spiel.liste[spiel.nr];
     var info = STUFEN[spiel.stufe];
+    var a = art(t);
+    hörtext("");
     spiel.fehlerHier = 0;
     spiel.fertig = false;
 
     // Antworten mischen, richtige Antwort merken
-    var reihenfolge = mischen(t.choices.map(function (c, i) { return { text: c, richtig: i === t.correct }; }));
+    var reihenfolge = t.choices.map(function (c, i) { return { text: c, richtig: i === t.correct }; });
+    if (a !== "janein") reihenfolge = mischen(reihenfolge);   // Ja steht immer links
     spiel.reihenfolge = reihenfolge;
 
     $("zähler").textContent = (spiel.nr + 1) + " / " + spiel.liste.length;
     $("balken").style.width = (spiel.nr / spiel.liste.length * 100) + "%";
-    $("etikett").textContent = info.etikett;
-    $("anweisung").innerHTML = info.anweisung(t);
+    $("etikett").textContent = info.titel + " · Stufe " + spiel.ls;
+    $("anweisung").innerHTML = anweisungHtml(t);
     wichtelLaune($("spiel-wichtel"), "neutral");
 
     var lt = $("lesetext");
-    lt.classList.toggle("satz", spiel.stufe === 3);
-    if (spiel.stufe === 1) {
+    lt.className = "lesetext";
+    if (a === "anfang") {
       lt.innerHTML = '<span class="silbe">' + esc(t.prompt) + '</span><span class="punkte">…</span>';
-    } else {
+    } else if (a === "bildsilbe" || a === "bildwort") {
+      lt.classList.add("bild");
       lt.textContent = t.prompt;
+    } else if (a === "silben") {
+      lt.innerHTML = silbenHtml(t.prompt, true);
+    } else if (a === "wortbild") {
+      lt.innerHTML = silbenHtml(t.prompt);
+    } else {
+      lt.classList.add("satz");
+      if (a === "text" || t.prompt.length > 38) lt.classList.add("text");
+      lt.innerHTML = a === "luecke" ? lückeHtml(t.prompt, "") : silbenHtml(t.prompt);
     }
 
     var box = $("antworten");
+    var bilder = t.choices.every(function (c) { return !/[A-Za-zÄÖÜäöüß]/.test(c); });
+    var kurz = !bilder && t.choices.every(function (c) { return c.length <= 5; });
+    var zählen = bilder && t.choices.some(function (c) { return /^(.+?)\1+$/u.test(c); });
     box.innerHTML = "";
-    box.className = "antworten " + (spiel.stufe === 1 ? "wörter" : "bilder");
-    box.style.setProperty("--spalten", spiel.stufe === 1 ? "" : Math.min(reihenfolge.length, 3));
-    if (spiel.stufe === 1) box.style.removeProperty("--spalten");
+    box.className = "antworten " + (a === "janein" ? "janein" : bilder ? "bilder" : kurz ? "wörter kurz" : "wörter");
+    if (bilder) box.style.setProperty("--spalten", Math.min(reihenfolge.length, 3));
+    else box.style.removeProperty("--spalten");
 
     reihenfolge.forEach(function (c, i) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "antwort";
-      b.textContent = c.text;
+      if (a === "janein") b.innerHTML = '<span aria-hidden="true">' + (c.text === "Ja" ? "👍" : "👎") + "</span>" + esc(c.text);
+      else if (bilder) b.textContent = c.text;
+      else b.innerHTML = "<span>" + silbenHtml(c.text) + "</span>";   // eine Einheit im Raster
+      if (zählen) b.classList.add("sterne-zählen");
       b.setAttribute("aria-label", "Antwort " + (i + 1) + ": " + c.text);
       b.addEventListener("click", function () { antworten(b, c, t); });
       box.appendChild(b);
     });
 
     $("weiter-knopf").hidden = true;
-    $("ansage").textContent = "";
 
+    lt.tabIndex = -1;
+    lt.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
     // Stufe 1 und 2 automatisch vorlesen, wenn der Ton an ist
     if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t);
   }
 
   $("vorlesen").hidden = !kannSprechen;
   $("vorlesen").addEventListener("click", function () {
-    if (spiel && spiel.liste[spiel.nr]) vorlesen(spiel.liste[spiel.nr]);   // auch bei stummem Ton
+    if (spiel && spiel.liste[spiel.nr]) vorlesen(spiel.liste[spiel.nr], spiel.tipp);   // auch bei stummem Ton
   });
 
   function antworten(knopf, wahl, t) {
@@ -1658,36 +1859,36 @@
     lernRuf("antwort", [t, !!wahl.richtig]);
     if (wahl.richtig) {
       stoppen();
+      hörtext("");
       spiel.fertig = true;
       if (spiel.fehlerHier === 0) spiel.ersterVersuch++;
       // Doppelte Karten zählen einmal: es gilt das Ergebnis beim letzten Auftreten
       spiel.karten[kartenSchlüssel(t)] = spiel.fehlerHier === 0;
       knopf.classList.add("richtig");
-      if (spiel.stufe === 1) knopf.innerHTML = silbeMarkieren(wahl.text, t.prompt);
+      if (art(t) === "anfang") knopf.innerHTML = "<span>" + markieren(wahl.text, t.prompt) + "</span>";
+      if (art(t) === "luecke") $("lesetext").innerHTML = lückeHtml(t.prompt, wahl.text);
       Array.prototype.forEach.call(document.querySelectorAll(".antwort"), function (b) {
         b.disabled = true;
         if (b !== knopf && !b.classList.contains("falsch")) b.classList.add("gedimmt");
       });
       var lob = zufall(LOB);
-      var zusatz = spiel.stufe === 1
-        ? "„" + esc(wahl.text) + "“ beginnt mit „" + esc(t.prompt) + "“."
-        : (spiel.fehlerHier === 0 ? "Gleich beim ersten Mal!" : "Gut, dass du nochmal geschaut hast.");
-      $("anweisung").innerHTML = "<b>" + lob + "</b> " + zusatz;
-      $("ansage").textContent = lob;
+      $("anweisung").textContent = lob;
       wichtelLaune(w, "froh", "hüpft");
       ton("richtig");
       $("balken").style.width = ((spiel.nr + 1) / spiel.liste.length * 100) + "%";
       var wk = $("weiter-knopf");
       wk.textContent = spiel.nr + 1 < spiel.liste.length ? "Weiter ➜" : "Fertig ★";
       wk.hidden = false;
-      setTimeout(function () { wk.focus({ preventScroll: true }); }, 50);
+      wk.focus();
     } else {
       spiel.fehlerHier++;
       knopf.classList.add("falsch");
       knopf.disabled = true;
-      var trost = zufall(TROST);
-      $("anweisung").innerHTML = "<b>" + trost + "</b> " + STUFEN[spiel.stufe].tipp;
-      $("ansage").textContent = trost + " Versuch es nochmal.";
+      stoppen();
+      var tipp = lesehilfe(t);
+      hörtext(tipp);
+      $("anweisung").innerHTML = "<b>" + esc(zufall(TROST)) + "</b> " + esc(tipp);
+      if (tonAn && kannSprechen) vorlesen(t, tipp);
       wichtelLaune(w, "nachdenklich", "wackelt");
       ton("falsch");
       // Wenn nur noch eine Antwort übrig ist, bleibt sie klickbar – das Kind findet sie sicher.
@@ -1707,10 +1908,13 @@
     var schlüssel = Object.keys(spiel.karten);
     var gesamt = Math.max(1, schlüssel.length);
     var gekonnt = schlüssel.filter(function (k) { return spiel.karten[k]; }).length;
-    var doppelt = spiel.liste.length > schlüssel.length;
     var quote = gekonnt / gesamt;
     lernRuf("fertig", [spiel.stufe]);
     var sterne = quote >= 0.9 ? 3 : quote >= 0.6 ? 2 : 1;
+    var lsVorher = lsSterne(spiel.stufe, spiel.ls);
+    lsSpeichern(spiel.stufe, spiel.ls, sterne);
+    var nächste = nächsteRunde(spiel.stufe, spiel.ls);
+    spiel.nächste = nächste;
     var nVorher = bauStand(waldDaten());
     var alt = speicher.lesen("sterne" + spiel.stufe, 0);
     if (sterne > alt) speicher.schreiben("sterne" + spiel.stufe, sterne);
@@ -1727,10 +1931,18 @@
     $("ende-titel").textContent = sterne === 3 ? "Großartig gelesen!" : sterne === 2 ? "Gut gemacht!" : "Geschafft!";
     $("ende-sterne").innerHTML = sterneHtml(sterne);
     $("ende-sterne").setAttribute("aria-label", sterne + " von 3 Sternen");
-    $("ende-text").innerHTML = "Du kannst jetzt <b>" + gekonnt + " von " + gesamt +
-      "</b> " + (gesamt === 1 ? "Aufgabe" : "verschiedenen Aufgaben") + " auf Anhieb." +
-      (doppelt ? "<br><small>Doppelte Karten zählen nur einmal – es gilt dein letzter Versuch.</small>" : "") +
-      (sterne < 3 ? "<br>Übung macht den Wichtel-Meister!" : "<br>Wido ist mächtig stolz auf dich!");
+    var bereichFertig = lsAktuell(spiel.stufe) === 0;
+    $("ende-text").textContent = sterne < 2 && lsVorher < 2
+      ? "Ab 2 Sternen öffnet sich die nächste Stufe. Versuch es noch mal!"
+      : bereichFertig && spiel.ls === lsAnzahl(spiel.stufe)
+        ? "Du hast alle Stufen im Bereich " + STUFEN[spiel.stufe].titel + " geschafft!"
+        : nächste && nächste.lv === spiel.stufe && lsVorher < 2
+          ? "Stufe " + nächste.st + " ist jetzt offen!"
+          : "Du hast alle Aufgaben gelöst!";
+    var wst = $("weiter-stufe");
+    wst.hidden = !nächste;
+    if (nächste) wst.textContent = nächste.lv === spiel.stufe ? "Stufe " + nächste.st + " ➜" : STUFEN[nächste.lv].titel + " ➜";
+    $("nochmal-knopf").classList.toggle("zweit", !!nächste);
     endeBelohnung(spiel.stufe, nNach, neuGebaut, alt > 0, dorfGewinn);
     speicher.schreiben("bauGesehen", nNach);
     zeige("ende");
@@ -1740,7 +1952,24 @@
     blätterRegen(14);
   }
 
-  $("nochmal-knopf").addEventListener("click", function () { if (spiel) starten(spiel.stufe); });
+  $("nochmal-knopf").addEventListener("click", function () { if (spiel) starten(spiel.stufe, spiel.ls); });
+  $("weiter-stufe").addEventListener("click", function () { if (spiel && spiel.nächste) starten(spiel.nächste.lv, spiel.nächste.st); });
+  $("bereich-zu").addEventListener("click", zurStart);
+
+  /* ---------- Lesehilfen ---------- */
+  function einstellungenZeigen() {
+    document.body.classList.toggle("gross", !!einst.gross);
+    $("silben-knopf").setAttribute("aria-pressed", String(!!einst.silben));
+    $("gross-knopf").setAttribute("aria-pressed", String(!!einst.gross));
+  }
+  ["silben", "gross"].forEach(function (name) {
+    $(name + "-knopf").addEventListener("click", function () {
+      einst[name] = !einst[name];
+      speicher.schreiben("lesehilfen", einst);
+      einstellungenZeigen();
+    });
+  });
+  einstellungenZeigen();
   $("stufenwahl-knopf").addEventListener("click", zurStart);
   $("neustart-knopf").addEventListener("click", zurStart);
   $("dorf-auf").addEventListener("click", function () { dorfAufbauen(); zeige("dorf"); });

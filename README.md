@@ -2,7 +2,14 @@
 
 [Wortwichtel spielen](https://sallyismyguitar.github.io/wortwichtel/) · [Datenschutz](https://sallyismyguitar.github.io/wortwichtel/datenschutz.html)
 
-Ein deutsches Lesespiel für den Anfangsunterricht. Kinder helfen Wido beim Hausbau und richten das Wichteldorf ein. 18 Aufgaben führen von Anfangssilben über Wörter zu kurzen Sätzen. Pro Runde kommen bis zu zwei Wiederholungen aus früheren Fehlern hinzu.
+Ein deutsches Lesespiel für den Anfangsunterricht. Kinder helfen Wido beim Hausbau und richten das Wichteldorf ein.
+
+- 35 Lesestufen mit 210 Aufgaben in drei Bereichen: Silben (8 Stufen), Wörter (12 Stufen) und Sätze (15 Stufen).
+- Übungsarten: Silbe zum Wort, Silbe zum Bild, Silben zusammensetzen, Wort zum Bild, Bild zum Wort mit ähnlichen Wörtern, Satz zum Bild, Ja-oder-Nein-Sätze, Lückensätze und kleine Texte mit Frage.
+- Schwierige Laute kommen nach und nach dazu: au, ei, eu, sch, ch, ie, ä, ö, ü, Bl, St, Sp, pf, ck, ß.
+- Ab 2 Sternen öffnet sich die nächste Stufe. Geschaffte Stufen lassen sich jederzeit wiederholen.
+- Pro Runde kommen bis zu zwei Wiederholungen aus früheren Fehlern hinzu.
+- Lesehilfen für Erwachsene zum Einschalten: Silben in Farbe und Großbuchstaben.
 
 ## Lokal spielen
 
@@ -11,7 +18,8 @@ Repository herunterladen und im Projektordner `python3 -m http.server 8000 --bin
 ## Mitwirken
 
 - `index.html` enthält Oberfläche, SVG-Zeichnungen und Spielablauf.
-- `tasks.js` enthält die Übungen. Jede Lösung hat einen nullbasierten Index.
+- `tasks.js` enthält die Übungen und die Namen der Lesestufen. Jede Lösung hat einen nullbasierten Index. Oben in der Datei stehen die Übungsarten.
+- `silben.js` trennt Wörter für die Lesehilfe in Silben. Falsch getrennte Wörter kommen in die Liste der Ausnahmen.
 - `lern.js` verwaltet Wiederholungen und die Sprachausgabe.
 - `wald.js`, `wido.js` und `dorf.js` liefern die Geschichten und Belohnungen.
 
