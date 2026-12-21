@@ -2449,6 +2449,12 @@
       $("anweisung").textContent = lob;
       wichtelLaune(w, "froh", "hüpft");
       ton("richtig");
+      // Das gelesene Wort noch einmal hören: Schriftbild und Klang gehören zusammen
+      var wort = lösungsWort(t, wahl.text);
+      var sagt = !!(wort && tonAn && kannSprechen);
+      if (sagt) setTimeout(function (x, n) {
+        if (spiel === x && spiel.nr === n && spiel.fertig) vorlesen(t, lob.replace(/!$/, "") + "! " + wort + ".");
+      }, 350, spiel, spiel.nr);
       $("balken").style.width = ((spiel.nr + 1) / spiel.liste.length * 100) + "%";
       // Kurze Pause, damit das Kind das Lob sieht und hört, dann geht es von selbst weiter
       var dieses = spiel, nr = spiel.nr;
@@ -2456,9 +2462,10 @@
       weiterTimer = setTimeout(function () {
         if (spiel !== dieses || spiel.nr !== nr || spiel.beendet || !$("spiel").classList.contains("aktiv")) return;
         weiter();
-      }, WEITER_PAUSE);
+      }, sagt ? WEITER_PAUSE_WORT : WEITER_PAUSE);
     } else {
       spiel.fehlerHier++;
+      var hatteFokus = document.activeElement === knopf;   // Tastatur: Fokus nach dem Neumischen behalten
       knopf.classList.add("falsch");
       knopf.disabled = true;
       var abzug = spiel.stufe === 0 && spiel.fehlerHier === 1 ? 0 : 1;
@@ -2486,7 +2493,10 @@
           box.classList.remove("neu-gemischt");
           void box.offsetWidth;
           box.classList.add("neu-gemischt");
+          var fokusDrin = hatteFokus || box.contains(document.activeElement);
           antwortKnöpfe(t);
+          var erster = box.querySelector(".antwort:not(:disabled)");
+          if (fokusDrin && erster) erster.focus({ preventScroll: true });
           spiel.sperre = false;
         }, 750);
       }
@@ -2500,7 +2510,15 @@
     }
   }
 
-  var WEITER_PAUSE = 1600, weiterTimer = 0;
+  var WEITER_PAUSE = 1600, WEITER_PAUSE_WORT = 2600, weiterTimer = 0;
+  // Das Wort, das nach einer richtigen Antwort noch einmal vorgelesen wird (nur Silben und Wörter)
+  function lösungsWort(t, gewählt) {
+    var a = art(t);
+    if (a === "anfang" || a === "bildwort") return gewählt;
+    if (a === "silben" || a === "wortbild") return t.prompt;
+    if (a === "bildlaut") return t.wort || "";
+    return "";
+  }
   function weiter() {
     if (!spiel || !spiel.fertig) return;
     spiel.nr++;
@@ -2580,9 +2598,10 @@
   $("neustart-knopf").addEventListener("click", zurStart);
   function zurStart() { clearTimeout(weiterTimer); spiel = null; stufenAufbauen(); waldAufbauen(); zeige("start"); }
 
-  /* ---------- Tastatur: 1–9 wählt Antwort, Enter = weiter ---------- */
+  /* ---------- Tastatur: 1–9 wählt eine Antwort ---------- */
   document.addEventListener("keydown", function (e) {
     if (!spiel || !$("spiel").classList.contains("aktiv")) return;
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector(".overlay:not([hidden])")) return;
     var n = parseInt(e.key, 10);
     if (n >= 1) {
       var b = document.querySelectorAll(".antwort")[n - 1];
