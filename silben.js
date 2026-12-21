@@ -14,7 +14,9 @@ window.silben = (function () {
     sonnenbrille: "son-nen-bril-le",
     sternensee: "ster-nen-see",
     zahnbürste: "zahn-bürs-te",
-    kakao: "ka-ka-o"
+    kakao: "ka-ka-o",
+    zitrone: "zi-tro-ne",
+    luftschloss: "luft-schloss"
   };
   var VOKALGRUPPEN = ["äu", "au", "ei", "eu", "ie", "ai", "aa", "ee", "oo"];
   var MITLAUTGRUPPEN = ["sch", "ch", "ck", "ph", "qu", "th"];

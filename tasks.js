@@ -4,6 +4,9 @@
 // Buchstaben (level 0): gleich (gleicher Buchstabe), grossklein (großer zu kleinem Buchstaben),
 // hören (prompt ist das Wort, das Wido sagt), bildlaut (Anfangsbuchstabe zum Bild, wort = Name des Bildes),
 // lautbild (Bild zum Buchstaben, prompt wie "Mm").
+// bauen (level 1 und 2): wort aus choices zusammensetzen. choices nennt erst die richtigen Teile, dann falsche;
+// correct ist immer 0. Das Bild darf hier auch in anderen Stufen vorkommen.
+// Hat eine Stufe mehr als 6 Aufgaben, zieht lern.js pro Runde 6 davon.
 // Ohne type gilt: Stufe 1 anfang, Stufe 2 wortbild, Stufe 3 satzbild.
 // correct ist ein nullbasierter Index in choices. Jede Kombination aus level und prompt nur einmal verwenden.
 
@@ -11,9 +14,10 @@ window.lesestufen = {
   0: ["A, M und O", "L, S und I", "Was hörst du am Anfang?", "E, R, N und U", "Groß und klein",
       "Welches Bild passt?", "Genau hinschauen", "Buchstaben-Mix"],
   1: ["Erste Silben", "Neue Buchstaben", "Silbe zum Bild", "Silben genau lesen", "Silbe zum Bild",
-      "Zwei Silben", "Drei Silben", "Au, Ei, Eu und Sch"],
+      "Zwei Silben", "Drei Silben", "Au, Ei, Eu und Sch", "Wörter bauen", "Lange Wörter bauen"],
   2: ["Einfache Wörter", "Kurze Wörter", "Genau lesen", "Au, Ei und Eu", "Sch und Ch", "Genau lesen",
-      "Ie, Ä, Ö und Ü", "Bl, St, Sp und Fr", "Genau lesen", "Lange Wörter", "Lange Wörter genau lesen", "Pf, ck, ß und x"],
+      "Ie, Ä, Ö und Ü", "Bl, St, Sp und Fr", "Genau lesen", "Lange Wörter", "Lange Wörter genau lesen", "Pf, ck, ß und x",
+      "Kurze Wörter bauen", "Wörter bauen"],
   3: ["Kurze Sätze", "Zählen", "Stimmt das?", "Wer macht was?", "Welches Wort fehlt?", "Stimmt das?",
       "Zwei Sätze", "Welches Wort fehlt?", "Stimmt das?", "Wer bin ich?", "Welches Wort fehlt?",
       "Kleine Texte", "Kleine Texte", "Stimmt das?", "Geschichten aus dem Wald"]
@@ -86,6 +90,10 @@ window.tasks = [
   { level: 1, stufe: 1, prompt: "Lu", choices: ["Dose", "Kino", "Lupe"], correct: 2 },
   { level: 1, stufe: 1, prompt: "Na", choices: ["Nase", "Rabe", "Hose"], correct: 0 },
   { level: 1, stufe: 1, prompt: "Ra", choices: ["Lupe", "Hose", "Rabe"], correct: 2 },
+  { level: 1, stufe: 1, prompt: "Mo", choices: ["Mofa", "Mama", "Sofa"], correct: 0 },
+  { level: 1, stufe: 1, prompt: "La", choices: ["Lupe", "Nase", "Lama"], correct: 2 },
+  { level: 1, stufe: 1, prompt: "Sa", choices: ["Sofa", "Salat", "Rabe"], correct: 1 },
+  { level: 1, stufe: 1, prompt: "No", choices: ["Nase", "Rose", "Note"], correct: 2 },
   // 2: B, D, T, K, F
   { level: 1, stufe: 2, prompt: "Ba", choices: ["Banane", "Sonne", "Tasse"], correct: 0 },
   { level: 1, stufe: 2, prompt: "Ti", choices: ["Tasse", "Maus", "Tiger"], correct: 2 },
@@ -93,6 +101,10 @@ window.tasks = [
   { level: 1, stufe: 2, prompt: "Fe", choices: ["Fisch", "Feder", "Oma"], correct: 1 },
   { level: 1, stufe: 2, prompt: "Ki", choices: ["Rose", "Kino", "Dose"], correct: 1 },
   { level: 1, stufe: 2, prompt: "Do", choices: ["Dose", "Nase", "Kino"], correct: 0 },
+  { level: 1, stufe: 2, prompt: "Bo", choices: ["Boden", "Banane", "Dose"], correct: 0 },
+  { level: 1, stufe: 2, prompt: "To", choices: ["Tiger", "Tomate", "Kanu"], correct: 1 },
+  { level: 1, stufe: 2, prompt: "Fa", choices: ["Feder", "Kino", "Faden"], correct: 2 },
+  { level: 1, stufe: 2, prompt: "Da", choices: ["Dame", "Dose", "Tasse"], correct: 0 },
   // 3: Silbe zum Bild
   { level: 1, stufe: 3, type: "bildsilbe", prompt: "🌹", choices: ["Ra", "Ro", "Ru"], correct: 1, hint: "Das ist eine Rose. Sprich langsam: Ro-se." },
   { level: 1, stufe: 3, type: "bildsilbe", prompt: "🍌", choices: ["Ba", "Bo", "Bi"], correct: 0, hint: "Das ist eine Banane. Sprich langsam: Ba-na-ne." },
@@ -100,6 +112,10 @@ window.tasks = [
   { level: 1, stufe: 3, type: "bildsilbe", prompt: "🍅", choices: ["Ta", "To", "Tu"], correct: 1, hint: "Das ist eine Tomate. Sprich langsam: To-ma-te." },
   { level: 1, stufe: 3, type: "bildsilbe", prompt: "🐯", choices: ["Ti", "Ta", "To"], correct: 0, hint: "Das ist ein Tiger. Sprich langsam: Ti-ger." },
   { level: 1, stufe: 3, type: "bildsilbe", prompt: "🦙", choices: ["Li", "Lo", "La"], correct: 2, hint: "Das ist ein Lama. Sprich langsam: La-ma." },
+  { level: 1, stufe: 3, type: "bildsilbe", prompt: "👃", choices: ["Na", "No", "Ni"], correct: 0, hint: "Das ist eine Nase. Sprich langsam: Na-se." },
+  { level: 1, stufe: 3, type: "bildsilbe", prompt: "🛋️", choices: ["Sa", "So", "Su"], correct: 1, hint: "Das ist ein Sofa. Sprich langsam: So-fa." },
+  { level: 1, stufe: 3, type: "bildsilbe", prompt: "🚀", choices: ["Ro", "Ri", "Ra"], correct: 2, hint: "Das ist eine Rakete. Sprich langsam: Ra-ke-te." },
+  { level: 1, stufe: 3, type: "bildsilbe", prompt: "🐫", choices: ["Ke", "Ka", "Ko"], correct: 1, hint: "Das ist ein Kamel. Sprich langsam: Ka-mel." },
   // 4: H, W, P, G, Z, Mu
   { level: 1, stufe: 4, prompt: "Ho", choices: ["Hase", "Hose", "Rose"], correct: 1 },
   { level: 1, stufe: 4, prompt: "Wa", choices: ["Wagen", "Wolke", "Nase"], correct: 0 },
@@ -107,6 +123,10 @@ window.tasks = [
   { level: 1, stufe: 4, prompt: "Ga", choices: ["Igel", "Gurke", "Gabel"], correct: 2 },
   { level: 1, stufe: 4, prompt: "Ze", choices: ["Zahn", "Zebra", "Hefe"], correct: 1 },
   { level: 1, stufe: 4, prompt: "Mu", choices: ["Mama", "Musik", "Nudel"], correct: 1 },
+  { level: 1, stufe: 4, prompt: "Ha", choices: ["Hase", "Hose", "Rabe"], correct: 0 },
+  { level: 1, stufe: 4, prompt: "Pu", choices: ["Pirat", "Pudel", "Nudel"], correct: 1 },
+  { level: 1, stufe: 4, prompt: "Zi", choices: ["Zebra", "Zitrone", "Pirat"], correct: 1 },
+  { level: 1, stufe: 4, prompt: "Gi", choices: ["Gabel", "Igel", "Giraffe"], correct: 2 },
   // 5: Silbe zum Bild
   { level: 1, stufe: 5, type: "bildsilbe", prompt: "🐰", choices: ["Ho", "Ha", "Hu"], correct: 1, hint: "Das ist ein Hase. Sprich langsam: Ha-se." },
   { level: 1, stufe: 5, type: "bildsilbe", prompt: "☁️", choices: ["Wo", "Wa", "We"], correct: 0, hint: "Das ist eine Wolke. Sprich langsam: Wol-ke." },
@@ -114,6 +134,10 @@ window.tasks = [
   { level: 1, stufe: 5, type: "bildsilbe", prompt: "🍝", choices: ["Na", "Nu", "No"], correct: 1, hint: "Das sind Nudeln. Sprich langsam: Nu-deln." },
   { level: 1, stufe: 5, type: "bildsilbe", prompt: "🧀", choices: ["Kä", "Ka", "Ke"], correct: 0, hint: "Das ist Käse. Sprich langsam: Kä-se." },
   { level: 1, stufe: 5, type: "bildsilbe", prompt: "🎸", choices: ["Ga", "Gu", "Gi"], correct: 2, hint: "Das ist eine Gitarre. Sprich langsam: Gi-tar-re." },
+  { level: 1, stufe: 5, type: "bildsilbe", prompt: "👖", choices: ["Ho", "Ha", "Hi"], correct: 0, hint: "Das ist eine Hose. Sprich langsam: Ho-se." },
+  { level: 1, stufe: 5, type: "bildsilbe", prompt: "🍋", choices: ["Ze", "Zi", "Za"], correct: 1, hint: "Das ist eine Zitrone. Sprich langsam: Zi-tro-ne." },
+  { level: 1, stufe: 5, type: "bildsilbe", prompt: "🦁", choices: ["La", "Lu", "Lö"], correct: 2, hint: "Das ist ein Löwe. Sprich langsam: Lö-we." },
+  { level: 1, stufe: 5, type: "bildsilbe", prompt: "📻", choices: ["Ra", "Re", "Ru"], correct: 0, hint: "Das ist ein Radio. Sprich langsam: Ra-di-o." },
   // 6: Zwei Silben zu einem Wort
   { level: 1, stufe: 6, type: "silben", prompt: "Sofa", choices: ["🛏️", "🛋️", "🪑"], correct: 1 },
   { level: 1, stufe: 6, type: "silben", prompt: "Hose", choices: ["👖", "👕", "🧦"], correct: 0 },
@@ -121,6 +145,10 @@ window.tasks = [
   { level: 1, stufe: 6, type: "silben", prompt: "Kamel", choices: ["🐘", "🐫", "🦒"], correct: 1 },
   { level: 1, stufe: 6, type: "silben", prompt: "Tiger", choices: ["🐯", "🦁", "🐱"], correct: 0 },
   { level: 1, stufe: 6, type: "silben", prompt: "Rose", choices: ["🌻", "🌳", "🌹"], correct: 2 },
+  { level: 1, stufe: 6, type: "silben", prompt: "Nase", choices: ["👂", "👃", "👄"], correct: 1 },
+  { level: 1, stufe: 6, type: "silben", prompt: "Löwe", choices: ["🦁", "🐻", "🐺"], correct: 0 },
+  { level: 1, stufe: 6, type: "silben", prompt: "Käse", choices: ["🥚", "🍞", "🧀"], correct: 2 },
+  { level: 1, stufe: 6, type: "silben", prompt: "Salat", choices: ["🥗", "🍕", "🍔"], correct: 0 },
   // 7: Drei Silben zu einem Wort
   { level: 1, stufe: 7, type: "silben", prompt: "Tomate", choices: ["🍎", "🍅", "🥕"], correct: 1 },
   { level: 1, stufe: 7, type: "silben", prompt: "Melone", choices: ["🍉", "🍋", "🍇"], correct: 0 },
@@ -128,6 +156,10 @@ window.tasks = [
   { level: 1, stufe: 7, type: "silben", prompt: "Rakete", choices: ["✈️", "🚀", "🚁"], correct: 1 },
   { level: 1, stufe: 7, type: "silben", prompt: "Telefon", choices: ["☎️", "📺", "📷"], correct: 0 },
   { level: 1, stufe: 7, type: "silben", prompt: "Karotte", choices: ["🍆", "🌽", "🥕"], correct: 2 },
+  { level: 1, stufe: 7, type: "silben", prompt: "Banane", choices: ["🍓", "🍌", "🍐"], correct: 1 },
+  { level: 1, stufe: 7, type: "silben", prompt: "Zitrone", choices: ["🍋", "🍊", "🍒"], correct: 0 },
+  { level: 1, stufe: 7, type: "silben", prompt: "Giraffe", choices: ["🐘", "🐪", "🦒"], correct: 2 },
+  { level: 1, stufe: 7, type: "silben", prompt: "Krokodil", choices: ["🐢", "🐊", "🐍"], correct: 1 },
   // 8: Au, Ei, Eu, Sch, Ä, Ö
   { level: 1, stufe: 8, prompt: "Au", choices: ["Oma", "Auto", "Esel"], correct: 1 },
   { level: 1, stufe: 8, prompt: "Ei", choices: ["Eimer", "Esel", "Igel"], correct: 0 },
@@ -135,6 +167,32 @@ window.tasks = [
   { level: 1, stufe: 8, prompt: "Schu", choices: ["Schule", "Schaf", "Sofa"], correct: 0 },
   { level: 1, stufe: 8, prompt: "Kä", choices: ["Kanu", "Käfer", "Kino"], correct: 1 },
   { level: 1, stufe: 8, prompt: "Mö", choices: ["Mofa", "Mama", "Möwe"], correct: 2 },
+  { level: 1, stufe: 8, prompt: "Schau", choices: ["Schaukel", "Schule", "Schere"], correct: 0 },
+  { level: 1, stufe: 8, prompt: "Lö", choices: ["Lupe", "Löwe", "Möwe"], correct: 1 },
+  { level: 1, stufe: 8, prompt: "Rau", choices: ["Rabe", "Rose", "Raupe"], correct: 2 },
+  { level: 1, stufe: 8, prompt: "Sei", choices: ["Seife", "Sofa", "Säge"], correct: 0 },
+  // 9: Wörter bauen aus Silben
+  { level: 1, stufe: 9, type: "bauen", prompt: "🌹", wort: "Rose", choices: ["Ro", "se", "sa"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "👃", wort: "Nase", choices: ["Na", "se", "su"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "🐰", wort: "Hase", choices: ["Ha", "se", "si"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "👖", wort: "Hose", choices: ["Ho", "se", "so"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "🛋️", wort: "Sofa", choices: ["So", "fa", "fe"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "🐯", wort: "Tiger", choices: ["Ti", "ger", "gar"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "🦁", wort: "Löwe", choices: ["Lö", "we", "wa"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "🧀", wort: "Käse", choices: ["Kä", "se", "sa"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "🦔", wort: "Igel", choices: ["I", "gel", "gal"], correct: 0 },
+  { level: 1, stufe: 9, type: "bauen", prompt: "🚗", wort: "Auto", choices: ["Au", "to", "ta"], correct: 0 },
+  // 10: Wörter bauen aus Silben
+  { level: 1, stufe: 10, type: "bauen", prompt: "🍌", wort: "Banane", choices: ["Ba", "na", "ne", "no"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "🍅", wort: "Tomate", choices: ["To", "ma", "te", "ti"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "🍉", wort: "Melone", choices: ["Me", "lo", "ne", "na"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "🚀", wort: "Rakete", choices: ["Ra", "ke", "te", "ta"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "🍋", wort: "Zitrone", choices: ["Zi", "tro", "ne", "nu"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "🦒", wort: "Giraffe", choices: ["Gi", "raf", "fe", "fa"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "🥕", wort: "Karotte", choices: ["Ka", "rot", "te", "to"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "☎️", wort: "Telefon", choices: ["Te", "le", "fon", "fan"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "🐊", wort: "Krokodil", choices: ["Kro", "ko", "dil", "dal"], correct: 0 },
+  { level: 1, stufe: 10, type: "bauen", prompt: "🦜", wort: "Papagei", choices: ["Pa", "pa", "gei", "gau"], correct: 0 },
 
   // ---------- Wörter ----------
   // 1: Einfache Wörter
@@ -144,6 +202,10 @@ window.tasks = [
   { level: 2, stufe: 1, prompt: "Banane", choices: ["🍌", "🍎", "🍇"], correct: 0, focus: "Ba", hint: "Was ist gelb und krumm?" },
   { level: 2, stufe: 1, prompt: "Oma", choices: ["👶", "👵", "👦"], correct: 1, focus: "O", hint: "Wer hat graue Haare?" },
   { level: 2, stufe: 1, prompt: "Sofa", choices: ["🛏️", "🚪", "🛋️"], correct: 2, focus: "So", hint: "Worauf sitzt du gemütlich?" },
+  { level: 2, stufe: 1, prompt: "Hase", choices: ["🐰", "🐶", "🐱"], correct: 0, focus: "Ha", hint: "Wer hoppelt über die Wiese?" },
+  { level: 2, stufe: 1, prompt: "Rose", choices: ["🌵", "🌹", "🌳"], correct: 1, focus: "Ro", hint: "Welche Blume hat Dornen?" },
+  { level: 2, stufe: 1, prompt: "Tomate", choices: ["🥕", "🌽", "🍅"], correct: 2, focus: "To", hint: "Was ist rund und rot und kommt in den Salat?" },
+  { level: 2, stufe: 1, prompt: "Hose", choices: ["👖", "👕", "🧦"], correct: 0, focus: "Ho", hint: "Was ziehst du an die Beine?" },
   // 2: Kurze Wörter
   { level: 2, stufe: 2, prompt: "Hund", choices: ["🐱", "🐭", "🐶"], correct: 2, focus: "H", hint: "Wer bellt?" },
   { level: 2, stufe: 2, prompt: "Mond", choices: ["☀️", "🌳", "🌙"], correct: 2, focus: "Mo", hint: "Was ist nachts am Himmel?" },
@@ -151,6 +213,10 @@ window.tasks = [
   { level: 2, stufe: 2, prompt: "Ente", choices: ["🦆", "🐱", "🐶"], correct: 0, focus: "E", hint: "Wer sagt quak?" },
   { level: 2, stufe: 2, prompt: "Ball", choices: ["🎈", "⚽", "🎁"], correct: 1, focus: "B", hint: "Womit spielst du Fußball?" },
   { level: 2, stufe: 2, prompt: "Zelt", choices: ["🏠", "🏰", "⛺"], correct: 2, focus: "Z", hint: "Worin schläfst du beim Zelten?" },
+  { level: 2, stufe: 2, prompt: "Wolf", choices: ["🐺", "🐷", "🐸"], correct: 0, focus: "W", hint: "Wer heult im Wald?" },
+  { level: 2, stufe: 2, prompt: "Bus", choices: ["🚲", "🚌", "🚀"], correct: 1, focus: "B", hint: "Womit fahren viele Kinder zur Schule?" },
+  { level: 2, stufe: 2, prompt: "Bett", choices: ["🪑", "🚪", "🛏️"], correct: 2, focus: "B", hint: "Worin schläfst du?" },
+  { level: 2, stufe: 2, prompt: "Hut", choices: ["👖", "🎩", "👟"], correct: 1, focus: "H", hint: "Was trägst du auf dem Kopf?" },
   // 3: Genau lesen
   { level: 2, stufe: 3, type: "bildwort", prompt: "🐶", choices: ["Hand", "Hund", "Mund"], correct: 1, hint: "Lies den zweiten Buchstaben genau." },
   { level: 2, stufe: 3, type: "bildwort", prompt: "✋", choices: ["Hund", "Wand", "Hand"], correct: 2, hint: "Lies den ersten und den zweiten Buchstaben genau." },
@@ -158,6 +224,10 @@ window.tasks = [
   { level: 2, stufe: 3, type: "bildwort", prompt: "🏠", choices: ["Hose", "Haus", "Maus"], correct: 1, hint: "Lies den ersten Buchstaben genau." },
   { level: 2, stufe: 3, type: "bildwort", prompt: "👄", choices: ["Mond", "Hund", "Mund"], correct: 2, hint: "Lies den zweiten Buchstaben genau." },
   { level: 2, stufe: 3, type: "bildwort", prompt: "🌙", choices: ["Mond", "Mund", "Mohn"], correct: 0, hint: "Lies das ganze Wort bis zum Ende." },
+  { level: 2, stufe: 3, type: "bildwort", prompt: "🐰", choices: ["Hase", "Hose", "Nase"], correct: 0, hint: "Lies die ersten zwei Buchstaben genau." },
+  { level: 2, stufe: 3, type: "bildwort", prompt: "👖", choices: ["Rose", "Dose", "Hose"], correct: 2, hint: "Lies den ersten Buchstaben genau." },
+  { level: 2, stufe: 3, type: "bildwort", prompt: "👃", choices: ["Vase", "Nase", "Hase"], correct: 1, hint: "Lies den ersten Buchstaben genau." },
+  { level: 2, stufe: 3, type: "bildwort", prompt: "🛏️", choices: ["Bett", "Brett", "Fett"], correct: 0, hint: "Lies die ersten zwei Buchstaben genau." },
   // 4: Au, Ei, Eu
   { level: 2, stufe: 4, prompt: "Maus", choices: ["🐘", "🐭", "🐻"], correct: 1, focus: "au", hint: "Wer piepst?" },
   { level: 2, stufe: 4, prompt: "Auto", choices: ["🚲", "🚗", "🚌"], correct: 1, focus: "Au", hint: "Was hat vier Räder?" },
@@ -165,6 +235,10 @@ window.tasks = [
   { level: 2, stufe: 4, prompt: "Eis", choices: ["🍰", "🍪", "🍦"], correct: 2, focus: "Ei", hint: "Was ist kalt und süß?" },
   { level: 2, stufe: 4, prompt: "Eule", choices: ["🦅", "🦉", "🐧"], correct: 1, focus: "Eu", hint: "Wer ruft nachts uhu?" },
   { level: 2, stufe: 4, prompt: "Feuer", choices: ["💧", "❄️", "🔥"], correct: 2, focus: "eu", hint: "Was ist heiß und brennt?" },
+  { level: 2, stufe: 4, prompt: "Haus", choices: ["🏠", "⛺", "🚗"], correct: 0, focus: "au", hint: "Worin wohnst du?" },
+  { level: 2, stufe: 4, prompt: "Ei", choices: ["🍎", "🥚", "🧀"], correct: 1, focus: "Ei", hint: "Was legt ein Huhn?" },
+  { level: 2, stufe: 4, prompt: "Seife", choices: ["📖", "🔑", "🧼"], correct: 2, focus: "ei", hint: "Womit wäschst du dir die Hände?" },
+  { level: 2, stufe: 4, prompt: "Trauben", choices: ["🍇", "🍐", "🍌"], correct: 0, focus: "au", hint: "Was ist klein, rund und süß?" },
   // 5: Sch und Ch
   { level: 2, stufe: 5, prompt: "Fisch", choices: ["🐟", "🐦", "🐸"], correct: 0, focus: "sch", hint: "Wer hat Flossen?" },
   { level: 2, stufe: 5, prompt: "Schaf", choices: ["🐄", "🐑", "🐷"], correct: 1, focus: "Sch", hint: "Wer hat weiche Wolle?" },
@@ -172,6 +246,10 @@ window.tasks = [
   { level: 2, stufe: 5, prompt: "Buch", choices: ["📖", "✏️", "🎒"], correct: 0, focus: "ch", hint: "Was kannst du lesen?" },
   { level: 2, stufe: 5, prompt: "Kuchen", choices: ["🍞", "🍰", "🧀"], correct: 1, focus: "ch", hint: "Was gibt es am Geburtstag?" },
   { level: 2, stufe: 5, prompt: "Schnecke", choices: ["🐛", "🐞", "🐌"], correct: 2, focus: "Sch", hint: "Wer trägt ein Haus auf dem Rücken?" },
+  { level: 2, stufe: 5, prompt: "Schiff", choices: ["🚗", "🚢", "🚲"], correct: 1, focus: "Sch", hint: "Was fährt über das Meer?" },
+  { level: 2, stufe: 5, prompt: "Milch", choices: ["🥛", "🍞", "🍎"], correct: 0, focus: "ch", hint: "Was kommt von der Kuh?" },
+  { level: 2, stufe: 5, prompt: "Schere", choices: ["✏️", "📖", "✂️"], correct: 2, focus: "Sch", hint: "Womit schneidest du Papier?" },
+  { level: 2, stufe: 5, prompt: "Schwein", choices: ["🐄", "🐷", "🐑"], correct: 1, focus: "Sch", hint: "Wer sagt oink?" },
   // 6: Genau lesen
   { level: 2, stufe: 6, type: "bildwort", prompt: "🐑", choices: ["Schal", "Schaf", "Schiff"], correct: 1, hint: "Lies das Ende vom Wort genau." },
   { level: 2, stufe: 6, type: "bildwort", prompt: "🚢", choices: ["Schiff", "Schaf", "Schuh"], correct: 0, hint: "Lies den Buchstaben nach Sch genau." },
@@ -179,6 +257,10 @@ window.tasks = [
   { level: 2, stufe: 6, type: "bildwort", prompt: "🌳", choices: ["Bauch", "Baum", "Bein"], correct: 1, hint: "Lies das Ende vom Wort genau." },
   { level: 2, stufe: 6, type: "bildwort", prompt: "📖", choices: ["Buch", "Bach", "Bauch"], correct: 0, hint: "Lies die Mitte vom Wort genau." },
   { level: 2, stufe: 6, type: "bildwort", prompt: "🦉", choices: ["Beule", "Keule", "Eule"], correct: 2, hint: "Lies den Anfang vom Wort genau." },
+  { level: 2, stufe: 6, type: "bildwort", prompt: "🐟", choices: ["Tisch", "Fisch", "Fleisch"], correct: 1, hint: "Lies den Anfang vom Wort genau." },
+  { level: 2, stufe: 6, type: "bildwort", prompt: "👟", choices: ["Schuh", "Schule", "Kuh"], correct: 0, hint: "Lies das ganze Wort bis zum Ende." },
+  { level: 2, stufe: 6, type: "bildwort", prompt: "🥛", choices: ["Molch", "Mich", "Milch"], correct: 2, hint: "Lies die Mitte vom Wort genau." },
+  { level: 2, stufe: 6, type: "bildwort", prompt: "✂️", choices: ["Schere", "Schale", "Beere"], correct: 0, hint: "Lies Anfang und Mitte vom Wort genau." },
   // 7: Ie, Ä, Ö, Ü
   { level: 2, stufe: 7, prompt: "Biene", choices: ["🦋", "🐝", "🐞"], correct: 1, focus: "ie", hint: "Wer summt und macht Honig?" },
   { level: 2, stufe: 7, prompt: "Löwe", choices: ["🦁", "🐯", "🐻"], correct: 0, focus: "ö", hint: "Wer hat eine Mähne?" },
@@ -186,6 +268,10 @@ window.tasks = [
   { level: 2, stufe: 7, prompt: "Brief", choices: ["📦", "✉️", "📱"], correct: 1, focus: "ie", hint: "Was kommt mit der Post?" },
   { level: 2, stufe: 7, prompt: "Schlüssel", choices: ["🔑", "🔒", "✂️"], correct: 0, focus: "ü", hint: "Womit schließt du die Tür auf?" },
   { level: 2, stufe: 7, prompt: "Tür", choices: ["🛏️", "🪑", "🚪"], correct: 2, focus: "ü", hint: "Wodurch gehst du ins Haus?" },
+  { level: 2, stufe: 7, prompt: "Ziege", choices: ["🐐", "🐄", "🐷"], correct: 0, focus: "ie", hint: "Wer hat Hörner und meckert?" },
+  { level: 2, stufe: 7, prompt: "Bär", choices: ["🐺", "🦊", "🐻"], correct: 2, focus: "ä", hint: "Wer mag gern Honig?" },
+  { level: 2, stufe: 7, prompt: "Küken", choices: ["🦆", "🐥", "🦉"], correct: 1, focus: "ü", hint: "Wer schlüpft aus dem Ei?" },
+  { level: 2, stufe: 7, prompt: "Kürbis", choices: ["🎃", "🍅", "🍎"], correct: 0, focus: "ü", hint: "Was leuchtet im Herbst vor der Tür?" },
   // 8: Bl, St, Sp, Br, Fr, Kr
   { level: 2, stufe: 8, prompt: "Blume", choices: ["🌳", "⭐", "🌸"], correct: 2, focus: "Bl", hint: "Was hat bunte Blütenblätter?" },
   { level: 2, stufe: 8, prompt: "Stern", choices: ["⭐", "🌙", "☀️"], correct: 0, focus: "St", hint: "Was funkelt nachts am Himmel?" },
@@ -193,6 +279,10 @@ window.tasks = [
   { level: 2, stufe: 8, prompt: "Brot", choices: ["🧀", "🥨", "🍞"], correct: 2, focus: "Br", hint: "Was isst du mit Butter?" },
   { level: 2, stufe: 8, prompt: "Frosch", choices: ["🐸", "🐢", "🐊"], correct: 0, focus: "Fr", hint: "Wer ist grün und hüpft?" },
   { level: 2, stufe: 8, prompt: "Krone", choices: ["🎩", "👑", "💍"], correct: 1, focus: "Kr", hint: "Was trägt ein König?" },
+  { level: 2, stufe: 8, prompt: "Brille", choices: ["🎩", "👓", "💍"], correct: 1, focus: "Br", hint: "Was hilft beim Sehen?" },
+  { level: 2, stufe: 8, prompt: "Traktor", choices: ["🚜", "🚌", "🚲"], correct: 0, focus: "Tr", hint: "Was fährt auf dem Feld?" },
+  { level: 2, stufe: 8, prompt: "Stiefel", choices: ["🧦", "🧤", "👢"], correct: 2, focus: "St", hint: "Was ziehst du bei Regen an die Füße?" },
+  { level: 2, stufe: 8, prompt: "Flugzeug", choices: ["🚂", "✈️", "🚢"], correct: 1, focus: "Fl", hint: "Was fliegt am Himmel?" },
   // 9: Genau lesen
   { level: 2, stufe: 9, type: "bildwort", prompt: "⭐", choices: ["Stein", "Stern", "Stier"], correct: 1, hint: "Lies den Buchstaben nach St genau." },
   { level: 2, stufe: 9, type: "bildwort", prompt: "🐸", choices: ["Frosch", "Fisch", "Frost"], correct: 0, hint: "Lies das Ende vom Wort genau." },
@@ -200,6 +290,10 @@ window.tasks = [
   { level: 2, stufe: 9, type: "bildwort", prompt: "🍞", choices: ["Boot", "Brot", "Brett"], correct: 1, hint: "Lies den zweiten Buchstaben genau." },
   { level: 2, stufe: 9, type: "bildwort", prompt: "🕷️", choices: ["Spinne", "Spitze", "Sonne"], correct: 0, hint: "Lies die Mitte vom Wort genau." },
   { level: 2, stufe: 9, type: "bildwort", prompt: "🌸", choices: ["Blase", "Bluse", "Blume"], correct: 2, hint: "Lies das Ende vom Wort genau." },
+  { level: 2, stufe: 9, type: "bildwort", prompt: "✉️", choices: ["Brei", "Brief", "Brille"], correct: 1, hint: "Lies das Ende vom Wort genau." },
+  { level: 2, stufe: 9, type: "bildwort", prompt: "👓", choices: ["Brille", "Grille", "Stille"], correct: 0, hint: "Lies den Anfang vom Wort genau." },
+  { level: 2, stufe: 9, type: "bildwort", prompt: "🔑", choices: ["Schüssel", "Rüssel", "Schlüssel"], correct: 2, hint: "Lies den Anfang vom Wort genau." },
+  { level: 2, stufe: 9, type: "bildwort", prompt: "👢", choices: ["Stiel", "Stiefel", "Spiegel"], correct: 1, hint: "Lies die Mitte vom Wort genau." },
   // 10: Lange Wörter
   { level: 2, stufe: 10, prompt: "Schneemann", choices: ["⛄", "🎄", "🧤"], correct: 0, focus: "Schnee", hint: "Wen baust du im Winter?" },
   { level: 2, stufe: 10, prompt: "Regenschirm", choices: ["👓", "☂️", "🧤"], correct: 1, focus: "Regen", hint: "Was hält den Regen ab?" },
@@ -207,6 +301,10 @@ window.tasks = [
   { level: 2, stufe: 10, prompt: "Sonnenblume", choices: ["🌻", "🌹", "🌷"], correct: 0, focus: "Sonnen", hint: "Welche Blume ist groß und gelb?" },
   { level: 2, stufe: 10, prompt: "Feuerwehr", choices: ["🚑", "🚒", "🚓"], correct: 1, focus: "Feuer", hint: "Wer löscht das Feuer?" },
   { level: 2, stufe: 10, prompt: "Schmetterling", choices: ["🐛", "🐦", "🦋"], correct: 2, focus: "Schmetter", hint: "Wer hat bunte Flügel?" },
+  { level: 2, stufe: 10, prompt: "Regenbogen", choices: ["🌈", "☂️", "🌧️"], correct: 0, focus: "bogen", hint: "Was ist bunt und steht am Himmel?" },
+  { level: 2, stufe: 10, prompt: "Luftballon", choices: ["⚽", "🎈", "🎁"], correct: 1, focus: "ballon", hint: "Was fliegt weg, wenn du loslässt?" },
+  { level: 2, stufe: 10, prompt: "Fledermaus", choices: ["🐭", "🦉", "🦇"], correct: 2, focus: "Fleder", hint: "Wer schläft mit dem Kopf nach unten?" },
+  { level: 2, stufe: 10, prompt: "Eichhörnchen", choices: ["🐿️", "🦔", "🐰"], correct: 0, focus: "Eich", hint: "Wer sammelt Nüsse?" },
   // 11: Lange Wörter genau lesen
   { level: 2, stufe: 11, type: "bildwort", prompt: "🚑", choices: ["Kinderwagen", "Krankenwagen", "Lastwagen"], correct: 1, hint: "Lies den ersten Teil vom Wort genau." },
   { level: 2, stufe: 11, type: "bildwort", prompt: "🌻", choices: ["Sonnenblume", "Sonnenbrille", "Sonnenschein"], correct: 0, hint: "Lies den zweiten Teil vom Wort genau." },
@@ -214,6 +312,10 @@ window.tasks = [
   { level: 2, stufe: 11, type: "bildwort", prompt: "⛄", choices: ["Schneeball", "Schneemann", "Schneeflocke"], correct: 1, hint: "Lies den zweiten Teil vom Wort genau." },
   { level: 2, stufe: 11, type: "bildwort", prompt: "🚒", choices: ["Feuerwehr", "Feuerwerk", "Feuerstein"], correct: 0, hint: "Lies das Ende vom Wort genau." },
   { level: 2, stufe: 11, type: "bildwort", prompt: "🧸", choices: ["Eisbär", "Braunbär", "Teddybär"], correct: 2, hint: "Lies den ersten Teil vom Wort genau." },
+  { level: 2, stufe: 11, type: "bildwort", prompt: "🌈", choices: ["Regenbogen", "Regenmantel", "Regenwurm"], correct: 0, hint: "Lies den zweiten Teil vom Wort genau." },
+  { level: 2, stufe: 11, type: "bildwort", prompt: "☂️", choices: ["Regentonne", "Regenschirm", "Regenjacke"], correct: 1, hint: "Lies den zweiten Teil vom Wort genau." },
+  { level: 2, stufe: 11, type: "bildwort", prompt: "🎈", choices: ["Luftpumpe", "Luftschloss", "Luftballon"], correct: 2, hint: "Lies den zweiten Teil vom Wort genau." },
+  { level: 2, stufe: 11, type: "bildwort", prompt: "🦇", choices: ["Fledermaus", "Haselmaus", "Feldmaus"], correct: 0, hint: "Lies den ersten Teil vom Wort genau." },
   // 12: Pf, ck, ß, x, V
   { level: 2, stufe: 12, prompt: "Apfel", choices: ["🍐", "🍎", "🍒"], correct: 1, focus: "pf", hint: "Was ist rund, rot und wächst am Baum?" },
   { level: 2, stufe: 12, prompt: "Glocke", choices: ["🔔", "🎺", "🥁"], correct: 0, focus: "ck", hint: "Was läutet ding dong?" },
@@ -221,6 +323,32 @@ window.tasks = [
   { level: 2, stufe: 12, prompt: "Fuß", choices: ["✋", "🦶", "👂"], correct: 1, focus: "ß", hint: "Worauf stehst du?" },
   { level: 2, stufe: 12, prompt: "Vogel", choices: ["🐦", "🐟", "🐛"], correct: 0, focus: "V", hint: "Wer hat Federn und fliegt?" },
   { level: 2, stufe: 12, prompt: "Taxi", choices: ["🚌", "🚂", "🚕"], correct: 2, focus: "x", hint: "Welches Auto ist gelb und fährt dich gegen Geld?" },
+  { level: 2, stufe: 12, prompt: "Rucksack", choices: ["👖", "🎒", "👟"], correct: 1, focus: "ck", hint: "Was trägst du auf dem Rücken?" },
+  { level: 2, stufe: 12, prompt: "Hexe", choices: ["🧙‍♀️", "👸", "👵"], correct: 0, focus: "x", hint: "Wer reitet auf einem Besen?" },
+  { level: 2, stufe: 12, prompt: "Vulkan", choices: ["🌳", "🏠", "🌋"], correct: 2, focus: "V", hint: "Welcher Berg spuckt Feuer?" },
+  { level: 2, stufe: 12, prompt: "Pfanne", choices: ["🍴", "🍳", "🥄"], correct: 1, focus: "Pf", hint: "Worin brätst du ein Ei?" },
+  // 13: Wörter bauen aus Buchstaben
+  { level: 2, stufe: 13, type: "bauen", prompt: "👵", wort: "Oma", choices: ["O", "m", "a", "e"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "🎩", wort: "Hut", choices: ["H", "u", "t", "o"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "🚌", wort: "Bus", choices: ["B", "u", "s", "a"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "🍦", wort: "Eis", choices: ["E", "i", "s", "u"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "🐶", wort: "Hund", choices: ["H", "u", "n", "d", "a"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "🌙", wort: "Mond", choices: ["M", "o", "n", "d", "u"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "🦆", wort: "Ente", choices: ["E", "n", "t", "e", "a"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "🐺", wort: "Wolf", choices: ["W", "o", "l", "f", "u"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "👃", wort: "Nase", choices: ["N", "a", "s", "e", "o"], correct: 0 },
+  { level: 2, stufe: 13, type: "bauen", prompt: "🦙", wort: "Lama", choices: ["L", "a", "m", "a", "o"], correct: 0 },
+  // 14: Wörter bauen aus Buchstaben
+  { level: 2, stufe: 14, type: "bauen", prompt: "🐟", wort: "Fisch", choices: ["F", "i", "sch", "ch"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "🐭", wort: "Maus", choices: ["M", "au", "s", "eu"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "🌳", wort: "Baum", choices: ["B", "au", "m", "ei"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "🐑", wort: "Schaf", choices: ["Sch", "a", "f", "o"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "🐝", wort: "Biene", choices: ["B", "ie", "n", "e", "ei"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "🍞", wort: "Brot", choices: ["B", "r", "o", "t", "u"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "👑", wort: "Krone", choices: ["K", "r", "o", "n", "e", "a"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "🌸", wort: "Blume", choices: ["B", "l", "u", "m", "e", "o"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "⭐", wort: "Stern", choices: ["S", "t", "e", "r", "n", "a"], correct: 0 },
+  { level: 2, stufe: 14, type: "bauen", prompt: "🐸", wort: "Frosch", choices: ["F", "r", "o", "sch", "u"], correct: 0 },
 
   // ---------- Sätze ----------
   // 1: Kurze Sätze

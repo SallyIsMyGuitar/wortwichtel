@@ -52,7 +52,7 @@ window.lern = (function() {
   }
 
   function idFuer(t) {
-    return String(t.level) + "|" + String(t.prompt);
+    return String(t.level) + "|" + (t.type === "bauen" ? "bauen:" : "") + String(t.prompt);
   }
 
   function kopieFuer(t) {
@@ -221,6 +221,30 @@ window.lern = (function() {
     }
   }
 
+  // Sechs Aufgaben pro Runde: zuerst die, die in der letzten Runde nicht dran waren.
+  var GEZOGEN = "wortwichtel:gezogen";
+  function mischen(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var x = a[i]; a[i] = a[j]; a[j] = x;
+    }
+    return a;
+  }
+  function ziehen(pool, schluessel) {
+    if (pool.length <= 6) return pool;
+    var alle = {};
+    try { alle = JSON.parse(lese(GEZOGEN)) || {}; } catch (e) {}
+    if (typeof alle !== "object" || Array.isArray(alle)) alle = {};
+    var letzte = Array.isArray(alle[schluessel]) ? alle[schluessel] : [];
+    function warDran(t) { return letzte.indexOf(idFuer(t)) !== -1; }
+    var auswahl = mischen(pool.filter(function(t) { return !warDran(t); }))
+      .concat(mischen(pool.filter(warDran))).slice(0, 6);
+    alle[schluessel] = auswahl.map(idFuer);
+    try { window.localStorage.setItem(GEZOGEN, JSON.stringify(alle)); } catch (e) {}
+    return auswahl;
+  }
+
   // lesestufe (optional): nur Aufgaben dieser Lesestufe, dazu bis zu zwei Wiederholungen.
   function liste(lv, aufgaben, lesestufe) {
     var stufe = stufeFuer(lv);
@@ -241,6 +265,7 @@ window.lern = (function() {
       ergebnis = ergebnis.filter(function(t) {
         return Number(t.stufe || 1) === Number(lesestufe);
       });
+      ergebnis = ziehen(ergebnis, niveau + "-" + lesestufe);
     } else {
       // Sechs Karten pro Runde, auch nach einem Neustart dieselbe Auswahl.
       var pool = ergebnis;

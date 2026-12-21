@@ -759,6 +759,16 @@
   /* Buchstaben (Bereich 0): sehr groß, ohne Großschreibung, das Ohr spielt die Aufgabe noch einmal ab */
   .lesetext.buchstabe{font-size:clamp(5.5rem,min(34vw,24vh),12rem);line-height:1;letter-spacing:.04em}
   .lesetext.ohr{cursor:pointer}
+  .lesetext.bauen{display:grid;gap:clamp(12px,3vh,28px);justify-items:center;font-size:clamp(2rem,min(8vw,6vh),3.6rem)}
+  .bau-bild{font-size:clamp(4.5rem,min(26vw,16vh),9rem);line-height:1.1}
+  .bau-felder{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .feld{display:grid;place-items:center;min-width:1.5em;height:1.6em;padding:0 .2em;border:3px dashed var(--linie);border-radius:14px;line-height:1}
+  .feld.dran{border-color:var(--blau)}
+  .feld.voll{border-style:solid;background:#f3f7fb}
+  .antwort.verbaut{opacity:.25}
+  .schmuck-neu{transform-box:fill-box;transform-origin:50% 100%;animation:wachsen 1s .3s cubic-bezier(.3,1.5,.5,1) both}
+  .neu-bild{font-size:1.8em;vertical-align:middle}
+  @media (prefers-reduced-motion:reduce){.schmuck-neu{animation:none}}
   .bühne .antworten.buchstaben .antwort{min-height:clamp(96px,18vh,190px);font-size:clamp(3rem,min(12vw,9vh),5.6rem)}
   .gross #spiel.buchstaben .lesetext,.gross #spiel.buchstaben .antwort{text-transform:none}
   .antwort.richtig::after,.antwort.falsch::after{top:8px;right:8px}
@@ -1010,8 +1020,8 @@
     </div>
     <div class="hud-werte">
       <span class="hud-wert stern" id="hud-sterne" title="Sterne">⭐ <b>0</b></span>
-      <span class="hud-wert buch" id="hud-stufen" title="Geschaffte Stufen">📖 <b>0 / 43</b></span>
-      <span class="hud-wert dorf" id="hud-dorf" title="Wichteldorf">🏡 <b>0 / 8</b></span>
+      <span class="hud-wert buch" id="hud-stufen" title="Geschaffte Stufen">📖 <b>0 / 47</b></span>
+      <span class="hud-wert dorf" id="hud-dorf" title="Wichteldorf">🏡 <b>0 / 47</b></span>
     </div>
     <div class="kopf-knöpfe">
       <button class="rund" id="ton-knopf" type="button" aria-label="Ton aus">🔊</button>
@@ -1058,7 +1068,7 @@
     <div class="panel" role="dialog" aria-modal="true" aria-labelledby="zimmer-titel">
       <div class="panel-kopf">
         <h2 id="zimmer-titel">Zu Besuch</h2>
-        <span class="hud-wert" id="dorf-stand">0 / 8</span>
+        <span class="hud-wert" id="dorf-stand">0 / 47</span>
         <button class="rund panel-zu" type="button" aria-label="Schließen">✕</button>
       </div>
       <div class="zimmer" id="zimmer">
@@ -1203,6 +1213,9 @@
     bildsilbe: { a: function () { return "Womit beginnt das Wort zum <b>Bild</b>?"; }, tipp: "Sprich das Wort zum Bild langsam. Hör auf den Anfang." },
     silben: { a: function () { return "Lies die Silben. Welches <b>Bild</b> passt?"; }, tipp: "Lies Silbe für Silbe. Dann sprich das ganze Wort." },
     wortbild: { a: function () { return "Lies das Wort. Welches <b>Bild</b> passt?"; }, tipp: "Lies das Wort noch einmal langsam – Buchstabe für Buchstabe." },
+    bauen: { a: function (t) { return t.level === 1 ? "Baue das Wort. Tippe auf die <b>Silben</b>." : "Baue das Wort. Tippe auf die <b>Buchstaben</b>."; },
+      s: function (t) { return "Baue das Wort: " + t.wort + "."; },
+      tipp: function (t) { return t.level === 1 ? "Sprich das Wort langsam. Welche Silbe kommt jetzt?" : "Sprich das Wort langsam. Was hörst du als Nächstes?"; } },
     bildwort: { a: function () { return "Welches <b>Wort</b> passt zum Bild?"; }, tipp: "Lies jedes Wort ganz genau." },
     satzbild: { a: function () { return "Lies den Satz. Welches <b>Bild</b> passt?"; }, tipp: "Lies den ganzen Satz bis zum Punkt. Was passiert da?" },
     janein: { a: function () { return "Lies den Satz. <b>Stimmt</b> das?"; }, tipp: "Lies den Satz noch einmal. Ist das wahr?" },
@@ -1275,7 +1288,8 @@
     return t && STUFEN[Number(t.level)] &&
       typeof t.prompt === "string" && t.prompt.trim() !== "" &&
       Array.isArray(t.choices) && t.choices.length >= 2 &&
-      Number.isInteger(Number(t.correct)) && Number(t.correct) >= 0 && Number(t.correct) < t.choices.length;
+      Number.isInteger(Number(t.correct)) && Number(t.correct) >= 0 && Number(t.correct) < t.choices.length &&
+      (t.type !== "bauen" || (typeof t.wort === "string" && t.wort !== "" && !!bauTeile(t.wort, t.choices.map(String))));
   }).map(function (t) {
     return { level: Number(t.level), prompt: t.prompt.trim(), choices: t.choices.map(String), correct: Number(t.correct),
       focus: t.focus, hint: t.hint, type: t.type, frage: typeof t.frage === "string" ? t.frage : "",
@@ -1308,7 +1322,7 @@
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === "suspended") audio.resume();
-      var noten = art === "richtig" ? [660, 880, 1320] : art === "ende" ? [523, 659, 784, 1046] : [300, 240];
+      var noten = art === "richtig" ? [660, 880, 1320] : art === "ende" ? [523, 659, 784, 1046] : art === "teil" ? [660] : [300, 240];
       var dauer = art === "falsch" ? 0.16 : 0.11;
       noten.forEach(function (f, i) {
         var o = audio.createOscillator(), g = audio.createGain();
@@ -1478,8 +1492,14 @@
   }
 
   /* ---------- Widos Haus ---------- */
-  function bauStand(orte) {
-    return Math.max(0, Math.min(3, orte.filter(function (o) { return o.aktiv; }).length));
+  function bauStand() { return Math.min(3, geschenke()); }
+  // Schmuck im Bild, hinten zuerst. neu: Nummer des Geschenks, das gerade wächst
+  function schmuckSvg(neu) {
+    return schmuckListe().slice(0, Math.max(0, geschenke() - 11)).map(function (d, i) { return { d: d, neu: neu === i + 12 }; })
+      .sort(function (a, b) { return a.d.y - b.d.y; })
+      .map(function (x) {
+        return '<text class="' + (x.neu ? "schmuck-neu" : "schmuck") + '" x="' + x.d.x + '" y="' + x.d.y + '" font-size="' + x.d.g + '" text-anchor="middle">' + esc(x.d.bild) + "</text>";
+      }).join("");
   }
 
   var WIDO_STANDARD = {
@@ -1535,7 +1555,7 @@
   var BAU_NAMEN = ["Bauplatz mit Holzstapel", "Holzwände mit Tür", "Holzhaus mit rotem Dach", "Fertiges Haus mit leuchtendem Fenster, Wido wohnt jetzt hier"];
 
   // n: Bauzustand 0–3, neu: Teil, der gerade wächst (0 = keiner)
-  function hausSvg(n, neu, px, viewBox) {
+  function hausSvg(n, neu, px, viewBox, schmuckNeu) {
     n = Math.max(0, Math.min(3, n));
     var h = px + "hh", g = px + "hg", c = px + "hc";
     return '<svg class="wald-svg haus-svg" viewBox="' + viewBox + '" data-bau="' + n + '" data-neu="' + neu + '" role="img" aria-label="Widos Zuhause: ' + BAU_NAMEN[n] + '">' +
@@ -1604,6 +1624,7 @@
       '<circle class="rauch" cx="200.5" cy="19" r="3" fill="#fff" style="animation-delay:-2s"/>' +
       MINI_WIDO +
       "</g>" +
+      '<g aria-hidden="true">' + (n >= 3 ? schmuckSvg(schmuckNeu) : "") + "</g>" +
       "</g>" +
       '<rect x="2" y="2" width="356" height="116" rx="16" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>' +
       "</svg>";
@@ -1714,18 +1735,33 @@
       };
     });
   }
-  function dorfRunden() {
-    var r = Math.floor(Number(speicher.lesen("dorfRunden", 0)));
-    return isFinite(r) ? Math.max(0, Math.min(8, r)) : 0;
+  // Jede erstmals geschaffte Stufe (ab 2 Sternen) bringt ein Geschenk, egal in welchem Bereich:
+  // 1–3 Widos Haus, 4–11 Möbel und Nachbarn, danach Schmuck aus dorf.js.
+  function schmuckListe() { return Array.isArray(window.dorfSchmuck) ? window.dorfSchmuck : []; }
+  function geschenkeAlle() { return 11 + schmuckListe().length; }
+  function geschenke() {
+    var g = speicher.lesen("geschenke", null);
+    if (typeof g !== "number" || !isFinite(g)) {
+      // Alter Spielstand: Haus und Dorf bleiben, schon geschaffte Stufen zählen nachträglich
+      var haus = [1, 2, 3].filter(function (lv) { return speicher.lesen("sterne" + lv, 0) > 0; }).length;
+      var runden = Math.floor(Number(speicher.lesen("dorfRunden", 0))) || 0;
+      var stufen = BEREICHE.reduce(function (m, lv) { return m + lsGeschafft(lv); }, 0);
+      g = Math.max(haus === 3 ? 3 + Math.max(0, Math.min(8, runden)) : haus, stufen);
+      speicher.schreiben("geschenke", g);
+    }
+    return Math.max(0, Math.min(geschenkeAlle(), Math.floor(g)));
   }
+  function dorfRunden() { return Math.max(0, Math.min(8, geschenke() - 3)); }
   // k: 1–8 → Gewinn-Bezeichnung (0/3/6 Einzug, sonst Möbel)
   function gewinnName(d, k) {
     var i = Math.floor(k / 3), slot = k % 3;
     return slot === 0 ? d[i].name + " zieht ins Dorf" : d[i].moebel[slot - 1].name + " für " + d[i].name;
   }
-  function zielText(r) {
-    if (r >= 8) return "Das Wichteldorf ist komplett! Alle drei wohnen hier, mit allen Möbeln.";
-    return "Nächstes Ziel: " + gewinnName(dorfDaten(), r + 1) + ". Schaffe dafür eine Stufe bis zum Ende.";
+  function zielText(g) {
+    if (g >= geschenkeAlle()) return "Das Wichteldorf ist komplett!";
+    var was = g < 3 ? ["die Wände für Widos Haus", "ein Dach für Widos Haus", "Licht in Widos Haus"][g]
+      : g < 11 ? gewinnName(dorfDaten(), g - 2) : "eine Überraschung";
+    return "Nächstes Ziel: " + was + ". Schaffe dafür eine neue Stufe.";
   }
 
   var AUSSEHEN = [
@@ -1924,16 +1960,16 @@
   function dorfAufbauen(bau) {
     var d = dorfDaten(), r = dorfRunden(), box = $("dorf-häuser");
     var offen = bau >= 3;
-    $("dorf-stand").textContent = r + " / 8";
-    $("dorf-ziel").textContent = !offen ? "Erst Widos Haus bauen" : r >= 8 ? "Alle sind da!" : r + " / 8";
-    $("dorf-ziel").title = offen ? zielText(r) : "Schaffe in jedem Bereich eine Stufe. Dann ist Widos Haus fertig.";
+    $("dorf-stand").textContent = geschenke() + " / " + geschenkeAlle();
+    $("dorf-ziel").textContent = !offen ? "Erst Widos Haus bauen" : r >= 8 ? "Alle sind da!" : "Jede neue Stufe hilft";
+    $("dorf-ziel").title = zielText(geschenke());
     box.innerHTML = "";
     d.forEach(function (b, i) {
       var frei = offen && r >= i * 3;
       var rest = i * 3 - r;
       var unter = !offen ? "Noch zu"
         : frei ? Math.min(2, r - i * 3) + " / 2 Möbel"
-        : "Noch " + rest + (rest === 1 ? " Runde" : " Runden");
+        : "Noch " + rest + (rest === 1 ? " Stufe" : " Stufen");
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "dorf-haus";
@@ -1963,31 +1999,23 @@
     b.moebel.forEach(function (m, j) {
       var k = i * 3 + j + 1;
       if (r >= k) html += geschichteHtml(m.name, m.text);
-      else html += geschichteHtml(m.name, k === r + 1 ? "Kommt mit der nächsten geschafften Runde." : "Noch " + (k - r) + " Runden, dann ist es da.", true);
+      else html += geschichteHtml(m.name, k === r + 1 ? "Kommt mit der nächsten neuen Stufe." : "Noch " + (k - r) + " neue Stufen, dann ist es da.", true);
     });
     $("zimmer-geschichten").innerHTML = html;
     panelAuf("dorf");
   }
 
-  function dorfEndeHtml(gewinn) {
-    var d = dorfDaten(), r = dorfRunden();
-    if (gewinn.k) {
-      var k = gewinn.k, i = Math.floor(k / 3), slot = k % 3;
-      var erzählt = slot === 0 ? d[i].geschichte : d[i].moebel[slot - 1].text;
-      return zimmerSvg(i, r, slot === 0 ? "gnom" : slot - 1, "e") +
-        '<p class="wido-sagt">Neu im Wichteldorf: ' + esc(gewinnName(d, k)) + "</p>" +
-        '<p class="erzählung"><b>' + esc(d[i].name) + " erzählt:</b> " + esc(erzählt) + "</p>" +
-        '<p class="ziel">' + esc(zielText(r)) + "</p>";
-    }
-    return hausSvg(3, 0, "e", "100 10 150 110") +
-      '<p class="wido-sagt">' + esc(d[0].name) + ", " + esc(d[1].name) + " und " + esc(d[2].name) + " danken dir fürs Weiterlesen!</p>" +
-      '<p class="ziel">Das Wichteldorf ist komplett. Im Dorf kannst du alle Geschichten wieder lesen.</p>';
+  function dorfEndeHtml(k) {
+    var d = dorfDaten(), i = Math.floor(k / 3), slot = k % 3;
+    var erzählt = slot === 0 ? d[i].geschichte : d[i].moebel[slot - 1].text;
+    return zimmerSvg(i, dorfRunden(), slot === 0 ? "gnom" : slot - 1, "e") +
+      '<p class="wido-sagt">Neu im Wichteldorf: ' + esc(gewinnName(d, k)) + "</p>" +
+      '<p class="erzählung"><b>' + esc(d[i].name) + " erzählt:</b> " + esc(erzählt) + "</p>" +
+      '<p class="ziel">' + esc(zielText(geschenke())) + "</p>";
   }
 
   function waldAufbauen() {
-    var orte = waldDaten();
-    // Bauzustand = Anzahl verschiedener geschaffter Bereiche (alte Speicherstände zählen mit)
-    var n = bauStand(orte);
+    var n = bauStand();
     $("wald-zähler").textContent = n + " / 3 gebaut";
     var bauAlt = speicher.lesen("bauGesehen", null);
     if (typeof bauAlt !== "number") bauAlt = n;
@@ -2012,36 +2040,39 @@
         if (lsSterne(lv, st) >= 2) geschafft++;
       }
     });
-    var r = dorfRunden();
+    var r = geschenke(), rAlle = geschenkeAlle();
     $("hud-sterne").innerHTML = "⭐ <b>" + sterne + "</b>";
     $("hud-sterne").setAttribute("aria-label", sterne + " Sterne");
     $("hud-stufen").innerHTML = "📖 <b>" + geschafft + " / " + alle + "</b>";
     $("hud-stufen").setAttribute("aria-label", geschafft + " von " + alle + " Stufen geschafft");
-    $("hud-dorf").innerHTML = "🏡 <b>" + r + " / 8</b>";
-    $("hud-dorf").setAttribute("aria-label", "Wichteldorf: " + r + " von 8");
+    $("hud-dorf").innerHTML = "🏡 <b>" + r + " / " + rAlle + "</b>";
+    $("hud-dorf").setAttribute("aria-label", "Wichteldorf: " + r + " von " + rAlle);
   }
 
-  function endeBelohnung(lv, n, neuGebaut, wiederholung, dorfGewinn) {
-    var o = ortDaten(lv);
-    if (dorfGewinn) {
-      $("ende-belohnung").innerHTML = dorfEndeHtml(dorfGewinn) +
-        "<p><b>" + esc(o.name) + ":</b> " + esc(o.aktiv ? o.belohnung : "Hier wächst bald etwas!") + "</p>";
-      return;
+  // geschenk: Nummer des neuen Stücks (0 = keins)
+  function endeBelohnung(lv, geschenk, sterne) {
+    var o = ortDaten(lv), g = geschenke(), n = bauStand(), html;
+    var bach = "<p><b>" + esc(o.name) + ":</b> " + esc(o.aktiv ? o.belohnung : "Hier wächst bald etwas!") + "</p>";
+    if (geschenk > 3 && geschenk <= 11) {
+      html = dorfEndeHtml(geschenk - 3);
+    } else if (geschenk > 11) {
+      var d = schmuckListe()[geschenk - 12];
+      html = hausSvg(3, 0, "e", "0 0 360 120", geschenk) +
+        '<p class="wido-sagt">Neu im Dorf: ' + esc(d.name) + ' <span class="neu-bild" aria-hidden="true">' + esc(d.bild) + "</span></p>" +
+        '<p class="erzählung"><b>Wido erzählt:</b> ' + esc(d.text) + "</p>" +
+        '<p class="ziel">' + esc(zielText(g)) + "</p>";
+    } else {
+      var satz = geschenk ? widoTexte(n).ende
+        : g >= geschenkeAlle() ? "Unser Dorf ist komplett. Schön, dass du weiter mit mir liest!"
+        : sterne < 2 ? "Mit 2 Sternen bekommt unser Dorf etwas Neues."
+        : "Diese Stufe kennst du schon. Eine neue Stufe bringt etwas Neues ins Dorf!";
+      html = '<div class="ende-bilder">' +
+        hausSvg(n, geschenk ? n : 0, "e", "100 10 150 110") +
+        '<svg class="wald-svg" viewBox="0 0 120 140" role="img" aria-label="' + esc(o.name) + '"><g>' + ortSvg(lv - 1, o.aktiv, "e") + "</g></svg>" +
+        "</div>" +
+        '<p class="wido-sagt">Wido: „' + esc(satz) + "“</p>";
     }
-    var text = lv === 0 && n < 3
-      ? "Toll, du kennst schon viele Buchstaben! Bei den Silben fange ich an, mein Haus zu bauen."
-      : neuGebaut || !wiederholung
-      ? widoTexte(n).ende
-      : (n >= 3
-        ? "Mein Haus ist schon fertig. Schön, dass du weiter mit mir übst!"
-        : "Diese Stufe hast du schon geschafft – heute baue ich nicht weiter. Mit einer neuen Stufe wächst mein Haus!");
-    $("ende-belohnung").innerHTML =
-      '<div class="ende-bilder">' +
-      hausSvg(n, neuGebaut ? n : 0, "e", "100 10 150 110") +
-      '<svg class="wald-svg" viewBox="0 0 120 140" role="img" aria-label="' + esc(o.name) + '"><g' + (neuGebaut ? ' class="neu"' : "") + ">" + ortSvg(lv - 1, o.aktiv, "e") + "</g></svg>" +
-      "</div>" +
-      '<p class="wido-sagt">Wido: „' + esc(text) + "“</p>" +
-      "<p><b>" + esc(o.name) + ":</b> " + esc(o.aktiv ? o.belohnung : "Hier wächst bald etwas!") + "</p>";
+    $("ende-belohnung").innerHTML = html + bach;
   }
 
   /* ---------- Bildschirme ---------- */
@@ -2188,7 +2219,7 @@
     panelAuf("bereich");
   }
 
-  // Bereich 0 sind die Buchstaben. Er bekommt einen eigenen Ort und baut nicht an Widos Haus.
+  // Bereich 0 sind die Buchstaben. Er bekommt einen eigenen Ort.
   var BEREICHE = [0, 1, 2, 3];
   function ortDaten(lv) {
     if (lv > 0) return waldDaten()[lv - 1];
@@ -2286,6 +2317,39 @@
     return t.hint || (typeof tipp === "function" ? tipp(t) : tipp);
   }
 
+  /* ---------- Wort bauen ---------- */
+  // Findet die Teile aus choices, die zusammen das Wort ergeben. null, wenn es nicht geht.
+  function bauTeile(wort, teile) {
+    if (!wort) return [];
+    for (var i = 0; i < teile.length; i++) {
+      if (!teile[i] || wort.indexOf(teile[i]) !== 0) continue;
+      var rest = bauTeile(wort.slice(teile[i].length), teile.slice(0, i).concat(teile.slice(i + 1)));
+      if (rest) return [teile[i]].concat(rest);
+    }
+    return null;
+  }
+  function bauZeigen(t) {
+    $("lesetext").innerHTML = '<span class="bau-bild" aria-hidden="true">' + esc(t.prompt) + '</span><span class="bau-felder">' +
+      spiel.bau.teile.map(function (x, i) {
+        var voll = i < spiel.bau.nr;
+        return '<span class="feld' + (voll ? " voll" + (t.level === 1 ? " sb" + (i % 2) : "") : i === spiel.bau.nr ? " dran" : "") + '">' + (voll ? esc(x) : "") + "</span>";
+      }).join("") + "</span>";
+  }
+  function bauen(knopf, wahl, t) {
+    if (spiel.fertig || spiel.sperre || knopf.disabled) return;
+    if (wahl.text !== spiel.bau.teile[spiel.bau.nr]) { antworten(knopf, wahl, t); return; }
+    var hatteFokus = document.activeElement === knopf;
+    wahl.verbaut = true;
+    spiel.bau.nr++;
+    bauZeigen(t);
+    if (spiel.bau.nr === spiel.bau.teile.length) { antworten(knopf, { text: wahl.text, richtig: true }, t); return; }
+    knopf.disabled = true;
+    knopf.classList.add("verbaut");
+    ton("teil");
+    var frei = $("antworten").querySelector(".antwort:not(:disabled)");
+    if (hatteFokus && frei) frei.focus({ preventScroll: true });
+  }
+
   function hörtext(tipp) {
     spiel.tipp = tipp;
     var titel = tipp ? "Tipp anhören" : "Aufgabe anhören";
@@ -2331,6 +2395,10 @@
       lt.textContent = t.prompt;
     } else if (a === "anfang") {
       lt.innerHTML = '<span class="silbe">' + esc(t.prompt) + '</span><span class="punkte">…</span>';
+    } else if (a === "bauen") {
+      lt.classList.add("bauen");
+      spiel.bau = { teile: bauTeile(t.wort, t.choices), nr: 0 };
+      bauZeigen(t);
     } else if (a === "bildsilbe" || a === "bildwort") {
       lt.classList.add("bild");
       lt.textContent = t.prompt;
@@ -2376,8 +2444,9 @@
       else b.innerHTML = "<span>" + silbenHtml(c.text) + "</span>";   // eine Einheit im Raster
       if (zählen) b.classList.add("sterne-zählen");
       b.setAttribute("aria-label", "Antwort " + (i + 1) + ": " + c.text);
+      if (c.verbaut) { b.classList.add("verbaut"); b.disabled = true; }
       if (c.falsch) { b.classList.add("falsch"); b.disabled = true; }
-      b.addEventListener("click", function () { antworten(b, c, t); });
+      b.addEventListener("click", function () { (a === "bauen" ? bauen : antworten)(b, c, t); });
       box.appendChild(b);
     });
   }
@@ -2479,10 +2548,11 @@
         spiel.sperre = true;
         setTimeout(function () {
           if (spiel !== dieses || spiel.nr !== nr || spiel.fertig) return;
-          var neu = neuerAblenker(t, wahl.text);
+          var bau = art(t) === "bauen";   // Teile bleiben alle im Spiel
+          var neu = bau ? null : neuerAblenker(t, wahl.text);
           var platzVorher = spiel.reihenfolge.findIndex(function (c) { return c.richtig; });
           spiel.reihenfolge = spiel.reihenfolge.map(function (c) {
-            if (c.text !== wahl.text) return c;
+            if (bau || c.text !== wahl.text) return c;
             return neu ? { text: neu, richtig: false } : { text: c.text, richtig: false, falsch: true };
           });
           // Die richtige Antwort wandert immer an einen anderen Platz
@@ -2504,7 +2574,8 @@
       var tipp = lesehilfe(t);
       hörtext(tipp);
       $("anweisung").innerHTML = "<b>" + esc(zufall(TROST)) + "</b> " + esc(tipp);
-      if (tonAn && kannSprechen) vorlesen(t, tipp);
+      if (art(t) === "bauen") spiel.tipp = t.wort + ". " + tipp;   // das Wort nur hören, nicht zeigen
+      if (tonAn && kannSprechen) vorlesen(t, spiel.tipp);
       wichtelLaune(w, "nachdenklich", "wackelt");
       ton("falsch");
     }
@@ -2516,7 +2587,7 @@
     var a = art(t);
     if (a === "anfang" || a === "bildwort") return gewählt;
     if (a === "silben" || a === "wortbild") return t.prompt;
-    if (a === "bildlaut") return t.wort || "";
+    if (a === "bildlaut" || a === "bauen") return t.wort || "";
     return "";
   }
   function weiter() {
@@ -2536,22 +2607,16 @@
     lernRuf("fertig", [spiel.stufe]);
     var sterne = quote >= 0.9 ? 3 : quote >= 0.6 ? 2 : 1;
     var lsVorher = lsSterne(spiel.stufe, spiel.ls);
+    var vorher = geschenke(), geschenk = 0;
+    if (sterne >= 2 && lsVorher < 2 && vorher < geschenkeAlle()) {
+      geschenk = vorher + 1;
+      speicher.schreiben("geschenke", geschenk);
+    }
     lsSpeichern(spiel.stufe, spiel.ls, sterne);
     var nächste = nächsteRunde(spiel.stufe, spiel.ls);
     spiel.nächste = nächste;
-    var nVorher = bauStand(waldDaten());
     var alt = speicher.lesen("sterne" + spiel.stufe, 0);
     if (sterne > alt) speicher.schreiben("sterne" + spiel.stufe, sterne);
-    var nNach = bauStand(waldDaten());
-    var neuGebaut = nNach > nVorher;
-    // Dorf-Fortschritt: nur wenn Widos Haus schon vor dieser Runde fertig war
-    var dorfGewinn = null;
-    if (nVorher === 3) {
-      var rAlt = dorfRunden();
-      if (rAlt < 8) { speicher.schreiben("dorfRunden", rAlt + 1); dorfGewinn = { k: rAlt + 1 }; }
-      else dorfGewinn = { komplett: true };
-    }
-
     $("ende-titel").textContent = sterne === 3 ? "Großartig gelesen!" : sterne === 2 ? "Gut gemacht!" : "Geschafft!";
     $("ende-sterne").innerHTML = sterneHtml(sterne);
     $("ende-sterne").setAttribute("aria-label", sterne + " von 3 Sternen");
@@ -2568,8 +2633,9 @@
     wst.hidden = !nächste;
     if (nächste) wst.textContent = nächste.lv === spiel.stufe ? "Stufe " + nächste.st + " ➜" : STUFEN[nächste.lv].titel + " ➜";
     $("nochmal-knopf").classList.toggle("zweit", !!nächste);
-    endeBelohnung(spiel.stufe, nNach, neuGebaut, alt > 0, dorfGewinn);
-    speicher.schreiben("bauGesehen", nNach);
+    endeBelohnung(spiel.stufe, geschenk, sterne);
+    speicher.schreiben("bauGesehen", bauStand());
+    hudAktualisieren();
     zeige("ende");
     var ew = document.querySelector("#ende .wichtel");
     wichtelLaune(ew, "froh", "hüpft");
