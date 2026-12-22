@@ -250,8 +250,10 @@ window.lern = (function() {
     var stufe = stufeFuer(lv);
     if (!stufe || !Array.isArray(aufgaben)) return [];
 
+    // Jeder Start ist eine neue Runde, auch wenn die letzte abgebrochen wurde.
+    // Sonst zählen richtige Antworten nicht als erster Versuch und Fehler bleiben ewig stehen.
     var niveau = Number(lv);
-    if (!stufe.aktiv) beginnRunde(stufe);
+    beginnRunde(stufe);
 
     var ergebnis = [];
     var i;
@@ -306,6 +308,29 @@ window.lern = (function() {
 
     schreibe();
     return ergebnis;
+  }
+
+  // Alle Aufgaben mit offenen Fehlern, nach Bereichen geordnet. Karten ohne passende Aufgabe zählen nicht.
+  function schwierige(aufgaben) {
+    var ergebnis = [];
+    for (var lv = 0; lv <= 3; lv++) {
+      var stufe = zustand.stufen[String(lv)];
+      stufe.fehler.forEach(function(karte) {
+        var t = aufgaben.find(function(a) { return Number(a.level) === lv && idFuer(a) === karte.id; });
+        if (t) ergebnis.push(t);
+      });
+    }
+    return ergebnis;
+  }
+
+  // Übungsrunde nur aus schwierigen Aufgaben, höchstens sechs aus allen Bereichen.
+  function uebung(aufgaben) {
+    var auswahl = mischen(schwierige(aufgaben)).slice(0, 6);
+    for (var lv = 0; lv <= 3; lv++) {
+      if (auswahl.some(function(t) { return Number(t.level) === lv; })) beginnRunde(zustand.stufen[String(lv)]);
+    }
+    schreibe();
+    return auswahl;
   }
 
   function antwort(t, richtig) {
@@ -381,7 +406,7 @@ window.lern = (function() {
     spracheAnhalten();
   }
 
-  function sprichText(text, nummer) {
+  function sprichText(text, nummer, danach) {
     if (nummer !== ausgabeNummer) return;
     spracheAnhalten();
 
@@ -402,11 +427,13 @@ window.lern = (function() {
       utterance.onend = function() {
         if (nummer === ausgabeNummer && spracheAktuell === utterance) {
           spracheAktuell = null;
+          if (danach) danach();
         }
       };
       utterance.onerror = function() {
         if (nummer === ausgabeNummer && spracheAktuell === utterance) {
           spracheAktuell = null;
+          if (danach) danach();
         }
       };
       synth.speak(utterance);
@@ -415,10 +442,11 @@ window.lern = (function() {
     }
   }
 
-  function sprechen(t, tipp) {
+  // danach (optional): läuft, wenn die Ansage zu Ende ist. Nicht nach stopp().
+  function sprechen(t, tipp, danach) {
     if (!t) return;
     stopp();
-    sprichText(tipp || textFuer(t), ausgabeNummer);
+    sprichText(tipp || textFuer(t), ausgabeNummer, danach);
   }
 
   zustand = laden();
@@ -427,6 +455,8 @@ window.lern = (function() {
   return {
     liste: liste,
     antwort: antwort,
+    schwierige: schwierige,
+    uebung: uebung,
     fertig: fertig,
     naechste: naechste,
     sprechen: sprechen,

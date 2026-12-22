@@ -19,6 +19,53 @@
   /* Die Schulschrift hat nur eine Strichstärke. Fettes wird überall gleich mit einer feinen Kontur nachgebildet. */
   html{font-synthesis:none}
   b,strong{-webkit-text-stroke:.045em currentColor}
+
+  /* Telefon quer: Aufgabe links, Antworten rechts. Was nicht passt, lässt sich scrollen. */
+  @media (max-height:560px) and (min-aspect-ratio:5/4){
+    #spiel.aktiv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto minmax(min-content,1fr);gap:8px var(--abstand)}
+    #spiel .anweisung-zeile{min-width:0;margin:0}
+    #spiel .anweisung{font-size:1rem}
+    #spiel-wichtel{display:none}
+    .bühne{grid-column:1/-1;min-height:min-content;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(min-content,1fr)}
+    .bühne .aufgabe{min-height:min-content;padding:10px 14px}
+    .bühne .antworten{align-content:center;gap:8px}
+    .bühne .antworten.wörter:not(.kurz){--spalten:1}
+    .bühne .antwort,.bühne .antworten.bilder .antwort,.bühne .antworten.buchstaben .antwort{min-height:56px;padding-top:4px;padding-bottom:4px}
+    .bühne .antwort{font-size:1.4rem}
+    .bühne .antworten.bilder .sterne-zählen{font-size:1.4rem}
+    .lesetext.bauen{gap:8px}
+    .lesetext.bild,.bau-bild{font-size:4rem}
+    #start .dorfplatz{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"wido" "orte" "dorf"}
+    #start .platz-dorf{min-height:min-content;grid-template-rows:auto 160px auto auto}
+    #start .platz-dorf .haus-svg{height:160px;max-height:none}
+  }
+
+  /* Üben und Lernstand */
+  .start-knöpfe{display:grid;gap:12px;min-width:0}
+  #üben-knopf{width:100%;padding:8px 16px;font-size:1.1rem;line-height:1.2}
+  /* Niedrige Fenster: beide Tasten nebeneinander, damit das Dorf Platz behält */
+  @media (max-height:740px) and (max-width:899px){
+    .start-knöpfe:has(#üben-knopf:not([hidden])){grid-template-columns:1fr 1fr}
+    .start-knöpfe #los{min-width:0;padding:10px 14px}
+    #üben-knopf{padding:8px 10px;font-size:1rem}
+  }
+  /* Schmale Kopfleiste: im Spiel braucht die Haustaste den Platz */
+  @media (max-width:480px){
+    .hud:has(#neustart-knopf:not([hidden])) .hud-wert.buch{display:none}
+  }
+  #ende-belohnung .nur-satz{grid-column:1/-1;width:100%;text-align:center}
+  #punkte[hidden],#ende-sterne[hidden]{display:none}
+  .bereich-text.zweiter{margin-top:20px}
+  .panel h3{margin:22px 0 6px;font-size:1.2rem}
+  .panel h4{margin:12px 0 4px;font-size:1rem}
+  .stand-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .stand-liste p{display:grid;gap:2px;margin:0;padding:12px 14px;background:#f2f5f8;border-radius:14px}
+  .stand-liste small,#schwer-liste small{color:var(--tinte-hell);font-size:.9rem}
+  #schwer-liste ul{margin:0;padding:0;list-style:none}
+  #schwer-liste li{padding:8px 0;border-bottom:1px solid var(--linie)}
+  #schwer-liste small{display:block}
+  #übersicht p{line-height:1.4}
+  .schalter.gefahr{border-color:#a82c20;color:#a82c20}
 </style>
 <style>
   :root{
@@ -1038,7 +1085,10 @@
           <div class="wichtel" data-laune="froh"></div>
           <div class="blase" id="start-blase">Hallo! Ich bin Wido. Lies mit mir!</div>
         </div>
-        <button class="weiter" id="los" type="button">Los geht’s ➜</button>
+        <div class="start-knöpfe">
+          <button class="weiter" id="los" type="button">Los geht’s ➜</button>
+          <button class="weiter zweit" id="üben-knopf" type="button" hidden>Schwierige Aufgaben üben</button>
+        </div>
       </div>
       <div class="platz-dorf">
         <div class="platz-titel"><b>Widos Zuhause</b><span id="wald-zähler">0 / 3 gebaut</span></div>
@@ -1090,7 +1140,37 @@
         <button class="schalter" id="silben-knopf" type="button" aria-pressed="false"><span class="sb0">Sil</span><span class="sb1">ben</span> in Farbe</button>
         <button class="schalter" id="gross-knopf" type="button" aria-pressed="false">GROSSBUCHSTABEN</button>
       </div>
+      <p class="bereich-text zweiter">Für Erwachsene</p>
+      <div class="schalter-zeile">
+        <button class="schalter" id="übersicht-knopf" type="button">Lernstand ansehen</button>
+      </div>
       <a class="datenschutz" href="./datenschutz.html">Datenschutz und Vorlesen</a>
+    </div>
+  </div>
+
+  <!-- Panel: Lernstand für Erwachsene -->
+  <div class="overlay" id="übersicht" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="übersicht-titel">
+      <div class="panel-kopf">
+        <h2 id="übersicht-titel">Lernstand</h2>
+        <button class="rund panel-zu" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <p class="bereich-text">Der Lernstand liegt nur in diesem Browser.</p>
+      <div class="stand-liste" id="stand-liste"></div>
+      <h3 id="schwer-titel">Das fällt noch schwer</h3>
+      <div id="schwer-liste"></div>
+      <h3>Spielstand löschen</h3>
+      <div id="löschen-start">
+        <p>Zum Beispiel, wenn ein anderes Kind auf diesem Gerät neu anfängt.</p>
+        <button class="schalter" id="löschen-knopf" type="button">Spielstand löschen …</button>
+      </div>
+      <div id="löschen-frage" hidden>
+        <p><b>Wirklich alles löschen?</b> Sterne, Dorf und Lernstand sind dann weg. Das lässt sich nicht rückgängig machen.</p>
+        <div class="schalter-zeile">
+          <button class="schalter" id="löschen-nein" type="button">Nein, behalten</button>
+          <button class="schalter gefahr" id="löschen-ja" type="button">Ja, alles löschen</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1266,14 +1346,15 @@
     if (typeof lern.stopp === "function") lernRuf("stopp", []);
     else if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   }
-  function vorlesen(t, tipp) {
+  function vorlesen(t, tipp, danach) {
     if (!t) return;
     stoppen();
     var text = tipp || sprechtext(t);
-    if (typeof lern.sprechen === "function") { lernRuf("sprechen", [t, text]); return; }
+    if (typeof lern.sprechen === "function") { lernRuf("sprechen", [t, text, danach]); return; }
     try {   // Ersatz, falls lern.js fehlt
       var u = new SpeechSynthesisUtterance(text);
       u.lang = "de-DE"; u.rate = 0.85;
+      if (danach) u.onend = danach;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -1345,7 +1426,8 @@
   }
   $("ton-knopf").addEventListener("click", function () {
     tonAn = !tonAn; speicher.schreiben("ton", tonAn); tonKnopfAktualisieren();
-    if (tonAn) ton("richtig"); else stoppen();
+    if (tonAn) ton("richtig");
+    else { stoppen(); if (weiterBald) weiterBald(); }   // nicht auf eine abgebrochene Ansage warten
   });
   tonKnopfAktualisieren();
 
@@ -2164,6 +2246,7 @@
       $("los").innerHTML = "Los geht’s ➜<small>" + esc(STUFEN[empf.lv].titel) + " · Stufe " + empf.st + "</small>";
       $("los").setAttribute("aria-label", "Los geht’s mit " + STUFEN[empf.lv].titel + ", Stufe " + empf.st);
     }
+    $("üben-knopf").hidden = schwierige().length < ÜBEN_AB;
     var gesehen = speicher.lesen("waldGesehen", [false, false, false]);
     if (!Array.isArray(gesehen)) gesehen = [false, false, false];
     BEREICHE.forEach(function (lv) {
@@ -2282,6 +2365,19 @@
     aufgabeZeigen();
   }
 
+  // Übungsrunde aus gespeicherten Fehlern: ohne Punkte, Sterne und Geschenke
+  var ÜBEN_AB = 3;
+  function schwierige() { return lernRuf("schwierige", [aufgaben]) || []; }
+  function übenStarten() {
+    var liste = lernRuf("uebung", [aufgaben]) || [];
+    if (!liste.length) { zurStart(); return; }
+    spiel = { üben: true, stufe: liste[0].level, ls: 0, liste: liste, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {}, punkte: 0 };
+    punkteZeigen(0);
+    zeige("spiel");
+    aufgabeZeigen();
+  }
+  $("üben-knopf").addEventListener("click", übenStarten);
+
   function markieren(text, teil) {
     var pos = text.indexOf(teil);
     if (!teil || pos < 0) return esc(text);
@@ -2362,6 +2458,7 @@
   function aufgabeZeigen() {
     stoppen();
     var t = spiel.liste[spiel.nr];
+    if (spiel.üben) spiel.stufe = t.level;   // gemischte Bereiche
     var info = STUFEN[spiel.stufe];
     var a = art(t);
     hörtext("");
@@ -2375,7 +2472,8 @@
 
     $("zähler").textContent = (spiel.nr + 1) + " / " + spiel.liste.length;
     $("balken").style.width = (spiel.nr / spiel.liste.length * 100) + "%";
-    $("etikett").textContent = info.titel + " · Stufe " + spiel.ls;
+    $("etikett").textContent = spiel.üben ? "Schwierige Aufgaben" : info.titel + " · Stufe " + spiel.ls;
+    $("punkte").hidden = !!spiel.üben;
     $("anweisung").innerHTML = anweisungHtml(t);
     wichtelLaune($("spiel-wichtel"), "neutral");
 
@@ -2524,20 +2622,10 @@
       $("anweisung").textContent = lob;
       wichtelLaune(w, "froh", "hüpft");
       ton("richtig");
-      // Das gelesene Wort noch einmal hören: Schriftbild und Klang gehören zusammen
+      // Das Gelesene noch einmal hören: Schriftbild und Klang gehören zusammen
       var wort = lösungsWort(t, wahl.text);
-      var sagt = !!(wort && tonAn && kannSprechen);
-      if (sagt) setTimeout(function (x, n) {
-        if (spiel === x && spiel.nr === n && spiel.fertig) vorlesen(t, lob.replace(/!$/, "") + "! " + wort + ".");
-      }, 350, spiel, spiel.nr);
       $("balken").style.width = ((spiel.nr + 1) / spiel.liste.length * 100) + "%";
-      // Kurze Pause, damit das Kind das Lob sieht und hört, dann geht es von selbst weiter
-      var dieses = spiel, nr = spiel.nr;
-      clearTimeout(weiterTimer);
-      weiterTimer = setTimeout(function () {
-        if (spiel !== dieses || spiel.nr !== nr || spiel.beendet || !$("spiel").classList.contains("aktiv")) return;
-        weiter();
-      }, sagt ? WEITER_PAUSE_WORT : WEITER_PAUSE);
+      weiterPlanen(t, wort && tonAn && kannSprechen ? lob.replace(/!$/, "") + "! " + wort.replace(/[.!?]$/, "") + "." : "");
     } else {
       spiel.fehlerHier++;
       var hatteFokus = document.activeElement === knopf;   // Tastatur: Fokus nach dem Neumischen behalten
@@ -2587,13 +2675,40 @@
     }
   }
 
-  var WEITER_PAUSE = 1600, WEITER_PAUSE_WORT = 2600, weiterTimer = 0;
-  // Das Wort, das nach einer richtigen Antwort noch einmal vorgelesen wird (nur Silben und Wörter)
+  // Kurze Pause, damit das Kind das Lob sieht und hört, dann geht es von selbst weiter.
+  // Mit Ansage: erst wenn sie zu Ende ist. Meldet der Browser kein Ende, hilft die Höchstdauer.
+  var WEITER_PAUSE = 1600, WEITER_PAUSE_WORT = 2600, weiterTimer = 0, weiterBald = null;
+  function weiterPlanen(t, ansage) {
+    var dieses = spiel, nr = spiel.nr, start = Date.now();
+    function hier() { return spiel === dieses && spiel.nr === nr && !spiel.beendet && $("spiel").classList.contains("aktiv"); }
+    function in_(ms) {
+      clearTimeout(weiterTimer);
+      weiterTimer = setTimeout(function () { weiterBald = null; if (hier()) weiter(); }, ms);
+    }
+    weiterBald = null;
+    if (!ansage) { in_(WEITER_PAUSE); return; }
+    weiterBald = function () {
+      if (!hier()) return;
+      weiterBald = null;
+      in_(Math.max(600, WEITER_PAUSE_WORT - (Date.now() - start)));
+    };
+    in_(4000 + ansage.length * 120);
+    setTimeout(function () {
+      if (hier() && weiterBald && tonAn) vorlesen(t, ansage, function () { if (hier() && weiterBald) weiterBald(); });
+    }, 350);
+  }
+  // Was nach einer richtigen Antwort noch einmal vorgelesen wird
   function lösungsWort(t, gewählt) {
     var a = art(t);
     if (a === "anfang" || a === "bildwort") return gewählt;
-    if (a === "silben" || a === "wortbild") return t.prompt;
+    if (a === "silben" || a === "wortbild" || a === "satzbild") return t.prompt;
     if (a === "bildlaut" || a === "bauen") return t.wort || "";
+    if (a === "luecke") return t.prompt.replace("___", gewählt);
+    if ((a === "text" || a === "janein") && t.frage) {   // nur der Satz, in dem die Antwort steht
+      var sätze = t.prompt.match(/[^.!?]+[.!?]?/g) || [];
+      return (sätze.find(function (x) { return t.focus && x.indexOf(t.focus) >= 0; }) || t.prompt).trim();
+    }
+    if (a === "janein") return (gewählt === "Ja" ? "Das stimmt: " : "Das stimmt nicht: ") + t.prompt;
     return "";
   }
   function weiter() {
@@ -2610,6 +2725,9 @@
     var gesamt = Math.max(1, schlüssel.length);
     var gekonnt = schlüssel.filter(function (k) { return spiel.karten[k]; }).length;
     var quote = Math.min(gekonnt / gesamt, spiel.punkte / Math.max(1, spiel.liste.length));
+    $("ende-sterne").hidden = !!spiel.üben;
+    $("nochmal-knopf").hidden = false;
+    if (spiel.üben) { übenBeenden(gekonnt); return; }
     lernRuf("fertig", [spiel.stufe]);
     var sterne = quote >= 0.9 ? 3 : quote >= 0.6 ? 2 : 1;
     var lsVorher = lsSterne(spiel.stufe, spiel.ls);
@@ -2642,6 +2760,21 @@
     endeBelohnung(spiel.stufe, geschenk, sterne);
     speicher.schreiben("bauGesehen", bauStand());
     hudAktualisieren();
+    endeFeiern();
+  }
+  function übenBeenden(gekonnt) {
+    var rest = schwierige().length;
+    $("ende-titel").textContent = "Gut geübt!";
+    $("ende-text").textContent = !rest ? "Du hast alle schwierigen Aufgaben geschafft!"
+      : (gekonnt === 1 ? "Eine Aufgabe klappt jetzt. " : gekonnt ? gekonnt + " Aufgaben klappen jetzt. " : "Üben hilft. ") +
+        (rest === 1 ? "Eine Aufgabe kannst du noch üben." : rest + " Aufgaben kannst du noch üben.");
+    $("weiter-stufe").hidden = true;
+    $("nochmal-knopf").hidden = !rest;
+    $("nochmal-knopf").classList.remove("zweit");
+    $("ende-belohnung").innerHTML = '<p class="wido-sagt nur-satz">Wido: „' + (rest ? "Schön, dass du dranbleibst!" : "Das war schwer. Jetzt kannst du es!") + "“</p>";
+    endeFeiern();
+  }
+  function endeFeiern() {
     zeige("ende");
     var ew = document.querySelector("#ende .wichtel");
     wichtelLaune(ew, "froh", "hüpft");
@@ -2649,7 +2782,7 @@
     blätterRegen(14);
   }
 
-  $("nochmal-knopf").addEventListener("click", function () { if (spiel) starten(spiel.stufe, spiel.ls); });
+  $("nochmal-knopf").addEventListener("click", function () { if (spiel && spiel.üben) übenStarten(); else if (spiel) starten(spiel.stufe, spiel.ls); });
   $("weiter-stufe").addEventListener("click", function () { if (spiel && spiel.nächste) starten(spiel.nächste.lv, spiel.nächste.st); });
 
   /* ---------- Lesehilfen ---------- */
@@ -2666,6 +2799,51 @@
     });
   });
   einstellungenZeigen();
+
+  /* ---------- Lernstand für Erwachsene ---------- */
+  function aufgabeKurz(t) {
+    var lösung = t.choices[t.correct];
+    if (art(t) === "luecke") return t.prompt.replace("___", "[" + lösung + "]");
+    return (t.frage ? t.prompt + " " + t.frage : t.prompt) + " → " + (art(t) === "bauen" ? t.wort : lösung);
+  }
+  function übersichtZeigen() {
+    $("stand-liste").innerHTML = BEREICHE.filter(hatAufgaben).map(function (lv) {
+      var akt = lsAktuell(lv), sterne = 0;
+      for (var st = 1; st <= lsAnzahl(lv); st++) sterne += lsSterne(lv, st);
+      return "<p><b>" + STUFEN[lv].titel + "</b><span>" + lsGeschafft(lv) + " von " + lsAnzahl(lv) + " Stufen, " + sterne + (sterne === 1 ? " Stern" : " Sterne") +
+        "</span><small>" + (akt ? "Als Nächstes: Stufe " + akt + ", " + esc(lsTitel(lv, akt)) : "Alle Stufen geschafft") + "</small></p>";
+    }).join("");
+    var liste = schwierige();
+    $("schwer-titel").textContent = "Das fällt noch schwer" + (liste.length ? " (" + liste.length + ")" : "");
+    $("schwer-liste").innerHTML = !liste.length ? "<p>Zurzeit sind keine Fehler offen.</p>" :
+      "<p>Eine Aufgabe verschwindet hier, sobald sie in einer späteren Runde auf Anhieb gelingt.</p>" + BEREICHE.map(function (lv) {
+        var teil = liste.filter(function (t) { return t.level === lv; });
+        return teil.length ? "<h4>" + STUFEN[lv].titel + "</h4><ul>" + teil.map(function (t) {
+          return "<li>" + esc(aufgabeKurz(t)) + "<small>Stufe " + t.stufe + ", " + esc(lsTitel(lv, t.stufe)) + "</small></li>";
+        }).join("") + "</ul>" : "";
+      }).join("");
+    löschenFragen(false);
+    panelAuf("übersicht");
+    panelFokus = $("einstellungen-knopf");   // die Taste im Einstellungsfenster ist beim Schließen nicht mehr sichtbar
+  }
+  function löschenFragen(ja) {
+    $("löschen-start").hidden = ja;
+    $("löschen-frage").hidden = !ja;
+  }
+  // Löscht nur eigene Einträge. Ton und Lesehilfen gehören zum Gerät und bleiben.
+  function spielstandLöschen() {
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf("wortwichtel:") === 0 && k !== "wortwichtel:ton" && k !== "wortwichtel:lesehilfen") localStorage.removeItem(k);
+      });
+    } catch (e) {}
+    location.reload();
+  }
+  $("übersicht-knopf").addEventListener("click", übersichtZeigen);
+  $("löschen-knopf").addEventListener("click", function () { löschenFragen(true); $("löschen-nein").focus(); });
+  $("löschen-nein").addEventListener("click", function () { löschenFragen(false); $("löschen-knopf").focus(); });
+  $("löschen-ja").addEventListener("click", spielstandLöschen);
+
   $("stufenwahl-knopf").addEventListener("click", zurStart);
   $("neustart-knopf").addEventListener("click", zurStart);
   function zurStart() { clearTimeout(weiterTimer); spiel = null; stufenAufbauen(); waldAufbauen(); zeige("start"); }

@@ -4,16 +4,18 @@
 
 Ein deutsches Lesespiel für den Anfangsunterricht. Kinder helfen Wido beim Hausbau und richten das Wichteldorf ein.
 
-- 49 Stufen mit 398 Aufgaben in vier Bereichen: Buchstaben (10 Stufen, für Kindergartenkinder), Silben (10 Stufen), Wörter (14 Stufen) und Sätze (15 Stufen).
+- 49 Stufen mit 458 Aufgaben in vier Bereichen: Buchstaben (10 Stufen, für Kindergartenkinder), Silben (10 Stufen), Wörter (14 Stufen) und Sätze (15 Stufen).
 - Buchstaben ohne Lesen: gleichen Buchstaben finden, groß und klein zuordnen, Buchstaben hören, Anfangsbuchstaben zum Bild und Bild zum Buchstaben. Wido liest jede Aufgabe vor.
-- Nach einer richtigen Antwort liest Wido das gelesene Wort noch einmal vor. So gehören Schriftbild und Klang zusammen.
+- Nach einer richtigen Antwort liest Wido das gelesene Wort oder den Satz noch einmal vor. Bei Texten ist es der Satz, in dem die Antwort steht. Erst danach geht es weiter.
 - Wörter bauen: Das Kind tippt Silben oder Buchstaben in der richtigen Reihenfolge an.
-- Jede Runde hat 6 Aufgaben. Bei Silben, Wörtern und den Umlauten sowie G, J und V werden sie aus 10 Aufgaben gezogen, zuerst die noch nicht gespielten.
+- Jede Runde hat 6 Aufgaben. Bei Silben, Wörtern, Sätzen und den Umlauten sowie G, J und V werden sie aus 10 Aufgaben gezogen, zuerst die noch nicht gespielten.
 - Jede neu geschaffte Stufe bringt ein Geschenk für das Dorf: erst Widos Haus, dann Möbel und Nachbarn, dann Schmuck.
 - Übungsarten: Silbe zum Wort, Silbe zum Bild, Silben zusammensetzen, Wort zum Bild, Bild zum Wort mit ähnlichen Wörtern, Satz zum Bild, Ja-oder-Nein-Sätze, Lückensätze und kleine Texte mit Frage.
 - Schwierige Laute kommen nach und nach dazu: au, ei, eu, sch, ch, ie, ä, ö, ü, Bl, St, Sp, pf, ck, ß.
 - Ab 2 Sternen öffnet sich die nächste Stufe. Geschaffte Stufen lassen sich jederzeit wiederholen.
 - Pro Runde kommen bis zu zwei Wiederholungen aus früheren Fehlern hinzu.
+- Schwierige Aufgaben üben: Ab 3 offenen Fehlern gibt es auf der Startseite eine eigene Übungsrunde ohne Punkte und Sterne.
+- Lernstand für Erwachsene in den Einstellungen: Stand je Bereich, Aufgaben, die noch schwerfallen, und Spielstand löschen.
 - Lesehilfen für Erwachsene zum Einschalten: Silben in Farbe und Großbuchstaben.
 
 ## Lokal spielen
@@ -25,7 +27,7 @@ Repository herunterladen und im Projektordner `python3 -m http.server 8000 --bin
 - `index.html` enthält Oberfläche, SVG-Zeichnungen und Spielablauf.
 - `tasks.js` enthält die Übungen und die Namen der Lesestufen. Jede Lösung hat einen nullbasierten Index. Oben in der Datei stehen die Übungsarten.
 - `silben.js` trennt Wörter für die Lesehilfe in Silben. Falsch getrennte Wörter kommen in die Liste der Ausnahmen.
-- `lern.js` verwaltet Wiederholungen und die Sprachausgabe.
+- `lern.js` verwaltet Wiederholungen, Übungsrunden und die Sprachausgabe.
 - `wald.js`, `wido.js` und `dorf.js` liefern die Geschichten und Belohnungen.
 
 Vor Änderungen [AGENTS.md](AGENTS.md) lesen.
