@@ -4,11 +4,11 @@
 
 Ein deutsches Lesespiel für den Anfangsunterricht. Kinder helfen Wido beim Hausbau und richten das Wichteldorf ein.
 
-- 47 Stufen mit 378 Aufgaben in vier Bereichen: Buchstaben (8 Stufen, für Kindergartenkinder), Silben (10 Stufen), Wörter (14 Stufen) und Sätze (15 Stufen).
+- 49 Stufen mit 398 Aufgaben in vier Bereichen: Buchstaben (10 Stufen, für Kindergartenkinder), Silben (10 Stufen), Wörter (14 Stufen) und Sätze (15 Stufen).
 - Buchstaben ohne Lesen: gleichen Buchstaben finden, groß und klein zuordnen, Buchstaben hören, Anfangsbuchstaben zum Bild und Bild zum Buchstaben. Wido liest jede Aufgabe vor.
 - Nach einer richtigen Antwort liest Wido das gelesene Wort noch einmal vor. So gehören Schriftbild und Klang zusammen.
 - Wörter bauen: Das Kind tippt Silben oder Buchstaben in der richtigen Reihenfolge an.
-- Jede Runde hat 6 Aufgaben. Bei Silben und Wörtern werden sie aus 10 Aufgaben gezogen, zuerst die noch nicht gespielten.
+- Jede Runde hat 6 Aufgaben. Bei Silben, Wörtern und den Umlauten sowie G, J und V werden sie aus 10 Aufgaben gezogen, zuerst die noch nicht gespielten.
 - Jede neu geschaffte Stufe bringt ein Geschenk für das Dorf: erst Widos Haus, dann Möbel und Nachbarn, dann Schmuck.
 - Übungsarten: Silbe zum Wort, Silbe zum Bild, Silben zusammensetzen, Wort zum Bild, Bild zum Wort mit ähnlichen Wörtern, Satz zum Bild, Ja-oder-Nein-Sätze, Lückensätze und kleine Texte mit Frage.
 - Schwierige Laute kommen nach und nach dazu: au, ei, eu, sch, ch, ie, ä, ö, ü, Bl, St, Sp, pf, ck, ß.

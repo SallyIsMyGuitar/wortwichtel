@@ -80,5 +80,7 @@ window.dorfSchmuck = [
   { bild: "🎺", name: "eine Trompete", text: "Mina spielt laut.", x: 126, y: 99, g: 13 },
   { bild: "🦊", name: "ein Fuchs", text: "Er ist sehr schlau.", x: 78, y: 114, g: 13 },
   { bild: "🎂", name: "ein Kuchen", text: "Heute feiern wir!", x: 321, y: 114, g: 13 },
-  { bild: "👑", name: "eine Krone", text: "Sie ist für dich. Du liest toll!", x: 264, y: 114, g: 13 }
+  { bild: "👑", name: "eine Krone", text: "Sie ist für dich. Du liest toll!", x: 264, y: 114, g: 13 },
+  { bild: "🦉", name: "eine Eule", text: "Sie passt in der Nacht auf uns auf.", x: 54, y: 54, g: 12 },
+  { bild: "🐝", name: "eine Biene", text: "Sie bringt uns süßen Honig.", x: 272, y: 72, g: 10 }
 ];

@@ -1020,8 +1020,8 @@
     </div>
     <div class="hud-werte">
       <span class="hud-wert stern" id="hud-sterne" title="Sterne">⭐ <b>0</b></span>
-      <span class="hud-wert buch" id="hud-stufen" title="Geschaffte Stufen">📖 <b>0 / 47</b></span>
-      <span class="hud-wert dorf" id="hud-dorf" title="Wichteldorf">🏡 <b>0 / 47</b></span>
+      <span class="hud-wert buch" id="hud-stufen" title="Geschaffte Stufen">📖 <b>0 / 49</b></span>
+      <span class="hud-wert dorf" id="hud-dorf" title="Wichteldorf">🏡 <b>0 / 49</b></span>
     </div>
     <div class="kopf-knöpfe">
       <button class="rund" id="ton-knopf" type="button" aria-label="Ton aus">🔊</button>
@@ -1068,7 +1068,7 @@
     <div class="panel" role="dialog" aria-modal="true" aria-labelledby="zimmer-titel">
       <div class="panel-kopf">
         <h2 id="zimmer-titel">Zu Besuch</h2>
-        <span class="hud-wert" id="dorf-stand">0 / 47</span>
+        <span class="hud-wert" id="dorf-stand">0 / 49</span>
         <button class="rund panel-zu" type="button" aria-label="Schließen">✕</button>
       </div>
       <div class="zimmer" id="zimmer">
@@ -1172,18 +1172,20 @@
     W: "We", X: "Ix", Y: "Üpsilon", Z: "Zett", Ä: "Äh", Ö: "Öh", Ü: "Üh" };
   // Nur Selbstlaute: „mmm“ oder „sss“ buchstabiert die Stimme auf dem iPad als „m m m“.
   // Mitlaute hört das Kind deshalb immer am Anfang eines Beispielworts.
-  var LAUT = { A: "ah", E: "eh", I: "ih", O: "oh", U: "uh" };
+  var LAUT = { A: "ah", E: "eh", I: "ih", O: "oh", U: "uh", Ä: "äh", Ö: "öh", Ü: "üh" };
   function bName(b) { return NAME[String(b).charAt(0).toUpperCase()] || b; }
   function bLaut(b) { return LAUT[String(b).charAt(0).toUpperCase()] || ""; }
   // Beispielwörter: so hört das Kind, wie der Buchstabe im Wort klingt.
   // Sie kommen in keiner Bildauswahl vor, damit sie die Lösung nicht verraten.
   var BEISPIEL = { A: "Affe", B: "Ball", D: "Dach", E: "Esel", F: "Feder", H: "Hase", I: "Igel", K: "Katze",
-    L: "Löwe", M: "Mama", N: "Nase", O: "Oma", R: "Rose", S: "Sofa", T: "Tiger", U: "Uhu", W: "Wal", Z: "Zebra" };
+    L: "Löwe", M: "Mama", N: "Nase", O: "Oma", R: "Rose", S: "Sofa", T: "Tiger", U: "Uhu", W: "Wal", Z: "Zebra",
+    G: "Gabel", J: "Junge", V: "Vater", Ä: "Äpfel", Ö: "Öl", Ü: "Übung" };
   function bWort(b) { return BEISPIEL[String(b).charAt(0).toUpperCase()] || ""; }
   var ARTEN = {
     gleich: { a: function () { return "Finde den <b>gleichen</b> Buchstaben."; },
       s: function () { return "Finde den gleichen Buchstaben."; },
-      tipp: function (t) { return /[bdpq]/.test(t.prompt) ? "Schau genau: Wo ist der Bauch? Wo ist der Strich?" : "Schau ganz genau hin. Welcher sieht genauso aus?"; } },
+      tipp: function (t) { return /[bdpq]/.test(t.prompt) ? "Schau genau: Wo ist der Bauch? Wo ist der Strich?"
+        : /[äöü]/.test(t.prompt) ? "Schau genau: Hat der Buchstabe Punkte? Welche Form ist darunter?" : "Schau ganz genau hin. Welcher sieht genauso aus?"; } },
     grossklein: { a: function () { return "Welcher <b>kleine</b> Buchstabe gehört dazu?"; },
       s: function (t) {
         var w = bWort(t.prompt);
@@ -2466,18 +2468,22 @@
   // Einzelbuchstaben: eine falsch getippte Antwort wird durch einen neuen Buchstaben ersetzt
   var VERWECHSLER = { I: "l", l: "I" };
   // Ähnlich aussehende Buchstaben: ein Ersatz aus derselben Gruppe bleibt gleich schwer
-  var ÄHNLICH = ["bdpq", "mnwu", "iljt", "ecoa", "hkn", "fts", "BDPR", "MNWV", "ILTJ", "OQCG", "EFH", "AKX"];
+  var ÄHNLICH = ["bdpq", "mnwu", "iljt", "ecoa", "hkn", "fts", "BDPR", "MNWV", "ILTJ", "OQCG", "EFH", "AKX",
+    "aäoö", "uü", "gqpj", "vwy", "AÄOÖ", "UÜ", "VWY"];
+  // Gleich klingende Buchstaben: beim Hören nie als Ersatz zeigen, sonst wären zwei Antworten richtig
+  var KLINGT = { F: "V", V: "FW", W: "V", E: "Ä", Ä: "E", K: "CQ", I: "JY", J: "IY", Ü: "Y" };
   function neuerAblenker(t, weg) {
     var jetzt = spiel.reihenfolge.map(function (c) { return c.text; });
     var richtig = t.choices[t.correct];
     if (!jetzt.every(function (x) { return /^[A-Za-zÄÖÜäöü]$/.test(x); })) return null;
     var gross = richtig === richtig.toUpperCase();
+    var tabu = /^(hören|bildlaut)$/.test(art(t)) ? KLINGT[richtig] || "" : "";
     var pool = [];
     aufgaben.forEach(function (x) {
       if (x.level !== 0) return;
       x.choices.forEach(function (c) {
         if (!/^[A-Za-zÄÖÜäöü]$/.test(c) || (c === c.toUpperCase()) !== gross) return;
-        if (jetzt.indexOf(c) >= 0 || c === richtig || VERWECHSLER[richtig] === c || pool.indexOf(c) >= 0) return;
+        if (jetzt.indexOf(c) >= 0 || c === richtig || VERWECHSLER[richtig] === c || tabu.indexOf(c) >= 0 || pool.indexOf(c) >= 0) return;
         if (t.prompt.length === 1 && c.toLowerCase() === t.prompt.toLowerCase()) return;
         pool.push(c);
       });

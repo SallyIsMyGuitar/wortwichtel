@@ -12,7 +12,7 @@
 
 window.lesestufen = {
   0: ["A, M und O", "L, S und I", "Was hörst du am Anfang?", "E, R, N und U", "Groß und klein",
-      "Welches Bild passt?", "Genau hinschauen", "Buchstaben-Mix"],
+      "Welches Bild passt?", "Genau hinschauen", "Bunter Mix", "G, J und V", "Ä, Ö und Ü"],
   1: ["Erste Silben", "Neue Buchstaben", "Silbe zum Bild", "Silben genau lesen", "Silbe zum Bild",
       "Zwei Silben", "Drei Silben", "Au, Ei, Eu und Sch", "Wörter bauen", "Lange Wörter bauen"],
   2: ["Einfache Wörter", "Kurze Wörter", "Genau lesen", "Au, Ei und Eu", "Sch und Ch", "Genau lesen",
@@ -81,6 +81,28 @@ window.tasks = [
   { level: 0, stufe: 8, type: "hören", prompt: "Zebra", choices: ["S", "Z", "C"], correct: 1 },
   { level: 0, stufe: 8, type: "lautbild", prompt: "Ee", choices: ["🌙", "🐭", "🐘"], correct: 2, hint: "Sag die Wörter laut: Mond, Maus, Elefant. Was fängt so an wie Esel?" },
   { level: 0, stufe: 8, type: "grossklein", prompt: "W", choices: ["v", "w", "m"], correct: 1 },
+  // 9: G, J, V
+  { level: 0, stufe: 9, type: "gleich", prompt: "g", choices: ["q", "g", "p"], correct: 1 },
+  { level: 0, stufe: 9, type: "gleich", prompt: "j", choices: ["i", "l", "j"], correct: 2 },
+  { level: 0, stufe: 9, type: "gleich", prompt: "v", choices: ["v", "w", "y"], correct: 0 },
+  { level: 0, stufe: 9, type: "grossklein", prompt: "G", choices: ["o", "g", "q"], correct: 1 },
+  { level: 0, stufe: 9, type: "grossklein", prompt: "J", choices: ["j", "i", "l"], correct: 0 },
+  { level: 0, stufe: 9, type: "grossklein", prompt: "V", choices: ["u", "w", "v"], correct: 2 },
+  { level: 0, stufe: 9, type: "bildlaut", prompt: "🎸", wort: "Gitarre", choices: ["G", "J", "M"], correct: 0 },
+  { level: 0, stufe: 9, type: "bildlaut", prompt: "🧥", wort: "Jacke", choices: ["L", "J", "H"], correct: 1 },
+  { level: 0, stufe: 9, type: "bildlaut", prompt: "🐦", wort: "Vogel", choices: ["G", "L", "V"], correct: 2, hint: "Das ist ein Vogel. Er klingt am Anfang wie Fisch. Man schreibt ihn aber mit V." },
+  { level: 0, stufe: 9, type: "lautbild", prompt: "Gg", choices: ["🍌", "🦒", "🐭"], correct: 1, hint: "Sag die Wörter laut: Banane, Giraffe, Maus. Was fängt so an wie Gabel?" },
+  // 10: Ä, Ö, Ü
+  { level: 0, stufe: 10, type: "gleich", prompt: "ä", choices: ["a", "ä", "ö"], correct: 1 },
+  { level: 0, stufe: 10, type: "gleich", prompt: "ö", choices: ["ö", "o", "ü"], correct: 0 },
+  { level: 0, stufe: 10, type: "gleich", prompt: "ü", choices: ["u", "ö", "ü"], correct: 2 },
+  { level: 0, stufe: 10, type: "grossklein", prompt: "Ä", choices: ["ö", "a", "ä"], correct: 2 },
+  { level: 0, stufe: 10, type: "grossklein", prompt: "Ö", choices: ["o", "ö", "ä"], correct: 1 },
+  { level: 0, stufe: 10, type: "grossklein", prompt: "Ü", choices: ["ü", "u", "ö"], correct: 0 },
+  { level: 0, stufe: 10, type: "hören", prompt: "Äpfel", choices: ["Ä", "Ö", "Ü"], correct: 0 },
+  { level: 0, stufe: 10, type: "hören", prompt: "Ärmel", choices: ["U", "Ä", "O"], correct: 1 },
+  { level: 0, stufe: 10, type: "hören", prompt: "Öl", choices: ["Ü", "A", "Ö"], correct: 2 },
+  { level: 0, stufe: 10, type: "hören", prompt: "Übung", choices: ["Ü", "O", "A"], correct: 0 },
 
   // ---------- Silben ----------
   // 1: M, L, N, R, S
