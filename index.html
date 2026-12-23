@@ -874,6 +874,77 @@
   @media (max-height:560px){
     .haus-bild .haus-svg{max-height:120px}
   }
+
+  /* ---------- 3D-Dorf (body.mit3d). Ohne 3D gilt alles darüber. ---------- */
+  .dorf-welt,.bau-streifen{display:none}
+  .dorf3d-bild{display:block;width:100%;height:100%;opacity:0;transition:opacity .5s;touch-action:none}
+  .dorf3d-bild.da{opacity:1}
+  .im-dorf .dorf-welt{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;background:linear-gradient(180deg,#d6ecf5,#8ccb5e 45%,#6fb551)}
+  .im-dorf .dorf-welt .dorf3d-bild{cursor:grab}
+  .im-dorf .dorf-welt .dorf3d-bild:active{cursor:grabbing}
+  /* Finger gehen durch bis zum Dorf, nur die Tasten fangen sie ab */
+  .im-dorf .app{position:relative;z-index:1;pointer-events:none;max-width:none}
+  .im-dorf .app button,.im-dorf .hud,.im-dorf .overlay,.im-dorf #start .blase{pointer-events:auto}
+  .mit3d .hud{background:rgba(255,255,255,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .haus-ziel{position:absolute;min-width:56px;min-height:56px;padding:0;border:0;background:none;border-radius:26px;pointer-events:none}
+  .haus-ziel:focus-visible{outline:5px solid #fff;box-shadow:0 0 0 9px var(--blau)}
+  .mit3d #start .platz-dorf{display:none}
+  .mit3d #start .dorfplatz{display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+  .mit3d #start .platz-wido{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  .mit3d #start .wichtel-zeile{flex:0 1 auto;align-items:flex-end}
+  .mit3d #start .wichtel{flex:none;width:clamp(64px,11vh,104px);filter:drop-shadow(0 4px 5px rgba(20,40,20,.35))}
+  .mit3d #start .blase{max-width:380px;margin-bottom:14px}
+  .mit3d #start .start-knöpfe{flex:none;width:min(300px,44vw)}
+  .mit3d #start #los{width:100%;min-width:0;padding:10px 16px}
+  .mit3d #start .ort-karte{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto;justify-items:start;align-items:center;text-align:left;padding:7px 10px;gap:10px}
+  .mit3d #start .ort-bild{width:58px;height:66px;min-height:0}
+  .mit3d #start .ort-text{justify-items:start;width:100%}
+  .mit3d #start .ort-balken{width:100%}
+  @media (max-width:900px){
+    .mit3d #start .ort-karte{gap:8px;padding:9px 8px}
+    .mit3d #start .ort-bild{width:42px;height:50px}
+    .mit3d #start .ort-text small{font-size:.74rem}
+    .mit3d #start .ort-text b{font-size:1.12rem}
+  }
+  @media (max-width:620px){
+    .mit3d #start .platz-wido{flex-direction:column;align-items:stretch;gap:8px}
+    .mit3d #start .start-knöpfe{width:auto}
+    .mit3d #start .wichtel{width:58px}
+    .mit3d #start .ort-karte{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:6px 4px;gap:3px}
+    .mit3d #start .ort-text{justify-items:center}
+    .mit3d #start .ort-bild{width:34px;height:40px}
+    .mit3d #start .ort-text b{font-size:clamp(.82rem,3.7vw,1.1rem)}
+  }
+  @media (max-height:560px){
+    .mit3d #start .dorfplatz{flex:1}
+    .mit3d #start .wichtel-zeile{max-width:38vw}
+    .mit3d #start .blase{margin-bottom:0;padding:8px 12px;font-size:.95rem}
+    .mit3d #start .wichtel{width:46px}
+    .mit3d #start .start-knöpfe{width:210px}
+    .mit3d #start .ort-karte{padding:4px 8px}
+    .mit3d #start .ort-bild,.mit3d #start .ort-text small,.mit3d #start .ort-balken{display:none}
+    .mit3d #start #los{min-height:56px}
+  }
+  /* Baustelle über der Aufgabe */
+  .mit3d #spiel .bau-streifen{display:block;flex:none;height:clamp(110px,18vh,220px);border-radius:var(--rund);overflow:hidden;border:3px solid #fff;box-shadow:var(--hud-schatten);background:#8ccb5e}
+  .mit3d .bau-streifen .dorf3d-bild,.mit3d .ende-dorf .dorf3d-bild{touch-action:auto}
+  /* Quer steht der Streifen über der Bühne: Antworten etwas flacher, damit alles auf eine Seite passt */
+  @media (min-width:900px) and (min-aspect-ratio:5/4){
+    .mit3d #spiel .bau-streifen{height:clamp(110px,19vh,220px)}
+    .mit3d .bühne .aufgabe{padding:clamp(8px,1.6vh,24px) 18px}
+    .mit3d .bühne .antwort{min-height:clamp(60px,8vh,110px)}
+    .mit3d .bühne .antworten{gap:10px}
+    .mit3d .bühne .antworten.bilder .antwort{min-height:clamp(70px,12.5vh,150px);font-size:clamp(2.6rem,8.6vh,5.4rem)}
+    .mit3d .bühne .antworten.bilder .sterne-zählen{font-size:clamp(1.6rem,4.4vh,2.6rem)}
+    .mit3d .bühne .antworten.buchstaben:not(.bilder) .antwort{min-height:clamp(90px,17vh,190px)}
+    .mit3d .bühne .lesetext.satz.text{font-size:clamp(1.3rem,3.3vh,2.1rem)}
+  }
+  /* Ohne Platz für beides geht die Aufgabe vor */
+  @media (max-height:640px){.mit3d #spiel .bau-streifen{display:none}}
+  @media (max-width:620px){.mit3d #spiel .bau-streifen{height:clamp(84px,14vh,130px)}}
+  .ende-dorf{width:100%;height:clamp(170px,30vh,330px);border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:var(--hud-schatten);background:#8ccb5e}
+  @media (max-height:640px),(max-width:620px){.ende-dorf{height:clamp(120px,19vh,170px)}}
+  @media (max-width:620px) and (max-height:760px){.mit3d #spiel .bau-streifen{display:none}}
 </style>
 </head>
 <body>
@@ -1059,6 +1130,9 @@
   </svg>
 </template>
 
+<!-- Das 3D-Dorf füllt die Startseite. dorf3d.js legt hier sein Bild ab. -->
+<div class="dorf-welt" id="dorf-welt"></div>
+
 <div class="app">
   <header class="hud">
     <div class="logo">
@@ -1182,6 +1256,7 @@
       <span class="zähler" id="zähler">1 / 1</span>
       <span class="punkte-anzeige" id="punkte" aria-label="Punkte in dieser Runde"><span aria-hidden="true">💎</span> <b id="punkte-zahl">0</b><i id="punkte-flug" aria-hidden="true"></i></span>
     </div>
+    <div class="bau-streifen" id="bau-streifen" aria-hidden="true"></div>
     <div class="anweisung-zeile">
       <button class="vorlesen" id="vorlesen" type="button" aria-label="Anhören" title="Anhören">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z" fill="currentColor"/><path d="M21 11q3 5 0 10M24.5 8q5.5 8 0 16" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
@@ -1767,6 +1842,7 @@
   function zeitSetzen() {
     var z = tageszeit();
     $("start").dataset.zeit = z;
+    if (d3) d3.stand(geschenke(), orteStand(), z);
   }
   setInterval(zeitSetzen, 10 * 60 * 1000);
   // Antippen: Wido hüpft, Herzen steigen auf, die Falter flattern schneller
@@ -1787,6 +1863,94 @@
     clearTimeout(svg._jubel);
     svg._jubel = setTimeout(function () { svg.classList.remove("jubel"); if (j) j.innerHTML = ""; }, 1600);
   });
+
+  /* ---------- 3D-Dorf (dorf3d.js) ---------- */
+  // Kann das Gerät kein WebGL 2 oder lädt die Datei nicht, bleibt das gezeichnete Dorf.
+  var d3 = null, mit3d = false;
+  var ORTSHAUS = ["Die Wassermühle", "Die Windmühle", "Die Holzhütte", "Die Sternwarte"];
+  function orteStand() { return BEREICHE.map(function (lv) { return [lsGeschafft(lv), lsAnzahl(lv)]; }); }
+  function kann3d() {
+    try {
+      var g = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+      if (!g) return false;
+      var frei = g.getExtension("WEBGL_lose_context");
+      if (frei) frei.loseContext();
+      return true;
+    } catch (e) { return false; }
+  }
+  function start3d() {
+    if (!kann3d()) return;
+    mit3d = true;
+    document.body.classList.add("mit3d");
+    imDorf();
+    var ruhe = window.matchMedia ? matchMedia("(prefers-reduced-motion:reduce)").matches : false;
+    Promise.all([import("./dorf3d.js"), document.fonts ? document.fonts.load('40px "Wortwichtel Schulschrift"') : 0]).then(function (m) {
+      d3 = new m[0].Dorf3D({ schmuck: schmuckListe(), ruhig: ruhe, beiTipp: dorfTipp, beiKamera: hausZieleSetzen });
+      zeitSetzen();
+      hausZieleBauen();
+      dorfAnsicht();
+    }).catch(function (e) {
+      console.warn("Wortwichtel: Das 3D-Dorf startet nicht, das gezeichnete Dorf bleibt.", e);
+      if (d3) d3.aus();
+      d3 = null; mit3d = false;
+      document.body.classList.remove("mit3d", "im-dorf");
+      if ($("ende").classList.contains("aktiv")) zurStart();
+    });
+  }
+  function imDorf() { document.body.classList.toggle("im-dorf", mit3d && $("start").classList.contains("aktiv")); }
+  // Freier Platz zwischen Kopfleiste und Wido
+  function freierPlatz() {
+    var oben = document.querySelector(".hud").getBoundingClientRect().bottom, unten = $("start").querySelector(".platz-wido").getBoundingClientRect().top;
+    return { oben: oben, unten: Math.max(oben + 120, unten + (innerWidth > 620 ? 34 : 0)) };
+  }
+  // Das 3D-Bild zieht dorthin um, wo es gerade gebraucht wird
+  function dorfAnsicht() {
+    if (!d3) return;
+    var dran = document.querySelector(".bildschirm.aktiv").id, ende = document.querySelector("#ende .ende-dorf");
+    if (dran === "start") d3.ansicht("start", $("dorf-welt"), { frei: freierPlatz });
+    else if (dran === "spiel" && spiel) {
+      d3.ansicht("bau", $("bau-streifen"), { baut: !spiel.üben && lsSterne(spiel.stufe, spiel.ls) < 2 });
+      if (spiel.nr) d3.bringe(spiel.nr / spiel.liste.length);
+    } else if (dran === "ende" && ende) {
+      d3.ansicht("ende", ende);
+      if (Number(ende.dataset.neu)) d3.enthuellen(Number(ende.dataset.neu));
+    } else d3.aus();
+  }
+  // Unsichtbare Tasten über den Häusern: für Tastatur und Vorlesehilfen. Finger und Maus trifft das Bild selbst.
+  function hausZieleBauen() {
+    var welt = $("dorf-welt");
+    Array.prototype.forEach.call(welt.querySelectorAll(".haus-ziel"), function (b) { b.remove(); });
+    dorfDaten().forEach(function (b, i) {
+      if (geschenke() < 3 * (i + 1)) return;
+      var k = document.createElement("button");
+      k.type = "button"; k.className = "haus-ziel"; k.dataset.haus = i;
+      k.setAttribute("aria-label", "Haus von " + b.name + " besuchen");
+      k.addEventListener("click", function () { d3.anstupsen({ art: "haus", nr: i }); zimmerZeigen(i); });
+      welt.appendChild(k);
+    });
+  }
+  function hausZieleSetzen() {
+    if (!d3 || d3.modus !== "start") return;
+    Array.prototype.forEach.call(document.querySelectorAll(".haus-ziel"), function (k) {
+      var r = d3.hausRahmen(Number(k.dataset.haus));
+      k.style.cssText = "left:" + r.links + "px;top:" + r.oben + "px;width:" + r.breit + "px;height:" + r.hoch + "px";
+    });
+  }
+  // Etwas im Dorf angetippt
+  function dorfTipp(t, modus) {
+    if (modus !== "start") return;
+    if (t.art === "haus") { ton("teil"); zimmerZeigen(t.nr); return; }
+    if (t.art === "ort") { ton("teil"); if (hatAufgaben(t.nr)) bereichZeigen(t.nr); return; }
+    var satz;
+    if (t.art === "schmuck") {
+      var s = schmuckListe()[t.nr];
+      satz = s.name.charAt(0).toUpperCase() + s.name.slice(1) + "! " + s.text;
+    } else satz = geschenke() < 3 ? "Hallo! Hilfst du mir beim Bauen?" : ["Hallo! Schön, dass du da bist.", "Hallo! Ich bin Mina.", "Hallo! Ich bin Fino."][t.nr];
+    $("start-blase").textContent = satz;
+    wichtelLaune(document.querySelector("#start .wichtel"), "froh", "hüpft");
+    ton("teil");
+    if (tonAn && kannSprechen) vorlesen({}, satz);
+  }
 
   /* ---------- Wichteldorf ---------- */
   var DORF_STANDARD = [
@@ -2134,14 +2298,22 @@
   }
 
   // geschenk: Nummer des neuen Stücks (0 = keins)
-  function endeBelohnung(lv, geschenk, sterne) {
+  function endeBelohnung(lv, geschenk, sterne, neueStufe) {
     var o = ortDaten(lv), g = geschenke(), n = bauStand(), html;
-    var bach = "<p><b>" + esc(o.name) + ":</b> " + esc(o.aktiv ? o.belohnung : "Hier wächst bald etwas!") + "</p>";
-    if (geschenk > 3 && geschenk <= 11) {
+    var steht = lsGeschafft(lv) - Math.max(1, Math.ceil(lsAnzahl(lv) * .6));   // wie in dorf3d.js: ab 60 % ist das Gebäude fertig
+    var bach = "<p><b>" + esc(o.name) + ":</b> " + esc(d3 && neueStufe && steht <= 0 ? ORTSHAUS[lv] + (steht ? " wächst!" : " ist fertig!")
+      : o.aktiv ? o.belohnung : "Hier wächst bald etwas!") + "</p>";
+    function dorfBild() { return '<div class="ende-dorf" data-neu="' + (geschenk || 0) + '" role="img" aria-label="Das Wichteldorf"></div>'; }
+    if (d3 && (geschenk === 6 || geschenk === 9)) {
+      var b = dorfDaten()[geschenk / 3 - 1];
+      html = dorfBild() + '<p class="wido-sagt">Neu im Wichteldorf: ' + esc(b.name) + " zieht ein!</p>" +
+        '<p class="erzählung"><b>' + esc(b.name) + " erzählt:</b> " + esc(b.geschichte) + "</p>" +
+        '<p class="ziel">' + esc(zielText(g)) + "</p>";
+    } else if (geschenk > 3 && geschenk <= 11) {
       html = dorfEndeHtml(geschenk - 3);
     } else if (geschenk > 11) {
       var d = schmuckListe()[geschenk - 12];
-      html = hausSvg(3, 0, "e", "0 0 360 120", geschenk) +
+      html = (d3 ? dorfBild() : hausSvg(3, 0, "e", "0 0 360 120", geschenk)) +
         '<p class="wido-sagt">Neu im Dorf: ' + esc(d.name) + ' <span class="neu-bild" aria-hidden="true">' + esc(d.bild) + "</span></p>" +
         '<p class="erzählung"><b>Wido erzählt:</b> ' + esc(d.text) + "</p>" +
         '<p class="ziel">' + esc(zielText(g)) + "</p>";
@@ -2150,11 +2322,11 @@
         : g >= geschenkeAlle() ? "Unser Dorf ist komplett. Schön, dass du weiter mit mir liest!"
         : sterne < 2 ? "Mit 2 Sternen bekommt unser Dorf etwas Neues."
         : "Diese Stufe kennst du schon. Eine neue Stufe bringt etwas Neues ins Dorf!";
-      html = '<div class="ende-bilder">' +
+      html = d3 ? dorfBild() : '<div class="ende-bilder">' +
         hausSvg(n, geschenk ? n : 0, "e", "100 10 150 110") +
         '<svg class="wald-svg" viewBox="0 0 120 140" role="img" aria-label="' + esc(o.name) + '"><g>' + ortSvg(lv - 1, o.aktiv, "e") + "</g></svg>" +
-        "</div>" +
-        '<p class="wido-sagt">Wido: „' + esc(satz) + "“</p>";
+        "</div>";
+      html += '<p class="wido-sagt">Wido: „' + esc(satz) + "“</p>";
     }
     $("ende-belohnung").innerHTML = html + bach;
   }
@@ -2165,6 +2337,7 @@
     panelZu(true);
     panelFokus = document.activeElement;
     $(id).hidden = false;
+    if (d3) d3.pause = true;   // hinter einem Fenster steht das Dorf still
     var zu = $(id).querySelector(".panel-zu");
     if (zu) zu.focus({ preventScroll: true });
   }
@@ -2174,6 +2347,7 @@
       if (!o.hidden) offen = true;
       o.hidden = true;
     });
+    if (d3) d3.pause = false;
     if (offen && !still && panelFokus && document.body.contains(panelFokus)) panelFokus.focus({ preventScroll: true });
   }
   Array.prototype.forEach.call(document.querySelectorAll(".overlay"), function (o) {
@@ -2191,6 +2365,8 @@
     });
     $("neustart-knopf").hidden = id === "start";
     window.scrollTo(0, 0);
+    imDorf();
+    dorfAnsicht();
   }
 
   /* ---------- Stufenwahl ---------- */
@@ -2622,6 +2798,7 @@
       $("anweisung").textContent = lob;
       wichtelLaune(w, "froh", "hüpft");
       ton("richtig");
+      if (d3) d3.bringe((spiel.nr + 1) / spiel.liste.length);
       // Das Gelesene noch einmal hören: Schriftbild und Klang gehören zusammen
       var wort = lösungsWort(t, wahl.text);
       $("balken").style.width = ((spiel.nr + 1) / spiel.liste.length * 100) + "%";
@@ -2672,6 +2849,7 @@
       if (tonAn && kannSprechen) vorlesen(t, spiel.tipp);
       wichtelLaune(w, "nachdenklich", "wackelt");
       ton("falsch");
+      if (d3) d3.ermuntern();
     }
   }
 
@@ -2757,7 +2935,8 @@
     wst.hidden = !nächste;
     if (nächste) wst.textContent = nächste.lv === spiel.stufe ? "Stufe " + nächste.st + " ➜" : STUFEN[nächste.lv].titel + " ➜";
     $("nochmal-knopf").classList.toggle("zweit", !!nächste);
-    endeBelohnung(spiel.stufe, geschenk, sterne);
+    endeBelohnung(spiel.stufe, geschenk, sterne, sterne >= 2 && lsVorher < 2);
+    zeitSetzen();
     speicher.schreiben("bauGesehen", bauStand());
     hudAktualisieren();
     endeFeiern();
@@ -2846,7 +3025,7 @@
 
   $("stufenwahl-knopf").addEventListener("click", zurStart);
   $("neustart-knopf").addEventListener("click", zurStart);
-  function zurStart() { clearTimeout(weiterTimer); spiel = null; stufenAufbauen(); waldAufbauen(); zeige("start"); }
+  function zurStart() { clearTimeout(weiterTimer); spiel = null; stufenAufbauen(); waldAufbauen(); if (d3) hausZieleBauen(); zeige("start"); }
 
   /* ---------- Tastatur: 1–9 wählt eine Antwort ---------- */
   document.addEventListener("keydown", function (e) {
@@ -2861,6 +3040,7 @@
 
   stufenAufbauen();
   waldAufbauen();
+  start3d();
 })();
 </script>
 </body>

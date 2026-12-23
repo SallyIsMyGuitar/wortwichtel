@@ -9,7 +9,9 @@ Ein deutsches Lesespiel für den Anfangsunterricht. Kinder helfen Wido beim Haus
 - Nach einer richtigen Antwort liest Wido das gelesene Wort oder den Satz noch einmal vor. Bei Texten ist es der Satz, in dem die Antwort steht. Erst danach geht es weiter.
 - Wörter bauen: Das Kind tippt Silben oder Buchstaben in der richtigen Reihenfolge an.
 - Jede Runde hat 6 Aufgaben. Bei Silben, Wörtern, Sätzen und den Umlauten sowie G, J und V werden sie aus 10 Aufgaben gezogen, zuerst die noch nicht gespielten.
-- Jede neu geschaffte Stufe bringt ein Geschenk für das Dorf: erst Widos Haus, dann Möbel und Nachbarn, dann Schmuck.
+- Die Startseite ist ein kleines 3D-Dorf mit Fluss, Wald und Wichteln. Kinder können es verschieben, vergrößern und antippen. Morgens, abends und nachts ändert sich das Licht.
+- Jede neu geschaffte Stufe bringt ein Geschenk für das Dorf: erst Widos Haus, dann Möbel und Nachbarn, dann Schmuck. Während der Runde bringen die Wichtel nach jeder richtigen Antwort ein Teil zur Baustelle.
+- Wassermühle, Windmühle, Holzhütte und Sternwarte wachsen mit den geschafften Stufen ihres Bereichs. Nach 60 % der Stufen sind sie fertig.
 - Übungsarten: Silbe zum Wort, Silbe zum Bild, Silben zusammensetzen, Wort zum Bild, Bild zum Wort mit ähnlichen Wörtern, Satz zum Bild, Ja-oder-Nein-Sätze, Lückensätze und kleine Texte mit Frage.
 - Schwierige Laute kommen nach und nach dazu: au, ei, eu, sch, ch, ie, ä, ö, ü, Bl, St, Sp, pf, ck, ß.
 - Ab 2 Sternen öffnet sich die nächste Stufe. Geschaffte Stufen lassen sich jederzeit wiederholen.
@@ -29,6 +31,9 @@ Repository herunterladen und im Projektordner `python3 -m http.server 8000 --bin
 - `silben.js` trennt Wörter für die Lesehilfe in Silben. Falsch getrennte Wörter kommen in die Liste der Ausnahmen.
 - `lern.js` verwaltet Wiederholungen, Übungsrunden und die Sprachausgabe.
 - `wald.js`, `wido.js` und `dorf.js` liefern die Geschichten und Belohnungen.
+- `dorf3d.js` baut das 3D-Dorf aus dem Spielstand auf und bewegt es. Oben stehen alle Plätze. `modelle3d.js` enthält Häuser, Wichtel und Geschenke, `landschaft3d.js` Gelände, Wege, Wasser und Pflanzen.
+- Neues Geschenk: in `dorf.js` hinten anhängen, in `modelle3d.js` ein Modell und in `dorf3d.js` einen Platz ergänzen (jeweils `SCHMUCK`, gleiche Reihenfolge). Ohne Modell zeigt das Dorf das Emoji.
+- Ohne WebGL 2 erscheint das gezeichnete Dorf aus `index.html`. Wer im System „Bewegung reduzieren“ einschaltet, sieht ein stehendes 3D-Dorf.
 
 Vor Änderungen [AGENTS.md](AGENTS.md) lesen.
 
@@ -39,5 +44,7 @@ Der Spielstand bleibt im lokalen Browser-Speicher. Kein Konto, kein Tracking. Gi
 ## Lizenz
 
 Der Code steht unter der [MIT-Lizenz](LICENSE). Die Effekttöne erzeugt Web Audio zur Laufzeit. Es werden keine Stimmen oder Sprachaufnahmen mitgeliefert. Lokale Testaufnahmen mit der macOS-Stimme Anna sind gemäß den [Nutzungsbedingungen für Systemstimmen](https://images.apple.com/legal/sla/docs/macOS27.pdf) von der Veröffentlichung ausgeschlossen.
+
+Das 3D-Dorf nutzt [three.js](https://threejs.org) 0.182.0 (MIT-Lizenz, siehe [three/LICENSE](three/LICENSE)). Die beiden Dateien im Ordner `three/` stammen unverändert aus dem npm-Paket. Alle 3D-Modelle sind eigene und entstehen zur Laufzeit im Code.
 
 Die Schulschrift ist [ABeeZee](https://github.com/google/fonts/tree/main/ofl/abeezee) von Anja Meiners. Sie steht unter der SIL Open Font License 1.1, siehe [schrift/OFL.txt](schrift/OFL.txt). Sie hat ein einstöckiges a und l und t mit Bogen, so wie die Druckschrift in der Grundschule. Die Datei liegt im Ordner `schrift/` und wird nicht von einem fremden Server geladen.
