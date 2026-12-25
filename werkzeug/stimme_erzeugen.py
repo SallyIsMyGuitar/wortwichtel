@@ -16,9 +16,9 @@ ZIEL = Path(__file__).resolve().parent.parent / "stimme"
 ARBEITER = 3
 
 
-# Kurze Silben buchstabiert die Stimme sonst („Fe“ als „F E“). So geschrieben spricht sie die Silbe.
-LAUTE = {"Fe": "Feh", "Ga": "Gah", "Gi": "Gie", "Ki": "Kie", "Kä": "Käh", "Lö": "Löh", "Lu": "Luh", "Ma": "Mah",
-         "Mo": "Moh", "Mu": "Muh", "Mö": "Möh", "Na": "Nah", "No": "Noh", "Pi": "Pie", "Pu": "Puh", "Ra": "Rah",
+# Kurze Silben buchstabiert die Stimme sonst („Fe“ als „F E“, „Mah“ sogar als Milliamperestunden). So geschrieben spricht sie die Silbe.
+LAUTE = {"Fe": "Fee", "Ga": "Gah", "Ki": "Kie", "Kä": "Käh", "Lö": "Löh", "Lu": "Luh", "Ma": "Maah",
+         "Mo": "Moh", "Mu": "Muh", "Mö": "Möö", "Na": "Nah", "No": "Noh", "Pi": "Pie", "Pu": "Puh", "Ra": "Rah",
          "Ro": "Roh", "Sa": "Sah", "Ti": "Tih", "To": "Toh", "Wa": "Wah", "Ze": "Zeh", "Zi": "Zie", "Ba": "Bah",
          "Bo": "Boh", "Da": "Dah", "Do": "Doh", "Fa": "Fah", "Ha": "Hah", "Ho": "Hoh", "Ka": "Kah", "La": "Lah",
          "Schu": "Schuh", "Eu": "Oi"}
@@ -29,14 +29,44 @@ GETRENNT = {"Ba-na-ne": "Bah-nah-ne", "Ha-se": "Haase", "Ho-se": "Hoh-se", "Kä-
 
 def sprechbar(text):
     text = re.sub(r"[„“]", "", text)
+    text = re.sub(r"^1 von", "Einer von", text).replace("hast 1 von", "hast einen von")
     if text == "Ohr.":
         return "Ohr"   # mit Punkt hängt die Stimme ein Geräusch an
     text = re.sub(r"(beginnt mit |Wo steht )(\w+)", lambda m: m[1] + LAUTE.get(m[2], m[2]), text)
     return re.sub(r"\w+(?:-\w+)+", lambda m: GETRENNT.get(m[0], m[0]), text)
 
 
+# Einzelne Wörter wie „Krone“ oder „Tiger“ spricht die Vorlesestimme sonst englisch aus.
+# Ein deutscher Satz davor hält sie im Deutschen. Er wird nach dem Erzeugen abgeschnitten.
+VORSATZ = "Jetzt hörst du ein deutsches Wort. "
+# Diese Wörter klingen mit einem anderen Satz davor deutlicher.
+VORSATZ_2 = "Hör gut zu, wir lesen zusammen: "
+MIT_VORSATZ_2 = {"Löwe.", "Wolf.", "Pferd.", "Eule.", "Bus.", "Baum."}
+
+
+def auftrag(teil):
+    text = sprechbar(teil["t"])
+    kurz = len(text.split()) <= 4 and not re.search(r"[.!?:] ", text)
+    return (VORSATZ_2 if text in MIT_VORSATZ_2 else VORSATZ) + text if teil["s"] == "v" and kurz else text
+
+
 def name(teil):
-    return teil["s"] + "-" + hashlib.sha1((STIMMEN[teil["s"]] + "|" + sprechbar(teil["t"])).encode()).hexdigest()[:10]
+    return teil["s"] + "-" + hashlib.sha1((STIMMEN[teil["s"]] + "|" + auftrag(teil)).encode()).hexdigest()[:10]
+
+
+def vorsatz_abschneiden(quelle, ziel):
+    """Schneidet hinter der längsten Pause nach dem Vorsatz. False, wenn keine Pause zu finden ist."""
+    e = subprocess.run(["ffmpeg", "-i", quelle, "-af", "silencedetect=n=-40dB:d=0.12", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    dauer = float(re.search(r"Duration: 00:00:([\d.]+)", e)[1])
+    pausen = [(float(lang), float(ende)) for ende, lang in re.findall(r"silence_end: ([\d.]+) \| silence_duration: ([\d.]+)", e)]
+    pausen = [x for x in pausen if 1.2 < x[1] < dauer - 0.2]
+    if not pausen:
+        return False
+    start = max(pausen)[1] - 0.12
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", quelle, "-af",
+                    f"atrim=start={start:.3f},asetpts=PTS-STARTPTS,asetnsamples=1152", "-b:a", "128k", str(ziel)], check=True)
+    return True
 
 
 async def arbeiter(nr, schlange, roh, server, fehler):
@@ -48,12 +78,15 @@ async def arbeiter(nr, schlange, roh, server, fehler):
         while schlange:
             teil = schlange.pop(0)
             for versuch in range(3):
-                antwort = await s.call_tool("konverter", {"art": "vorlesen", "text": sprechbar(teil["t"]), "sprache": "de",
+                antwort = await s.call_tool("konverter", {"art": "vorlesen", "text": auftrag(teil), "sprache": "de",
                                                           "stimme": STIMMEN[teil["s"]]})
                 text = " ".join(getattr(c, "text", "") for c in antwort.content)
                 m = re.search(r"Audiodatei: (.+\.mp3)", text)
-                if m:
-                    shutil.move(m[1], roh / (name(teil) + ".mp3"))
+                ziel = roh / (name(teil) + ".mp3")
+                if m and not auftrag(teil).startswith((VORSATZ, VORSATZ_2)):
+                    shutil.move(m[1], ziel)
+                    break
+                if m and vorsatz_abschneiden(m[1], ziel):
                     break
                 print("Fehler:", teil, text[:200], flush=True)
                 await asyncio.sleep(5 * (versuch + 1))
