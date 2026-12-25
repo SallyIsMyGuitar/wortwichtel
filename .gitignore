@@ -4,3 +4,4 @@
 # Lokale Testausgaben von macOS-Systemstimmen
 /audio/
 *.mp3
+!/stimme/*.mp3

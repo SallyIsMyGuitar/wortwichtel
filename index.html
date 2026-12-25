@@ -1306,6 +1306,8 @@
 <!-- Wichteldorf (von Vibe geliefert) -->
 <script src="dorf.js"></script>
 <!-- Lernsteuerung & Vorlesen (von Vibe geliefert) -->
+<script src="stimme/liste.js"></script>
+<script src="stimme.js"></script>
 <script src="lern.js"></script>
 <!-- Silbentrennung für die Lesehilfe -->
 <script src="silben.js"></script>
@@ -1424,7 +1426,7 @@
   }
   var einst = speicher.lesen("lesehilfen", null);
   if (!einst || typeof einst !== "object") einst = { silben: false, gross: false };
-  var kannSprechen = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+  var kannSprechen = !!(window.stimme && window.stimme.kann) || ("speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function");
   function stoppen() {
     if (typeof lern.stopp === "function") lernRuf("stopp", []);
     else if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
@@ -1432,10 +1434,10 @@
   function vorlesen(t, tipp, danach) {
     if (!t) return;
     stoppen();
-    var text = tipp || sprechtext(t);
+    var text = tipp || sprechtext(t);   // Text oder Teile, siehe lern.js
     if (typeof lern.sprechen === "function") { lernRuf("sprechen", [t, text, danach]); return; }
     try {   // Ersatz, falls lern.js fehlt
-      var u = new SpeechSynthesisUtterance(text);
+      var u = new SpeechSynthesisUtterance([].concat(text).map(function (x) { return x.t || x; }).join(" "));
       u.lang = "de-DE"; u.rate = 0.85;
       if (danach) u.onend = danach;
       window.speechSynthesis.speak(u);
@@ -1957,7 +1959,7 @@
     $("start-blase").textContent = satz;
     wichtelLaune(document.querySelector("#start .wichtel"), "froh", "hüpft");
     ton("teil");
-    if (tonAn && kannSprechen) vorlesen({}, satz);
+    if (tonAn && kannSprechen) vorlesen({}, [{ s: t.art !== "schmuck" && t.nr === 1 ? "m" : "w", t: satz }]);
   }
 
   /* ---------- Wichteldorf ---------- */
@@ -2715,7 +2717,8 @@
     lt.focus({ preventScroll: true });
     window.scrollTo(0, 0);
     // Buchstaben, Silben und Wörter automatisch vorlesen, wenn der Ton an ist
-    if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t, nochmalDran() ? "Noch einmal. " + sprechtext(t) : "");
+    if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t, nochmalDran() ? ["Noch einmal.", sprechtext(t)] : "");
+    if (tonAn && window.stimme) window.stimme.vorladen(lösungsTeile(t, t.choices[t.correct]).concat(LOB).map(function (x) { return { s: "v", t: x }; }));
   }
 
   function antwortKnöpfe(t) {
@@ -2813,9 +2816,8 @@
       ton("richtig");
       if (d3) d3.bringe((spiel.nr + 1) / spiel.liste.length);
       // Das Gelesene noch einmal hören: Schriftbild und Klang gehören zusammen
-      var wort = lösungsWort(t, wahl.text);
       $("balken").style.width = ((spiel.nr + 1) / spiel.liste.length * 100) + "%";
-      weiterPlanen(t, wort && tonAn && kannSprechen ? lob.replace(/!$/, "") + "! " + wort.replace(/[.!?]$/, "") + "." : "");
+      weiterPlanen(t, tonAn && kannSprechen ? [lob].concat(lösungsTeile(t, wahl.text)) : "");
     } else {
       spiel.fehlerHier++;
       var hatteFokus = document.activeElement === knopf;   // Tastatur: Fokus nach dem Neumischen behalten
@@ -2866,7 +2868,7 @@
       var tipp = lesehilfe(t);
       hörtext(tipp);
       $("anweisung").innerHTML = "<b>" + esc(zufall(TROST)) + "</b> " + esc(tipp);
-      if (art(t) === "bauen") spiel.tipp = t.wort + ". " + tipp;   // das Wort nur hören, nicht zeigen
+      if (art(t) === "bauen") spiel.tipp = [t.wort + ".", tipp];   // das Wort nur hören, nicht zeigen
       if (tonAn && kannSprechen) vorlesen(t, spiel.tipp);
       wichtelLaune(w, "nachdenklich", "wackelt");
       ton("falsch");
@@ -2885,13 +2887,13 @@
       weiterTimer = setTimeout(function () { weiterBald = null; if (hier()) weiter(); }, ms);
     }
     weiterBald = null;
-    if (!ansage) { in_(WEITER_PAUSE); return; }
+    if (ansage.length < 2) { in_(WEITER_PAUSE); return; }   // nur Lob: nichts vorlesen
     weiterBald = function () {
       if (!hier()) return;
       weiterBald = null;
       in_(Math.max(600, WEITER_PAUSE_WORT - (Date.now() - start)));
     };
-    in_(4000 + ansage.length * 120);
+    in_(4000 + ansage.join(" ").length * 120);
     setTimeout(function () {
       if (hier() && weiterBald && tonAn) vorlesen(t, ansage, function () { if (hier() && weiterBald) weiterBald(); });
     }, 350);
@@ -2909,6 +2911,10 @@
     }
     if (a === "janein") return (gewählt === "Ja" ? "Das stimmt: " : "Das stimmt nicht: ") + t.prompt;
     return "";
+  }
+  function lösungsTeile(t, gewählt) {
+    var wort = lösungsWort(t, gewählt);
+    return wort ? [/[.!?]$/.test(wort) ? wort : wort + "."] : [];
   }
   function weiter() {
     if (!spiel || !spiel.fertig) return;
@@ -2977,18 +2983,25 @@
     spiel.ansage = endeText(true, false);
     endeFeiern();
   }
-  // Was Wido am Ende vorliest: Titel, Sterne und Text, dazu Widos Satz und die Geschichte zum Geschenk.
+  // Was am Ende vorgelesen wird, in Teilen je Sprecher: Titel, Sterne und Text, dazu Widos Satz und die Geschichte zum Geschenk.
   function endeText(mitWido, mitGeschichte) {
     var teile = [$("ende-titel").textContent];
     if (!$("ende-sterne").hidden) teile.push($("ende-sterne").getAttribute("aria-label") + ".");
-    teile.push($("ende-text").textContent);
+    // Satz für Satz, dafür gibt es Sprachdateien. Große Zahlen heißen „viele“.
+    ($("ende-text").textContent.match(/[^.!?]+[.!?]+/g) || []).forEach(function (x) {
+      var n = /^(\d+) Aufgaben kannst/.exec(x.trim());
+      teile.push(n && Number(n[1]) > 30 ? "Viele Aufgaben kannst du noch üben." : x.trim());
+    });
     var wahl = [mitWido ? ".wido-sagt" : "", mitGeschichte ? ".erzählung" : ""].filter(Boolean).join(",");
     if (wahl) Array.prototype.forEach.call($("ende-belohnung").querySelectorAll(wahl), function (p) {
       var k = p.cloneNode(true);   // ohne Bilder: Die Stimme würde ihre Namen vorlesen
       Array.prototype.forEach.call(k.querySelectorAll("[aria-hidden]"), function (x) { x.remove(); });
-      teile.push(k.textContent.replace(/^Wido: /, "").replace(/[„“]/g, "").trim());
+      var x = k.textContent.trim(), wido = /^Wido: „([\s\S]*)“$/.exec(x), erzählt = /^(\S+) erzählt:\s*([\s\S]*)$/.exec(x);
+      if (wido) teile.push({ s: "w", t: wido[1] });
+      else if (erzählt) teile.push(erzählt[1] + " erzählt:", { s: erzählt[1] === "Mina" ? "m" : "w", t: erzählt[2] });
+      else teile.push(x);
     });
-    return teile.join(" ");
+    return teile;
   }
   var endeTimer = 0;
   function endeFeiern() {

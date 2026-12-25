@@ -391,6 +391,7 @@ window.lern = (function() {
   }
 
   function spracheAnhalten() {
+    if (window.stimme) window.stimme.stopp();
     if (spracheAktuell) {
       spracheAktuell.onend = null;
       spracheAktuell.onerror = null;
@@ -412,7 +413,10 @@ window.lern = (function() {
 
     var synth = window.speechSynthesis;
     var Utterance = window.SpeechSynthesisUtterance;
-    if (!synth || !Utterance) return;
+    if (!synth || !Utterance) {
+      if (danach) danach();
+      return;
+    }
 
     try {
       var utterance = new Utterance(text);
@@ -442,11 +446,38 @@ window.lern = (function() {
     }
   }
 
+  // Teile nacheinander: zuerst die Sprachdatei, sonst die Stimme des Geräts.
+  function sprichTeile(teile, nummer, danach) {
+    if (nummer !== ausgabeNummer) return;
+    if (!teile.length) {
+      if (danach) danach();
+      return;
+    }
+    function weiter() { sprichTeile(teile.slice(1), nummer, danach); }
+    if (window.stimme && window.stimme.hat(teile[0])) {
+      spracheAnhalten();
+      window.stimme.spiele(teile[0], function(ok) {
+        if (nummer !== ausgabeNummer) return;
+        if (ok) weiter();
+        else sprichText(teile[0].t, nummer, weiter);
+      });
+    } else sprichText(teile[0].t, nummer, weiter);
+  }
+
+  // ansage: Text oder Liste aus Texten und { s: Sprecher, t: Text } (siehe stimme.js)
+  function teileAus(ansage) {
+    return (Array.isArray(ansage) ? ansage : [ansage]).map(function(teil) {
+      return typeof teil === "string" ? { s: "v", t: teil } : teil;
+    });
+  }
+
   // danach (optional): läuft, wenn die Ansage zu Ende ist. Nicht nach stopp().
   function sprechen(t, tipp, danach) {
     if (!t) return;
     stopp();
-    sprichText(tipp || textFuer(t), ausgabeNummer, danach);
+    var teile = teileAus(tipp || textFuer(t));
+    if (window.stimme) window.stimme.vorladen(teile);
+    sprichTeile(teile, ausgabeNummer, danach);
   }
 
   zustand = laden();
