@@ -4,21 +4,24 @@
 
 Ein deutsches Lesespiel für den Anfangsunterricht. Kinder helfen Wido beim Hausbau und richten das Wichteldorf ein.
 
-- 49 Stufen mit 458 Aufgaben in vier Bereichen: Buchstaben (10 Stufen, für Kindergartenkinder), Silben (10 Stufen), Wörter (14 Stufen) und Sätze (15 Stufen).
+- 49 Stufen mit 490 Aufgaben in vier Bereichen: Buchstaben (10 Stufen, für Kindergartenkinder), Silben (10 Stufen), Wörter (14 Stufen) und Sätze (15 Stufen).
 - Buchstaben ohne Lesen: gleichen Buchstaben finden, groß und klein zuordnen, Buchstaben hören, Anfangsbuchstaben zum Bild und Bild zum Buchstaben. Wido liest jede Aufgabe vor.
 - Nach einer richtigen Antwort liest Wido das gelesene Wort oder den Satz noch einmal vor. Bei Texten ist es der Satz, in dem die Antwort steht. Erst danach geht es weiter.
 - Wörter bauen: Das Kind tippt Silben oder Buchstaben in der richtigen Reihenfolge an.
-- Jede Runde hat 6 Aufgaben. Bei Silben, Wörtern, Sätzen und den Umlauten sowie G, J und V werden sie aus 10 Aufgaben gezogen, zuerst die noch nicht gespielten.
+- Jede Runde hat 6 Aufgaben. Sie werden aus den 10 Aufgaben der Stufe gezogen, zuerst die noch nicht gespielten.
 - Die Startseite ist ein kleines 3D-Dorf mit Fluss, Wald und Wichteln. Kinder können es verschieben, vergrößern und antippen. Morgens, abends und nachts ändert sich das Licht.
 - Jede neu geschaffte Stufe bringt ein Geschenk für das Dorf: erst Widos Haus, dann Möbel und Nachbarn, dann Schmuck. Während der Runde bringen die Wichtel nach jeder richtigen Antwort ein Teil zur Baustelle.
 - Wassermühle, Windmühle, Holzhütte und Sternwarte wachsen mit den geschafften Stufen ihres Bereichs. Nach 60 % der Stufen sind sie fertig.
 - Übungsarten: Silbe zum Wort, Silbe zum Bild, Silben zusammensetzen, Wort zum Bild, Bild zum Wort mit ähnlichen Wörtern, Satz zum Bild, Ja-oder-Nein-Sätze, Lückensätze und kleine Texte mit Frage.
 - Schwierige Laute kommen nach und nach dazu: au, ei, eu, sch, ch, ie, ä, ö, ü, Bl, St, Sp, pf, ck, ß.
 - Ab 2 Sternen öffnet sich die nächste Stufe. Geschaffte Stufen lassen sich jederzeit wiederholen.
+- Eine Aufgabe mit Fehler kommt am Ende derselben Runde noch einmal, höchstens drei pro Runde. Sterne und Punkte zählen nur beim ersten Mal.
 - Pro Runde kommen bis zu zwei Wiederholungen aus früheren Fehlern hinzu.
+- Am Ende der Runde liest Wido das Ergebnis vor. Die Lautsprechertaste wiederholt es, auch bei ausgeschaltetem Ton.
 - Schwierige Aufgaben üben: Ab 3 offenen Fehlern gibt es auf der Startseite eine eigene Übungsrunde ohne Punkte und Sterne.
 - Lernstand für Erwachsene in den Einstellungen: Stand je Bereich, Aufgaben, die noch schwerfallen, und Spielstand löschen.
 - Lesehilfen für Erwachsene zum Einschalten: Silben in Farbe und Großbuchstaben.
+- Auf Tablet und Telefon lässt sich das Spiel auf den Home-Bildschirm legen. Es startet dann ohne Adresszeile. Je nach Gerät hat es dort einen eigenen Spielstand.
 
 ## Lokal spielen
 
@@ -31,6 +34,7 @@ Repository herunterladen und im Projektordner `python3 -m http.server 8000 --bin
 - `silben.js` trennt Wörter für die Lesehilfe in Silben. Falsch getrennte Wörter kommen in die Liste der Ausnahmen.
 - `lern.js` verwaltet Wiederholungen, Übungsrunden und die Sprachausgabe.
 - `wald.js`, `wido.js` und `dorf.js` liefern die Geschichten und Belohnungen.
+- `manifest.webmanifest` und `icon-*.png` sind für den Home-Bildschirm. Die Bilder zeigen die Mütze aus `favicon.svg` ohne runde Ecken und mit freiem Rand.
 - `dorf3d.js` baut das 3D-Dorf aus dem Spielstand auf und bewegt es. Oben stehen alle Plätze. `modelle3d.js` enthält Häuser, Wichtel und Geschenke, `landschaft3d.js` Gelände, Wege, Wasser und Pflanzen.
 - Neues Geschenk: in `dorf.js` hinten anhängen, in `modelle3d.js` ein Modell und in `dorf3d.js` einen Platz ergänzen (jeweils `SCHMUCK`, gleiche Reihenfolge). Ohne Modell zeigt das Dorf das Emoji.
 - Ohne WebGL 2 erscheint das gezeichnete Dorf aus `index.html`. Wer im System „Bewegung reduzieren“ einschaltet, sieht ein stehendes 3D-Dorf.
