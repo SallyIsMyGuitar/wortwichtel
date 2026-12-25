@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f4a3a">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="preload" href="schrift/ABeeZee-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <meta name="description" content="Mit Wido lesen lernen. Silben, Wörter und kurze Sätze im Wichteldorf üben.">
 <title>Wortwichtel – Lesespiel im Zauberwald</title>
@@ -829,12 +831,15 @@
   }
 
   /* ---------- Ende ---------- */
-  #ende{justify-content:center}
-  #ende .ende{width:min(680px,100%);margin:clamp(30px,5vh,70px) auto 0;padding:clamp(10px,1.8vh,18px) 20px;border-radius:28px}
+  /* Mittig über die Ränder der Karte, nicht über justify-content: Sonst ist ihr oberer Teil bei wenig Platz nicht erreichbar. */
+  #ende{padding-top:clamp(30px,5vh,70px)}
+  #ende .ende{width:min(680px,100%);margin:auto;padding:clamp(10px,1.8vh,18px) 20px;border-radius:28px}
   #ende .ende > .wichtel{width:clamp(80px,12vh,120px)!important;margin-top:calc(clamp(80px,12vh,120px) * -0.55)!important}
   #ende .gross-sterne{font-size:clamp(2rem,5.5vh,3.3rem);margin:2px 0}
   #ende .ende-knöpfe{margin-top:clamp(8px,1.6vh,16px)}
   #ende h2{margin:0}
+  #ende .ende{position:relative}
+  #ende-vorlesen{position:absolute;top:10px;left:10px;width:60px;height:60px;min-width:60px;padding:0;margin:0;border-radius:18px}
   .ende-belohnung{max-width:520px;margin:8px auto 0}
   .ende-belohnung .haus-svg,.ende-belohnung .wald-svg,.ende-belohnung .zimmer-svg{max-height:24vh;width:auto;max-width:100%;margin:0 auto}
   .ende-bilder{display:flex;justify-content:center;align-items:end;gap:10px}
@@ -1275,6 +1280,9 @@
   <!-- Ende -->
   <section class="bildschirm" id="ende">
     <div class="karte ende">
+      <button class="vorlesen" id="ende-vorlesen" type="button" aria-label="Ergebnis anhören" title="Ergebnis anhören">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z" fill="currentColor"/><path d="M21 11q3 5 0 10M24.5 8q5.5 8 0 16" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      </button>
       <div class="wichtel" data-laune="froh" style="width:130px;margin:-70px auto 0"></div>
       <h2 id="ende-titel">Geschafft!</h2>
       <div class="gross-sterne" id="ende-sterne"></div>
@@ -2530,12 +2538,16 @@
 
   /* ---------- Spiel ---------- */
   var spiel = null;
+  // Eine Aufgabe mit Fehler kommt am Ende derselben Runde noch einmal, höchstens so viele pro Runde.
+  // Sterne und Punkte zählen nur beim ersten Mal (spiel.basis = Länge der Runde ohne diese Wiederholungen).
+  var NOCHMAL_MAX = 3;
+  function nochmalDran() { return spiel.nr >= spiel.basis; }
 
   function starten(lv, st) {
     st = st || lsAktuell(lv) || 1;
     var liste = rundenListe(lv, st);
     if (!liste.length) return;
-    spiel = { stufe: lv, ls: st, liste: liste, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {}, punkte: 0 };
+    spiel = { stufe: lv, ls: st, liste: liste, basis: liste.length, nochmal: 0, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {}, punkte: 0 };
     punkteZeigen(0);
     zeige("spiel");
     aufgabeZeigen();
@@ -2547,7 +2559,7 @@
   function übenStarten() {
     var liste = lernRuf("uebung", [aufgaben]) || [];
     if (!liste.length) { zurStart(); return; }
-    spiel = { üben: true, stufe: liste[0].level, ls: 0, liste: liste, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {}, punkte: 0 };
+    spiel = { üben: true, stufe: liste[0].level, ls: 0, liste: liste, basis: liste.length, nochmal: 0, nr: 0, ersterVersuch: 0, fehlerHier: 0, fertig: false, karten: {}, punkte: 0 };
     punkteZeigen(0);
     zeige("spiel");
     aufgabeZeigen();
@@ -2648,7 +2660,7 @@
 
     $("zähler").textContent = (spiel.nr + 1) + " / " + spiel.liste.length;
     $("balken").style.width = (spiel.nr / spiel.liste.length * 100) + "%";
-    $("etikett").textContent = spiel.üben ? "Schwierige Aufgaben" : info.titel + " · Stufe " + spiel.ls;
+    $("etikett").textContent = nochmalDran() ? "Noch einmal" : spiel.üben ? "Schwierige Aufgaben" : info.titel + " · Stufe " + spiel.ls;
     $("punkte").hidden = !!spiel.üben;
     $("anweisung").innerHTML = anweisungHtml(t);
     wichtelLaune($("spiel-wichtel"), "neutral");
@@ -2703,7 +2715,7 @@
     lt.focus({ preventScroll: true });
     window.scrollTo(0, 0);
     // Buchstaben, Silben und Wörter automatisch vorlesen, wenn der Ton an ist
-    if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t);
+    if (tonAn && spiel.stufe <= 2 && kannSprechen) vorlesen(t, nochmalDran() ? "Noch einmal. " + sprechtext(t) : "");
   }
 
   function antwortKnöpfe(t) {
@@ -2784,9 +2796,10 @@
       stoppen();
       hörtext("");
       spiel.fertig = true;
-      if (spiel.fehlerHier === 0) { spiel.ersterVersuch++; spiel.punkte++; punkteZeigen(1); }
-      // Doppelte Karten zählen einmal: es gilt das Ergebnis beim letzten Auftreten
-      spiel.karten[kartenSchlüssel(t)] = spiel.fehlerHier === 0;
+      if (!nochmalDran()) {
+        if (spiel.fehlerHier === 0) { spiel.ersterVersuch++; spiel.punkte++; punkteZeigen(1); }
+        spiel.karten[kartenSchlüssel(t)] = spiel.fehlerHier === 0;
+      }
       knopf.classList.add("richtig");
       if (art(t) === "anfang") knopf.innerHTML = "<span>" + markieren(wahl.text, t.prompt) + "</span>";
       if (art(t) === "luecke") $("lesetext").innerHTML = lückeHtml(t.prompt, wahl.text);
@@ -2808,10 +2821,18 @@
       var hatteFokus = document.activeElement === knopf;   // Tastatur: Fokus nach dem Neumischen behalten
       knopf.classList.add("falsch");
       knopf.disabled = true;
-      var abzug = spiel.stufe === 0 && spiel.fehlerHier === 1 ? 0 : 1;
-      abzug = Math.min(abzug, spiel.punkte);
-      spiel.punkte -= abzug;
-      punkteZeigen(-abzug);
+      if (!nochmalDran()) {
+        var abzug = spiel.stufe === 0 && spiel.fehlerHier === 1 ? 0 : 1;
+        abzug = Math.min(abzug, spiel.punkte);
+        spiel.punkte -= abzug;
+        punkteZeigen(-abzug);
+        // Nicht nach der letzten Aufgabe: Sie käme sonst zweimal direkt hintereinander.
+        if (spiel.fehlerHier === 1 && spiel.nochmal < NOCHMAL_MAX && spiel.nr < spiel.liste.length - 1) {
+          spiel.nochmal++;
+          spiel.liste.push(t);
+          $("zähler").textContent = (spiel.nr + 1) + " / " + spiel.liste.length;
+        }
+      }
       // Nach kurzer Zeit neu mischen: Buchstaben bekommen einen neuen Ablenker,
       // sonst bleibt die falsche Antwort ausgegraut. Ja/Nein bleibt, wie es ist.
       if (art(t) !== "janein") {
@@ -2902,7 +2923,7 @@
     var schlüssel = Object.keys(spiel.karten);
     var gesamt = Math.max(1, schlüssel.length);
     var gekonnt = schlüssel.filter(function (k) { return spiel.karten[k]; }).length;
-    var quote = Math.min(gekonnt / gesamt, spiel.punkte / Math.max(1, spiel.liste.length));
+    var quote = Math.min(gekonnt / gesamt, spiel.punkte / Math.max(1, spiel.basis));
     $("ende-sterne").hidden = !!spiel.üben;
     $("nochmal-knopf").hidden = false;
     if (spiel.üben) { übenBeenden(gekonnt); return; }
@@ -2930,12 +2951,14 @@
         : nächste && nächste.lv === spiel.stufe && lsVorher < 2
           ? "Stufe " + nächste.st + " ist jetzt offen!"
           : "Du hast alle Aufgaben gelöst!";
-    $("ende-text").textContent += " Du hast " + spiel.punkte + " von " + spiel.liste.length + " Punkten.";
+    $("ende-text").textContent += " Du hast " + spiel.punkte + " von " + spiel.basis + " Punkten.";
     var wst = $("weiter-stufe");
     wst.hidden = !nächste;
     if (nächste) wst.textContent = nächste.lv === spiel.stufe ? "Stufe " + nächste.st + " ➜" : STUFEN[nächste.lv].titel + " ➜";
     $("nochmal-knopf").classList.toggle("zweit", !!nächste);
     endeBelohnung(spiel.stufe, geschenk, sterne, sterne >= 2 && lsVorher < 2);
+    // Unter 2 Sternen sagt der Text schon, was fehlt. Geschichten hören nur Kinder, die noch nicht selbst lesen.
+    spiel.ansage = endeText(sterne >= 2, spiel.stufe <= 2);
     zeitSetzen();
     speicher.schreiben("bauGesehen", bauStand());
     hudAktualisieren();
@@ -2951,15 +2974,40 @@
     $("nochmal-knopf").hidden = !rest;
     $("nochmal-knopf").classList.remove("zweit");
     $("ende-belohnung").innerHTML = '<p class="wido-sagt nur-satz">Wido: „' + (rest ? "Schön, dass du dranbleibst!" : "Das war schwer. Jetzt kannst du es!") + "“</p>";
+    spiel.ansage = endeText(true, false);
     endeFeiern();
   }
+  // Was Wido am Ende vorliest: Titel, Sterne und Text, dazu Widos Satz und die Geschichte zum Geschenk.
+  function endeText(mitWido, mitGeschichte) {
+    var teile = [$("ende-titel").textContent];
+    if (!$("ende-sterne").hidden) teile.push($("ende-sterne").getAttribute("aria-label") + ".");
+    teile.push($("ende-text").textContent);
+    var wahl = [mitWido ? ".wido-sagt" : "", mitGeschichte ? ".erzählung" : ""].filter(Boolean).join(",");
+    if (wahl) Array.prototype.forEach.call($("ende-belohnung").querySelectorAll(wahl), function (p) {
+      var k = p.cloneNode(true);   // ohne Bilder: Die Stimme würde ihre Namen vorlesen
+      Array.prototype.forEach.call(k.querySelectorAll("[aria-hidden]"), function (x) { x.remove(); });
+      teile.push(k.textContent.replace(/^Wido: /, "").replace(/[„“]/g, "").trim());
+    });
+    return teile.join(" ");
+  }
+  var endeTimer = 0;
   function endeFeiern() {
     zeige("ende");
     var ew = document.querySelector("#ende .wichtel");
     wichtelLaune(ew, "froh", "hüpft");
     ton("ende");
     blätterRegen(14);
+    // Erst die Melodie, dann Wido. Wer schon weitergetippt hat, hört nichts mehr.
+    var dieses = spiel;
+    clearTimeout(endeTimer);
+    endeTimer = setTimeout(function () {
+      if (spiel === dieses && tonAn && kannSprechen && $("ende").classList.contains("aktiv")) vorlesen(spiel, spiel.ansage);
+    }, 900);
   }
+  $("ende-vorlesen").hidden = !kannSprechen;
+  $("ende-vorlesen").addEventListener("click", function () {   // auch bei stummem Ton, mit Geschichte
+    if (spiel) vorlesen(spiel, spiel.üben ? spiel.ansage : endeText(true, true));
+  });
 
   $("nochmal-knopf").addEventListener("click", function () { if (spiel && spiel.üben) übenStarten(); else if (spiel) starten(spiel.stufe, spiel.ls); });
   $("weiter-stufe").addEventListener("click", function () { if (spiel && spiel.nächste) starten(spiel.nächste.lv, spiel.nächste.st); });

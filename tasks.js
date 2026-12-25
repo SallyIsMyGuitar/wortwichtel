@@ -6,7 +6,7 @@
 // lautbild (Bild zum Buchstaben, prompt wie "Mm").
 // bauen (level 1 und 2): wort aus choices zusammensetzen. choices nennt erst die richtigen Teile, dann falsche;
 // correct ist immer 0. Das Bild darf hier auch in anderen Stufen vorkommen.
-// Hat eine Stufe mehr als 6 Aufgaben, zieht lern.js pro Runde 6 davon.
+// Jede Stufe hat 10 Aufgaben. lern.js zieht pro Runde 6 davon.
 // Ohne type gilt: Stufe 1 anfang, Stufe 2 wortbild, Stufe 3 satzbild.
 // correct ist ein nullbasierter Index in choices. Jede Kombination aus level und prompt nur einmal verwenden.
 
@@ -32,6 +32,10 @@ window.tasks = [
   { level: 0, stufe: 1, type: "grossklein", prompt: "O", choices: ["o", "a", "u"], correct: 0 },
   { level: 0, stufe: 1, type: "hören", prompt: "Maus", choices: ["M", "O", "A"], correct: 0 },
   { level: 0, stufe: 1, type: "hören", prompt: "Oma", choices: ["A", "O", "M"], correct: 1 },
+  { level: 0, stufe: 1, type: "gleich", prompt: "o", choices: ["a", "o", "c"], correct: 1 },
+  { level: 0, stufe: 1, type: "grossklein", prompt: "M", choices: ["m", "n", "w"], correct: 0 },
+  { level: 0, stufe: 1, type: "hören", prompt: "Ameise", choices: ["O", "M", "A"], correct: 2 },
+  { level: 0, stufe: 1, type: "hören", prompt: "Milch", choices: ["A", "M", "O"], correct: 1 },
   // 2: L, S, I
   { level: 0, stufe: 2, type: "gleich", prompt: "l", choices: ["i", "t", "l"], correct: 2 },
   { level: 0, stufe: 2, type: "gleich", prompt: "s", choices: ["s", "z", "c"], correct: 0 },
@@ -39,6 +43,10 @@ window.tasks = [
   { level: 0, stufe: 2, type: "grossklein", prompt: "I", choices: ["t", "j", "i"], correct: 2 },
   { level: 0, stufe: 2, type: "hören", prompt: "Sonne", choices: ["L", "S", "I"], correct: 1 },
   { level: 0, stufe: 2, type: "hören", prompt: "Löwe", choices: ["I", "S", "L"], correct: 2 },
+  { level: 0, stufe: 2, type: "gleich", prompt: "i", choices: ["l", "j", "i"], correct: 2 },
+  { level: 0, stufe: 2, type: "grossklein", prompt: "S", choices: ["z", "s", "c"], correct: 1 },
+  { level: 0, stufe: 2, type: "hören", prompt: "Igel", choices: ["I", "L", "S"], correct: 0 },
+  { level: 0, stufe: 2, type: "hören", prompt: "Lupe", choices: ["S", "L", "I"], correct: 1 },
   // 3: Anlaute hören
   { level: 0, stufe: 3, type: "bildlaut", prompt: "🍎", wort: "Apfel", choices: ["O", "A", "I"], correct: 1 },
   { level: 0, stufe: 3, type: "bildlaut", prompt: "🌙", wort: "Mond", choices: ["M", "L", "S"], correct: 0 },
@@ -46,6 +54,10 @@ window.tasks = [
   { level: 0, stufe: 3, type: "bildlaut", prompt: "🦔", wort: "Igel", choices: ["I", "L", "A"], correct: 0 },
   { level: 0, stufe: 3, type: "bildlaut", prompt: "☀️", wort: "Sonne", choices: ["M", "S", "O"], correct: 1 },
   { level: 0, stufe: 3, type: "bildlaut", prompt: "🦁", wort: "Löwe", choices: ["I", "S", "L"], correct: 2 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "🐭", wort: "Maus", choices: ["A", "M", "L"], correct: 1 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "🍍", wort: "Ananas", choices: ["S", "I", "A"], correct: 2 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "🧦", wort: "Socke", choices: ["S", "L", "M"], correct: 0 },
+  { level: 0, stufe: 3, type: "bildlaut", prompt: "💡", wort: "Lampe", choices: ["O", "L", "I"], correct: 1 },
   // 4: E, R, N, U
   { level: 0, stufe: 4, type: "gleich", prompt: "e", choices: ["c", "e", "o"], correct: 1 },
   { level: 0, stufe: 4, type: "gleich", prompt: "u", choices: ["n", "v", "u"], correct: 2 },
@@ -53,6 +65,10 @@ window.tasks = [
   { level: 0, stufe: 4, type: "grossklein", prompt: "N", choices: ["m", "u", "n"], correct: 2 },
   { level: 0, stufe: 4, type: "hören", prompt: "Rose", choices: ["E", "R", "N"], correct: 1 },
   { level: 0, stufe: 4, type: "bildlaut", prompt: "🐘", wort: "Elefant", choices: ["E", "U", "R"], correct: 0 },
+  { level: 0, stufe: 4, type: "gleich", prompt: "r", choices: ["n", "r", "v"], correct: 1 },
+  { level: 0, stufe: 4, type: "gleich", prompt: "n", choices: ["n", "m", "h"], correct: 0 },
+  { level: 0, stufe: 4, type: "hören", prompt: "Esel", choices: ["R", "E", "U"], correct: 1 },
+  { level: 0, stufe: 4, type: "hören", prompt: "Uhu", choices: ["E", "N", "U"], correct: 2 },
   // 5: Groß und klein
   { level: 0, stufe: 5, type: "grossklein", prompt: "T", choices: ["f", "t", "l"], correct: 1 },
   { level: 0, stufe: 5, type: "grossklein", prompt: "F", choices: ["t", "k", "f"], correct: 2 },
@@ -60,6 +76,10 @@ window.tasks = [
   { level: 0, stufe: 5, type: "grossklein", prompt: "K", choices: ["h", "k", "x"], correct: 1 },
   { level: 0, stufe: 5, type: "grossklein", prompt: "H", choices: ["n", "k", "h"], correct: 2 },
   { level: 0, stufe: 5, type: "grossklein", prompt: "B", choices: ["b", "d", "p"], correct: 0 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "P", choices: ["q", "b", "p"], correct: 2 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "Z", choices: ["z", "s", "x"], correct: 0 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "E", choices: ["c", "e", "o"], correct: 1 },
+  { level: 0, stufe: 5, type: "grossklein", prompt: "U", choices: ["n", "v", "u"], correct: 2 },
   // 6: Bild zum Buchstaben
   { level: 0, stufe: 6, type: "lautbild", prompt: "Mm", choices: ["🐭", "🍎", "☀️"], correct: 0, hint: "Sag die Wörter laut: Maus, Apfel, Sonne. Was fängt so an wie Mama?" },
   { level: 0, stufe: 6, type: "lautbild", prompt: "Ss", choices: ["🦔", "☀️", "🌙"], correct: 1, hint: "Sag die Wörter laut: Igel, Sonne, Mond. Was fängt so an wie Sofa?" },
@@ -67,6 +87,10 @@ window.tasks = [
   { level: 0, stufe: 6, type: "lautbild", prompt: "Tt", choices: ["🍅", "🍌", "🐭"], correct: 0, hint: "Sag die Wörter laut: Tomate, Banane, Maus. Was fängt so an wie Tiger?" },
   { level: 0, stufe: 6, type: "lautbild", prompt: "Ff", choices: ["🐶", "🐱", "🐟"], correct: 2, hint: "Sag die Wörter laut: Hund, Katze, Fisch. Was fängt so an wie Feder?" },
   { level: 0, stufe: 6, type: "lautbild", prompt: "Hh", choices: ["🐶", "🦁", "🌹"], correct: 0, hint: "Sag die Wörter laut: Hund, Löwe, Rose. Was fängt so an wie Hase?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Ll", choices: ["🐭", "💡", "🍎"], correct: 1, hint: "Sag die Wörter laut: Maus, Lampe, Apfel. Was fängt so an wie Löwe?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Oo", choices: ["☀️", "🐟", "👂"], correct: 2, hint: "Sag die Wörter laut: Sonne, Fisch, Ohr. Was fängt so an wie Oma?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Rr", choices: ["🚀", "🐶", "🌙"], correct: 0, hint: "Sag die Wörter laut: Rakete, Hund, Mond. Was fängt so an wie Rose?" },
+  { level: 0, stufe: 6, type: "lautbild", prompt: "Bb", choices: ["🍅", "🍌", "🐱"], correct: 1, hint: "Sag die Wörter laut: Tomate, Banane, Katze. Was fängt so an wie Ball?" },
   // 7: Ähnliche Buchstaben genau anschauen
   { level: 0, stufe: 7, type: "gleich", prompt: "b", choices: ["d", "b", "p"], correct: 1 },
   { level: 0, stufe: 7, type: "gleich", prompt: "d", choices: ["b", "p", "d"], correct: 2 },
@@ -74,6 +98,10 @@ window.tasks = [
   { level: 0, stufe: 7, type: "gleich", prompt: "w", choices: ["m", "w", "v"], correct: 1 },
   { level: 0, stufe: 7, type: "gleich", prompt: "h", choices: ["n", "k", "h"], correct: 2 },
   { level: 0, stufe: 7, type: "gleich", prompt: "f", choices: ["f", "t", "l"], correct: 0 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "q", choices: ["p", "q", "d"], correct: 1 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "t", choices: ["t", "f", "l"], correct: 0 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "k", choices: ["h", "x", "k"], correct: 2 },
+  { level: 0, stufe: 7, type: "gleich", prompt: "c", choices: ["e", "c", "o"], correct: 1 },
   // 8: Alles gemischt
   { level: 0, stufe: 8, type: "bildlaut", prompt: "🐱", wort: "Katze", choices: ["T", "K", "H"], correct: 1 },
   { level: 0, stufe: 8, type: "bildlaut", prompt: "🐳", wort: "Wal", choices: ["M", "V", "W"], correct: 2 },
@@ -81,6 +109,10 @@ window.tasks = [
   { level: 0, stufe: 8, type: "hören", prompt: "Zebra", choices: ["S", "Z", "C"], correct: 1 },
   { level: 0, stufe: 8, type: "lautbild", prompt: "Ee", choices: ["🌙", "🐭", "🐘"], correct: 2, hint: "Sag die Wörter laut: Mond, Maus, Elefant. Was fängt so an wie Esel?" },
   { level: 0, stufe: 8, type: "grossklein", prompt: "W", choices: ["v", "w", "m"], correct: 1 },
+  { level: 0, stufe: 8, type: "bildlaut", prompt: "🐶", wort: "Hund", choices: ["H", "K", "N"], correct: 0 },
+  { level: 0, stufe: 8, type: "bildlaut", prompt: "🐟", wort: "Fisch", choices: ["T", "W", "F"], correct: 2 },
+  { level: 0, stufe: 8, type: "hören", prompt: "Dose", choices: ["B", "D", "P"], correct: 1 },
+  { level: 0, stufe: 8, type: "lautbild", prompt: "Kk", choices: ["☀️", "🐄", "🐟"], correct: 1, hint: "Sag die Wörter laut: Sonne, Kuh, Fisch. Was fängt so an wie Katze?" },
   // 9: G, J, V
   { level: 0, stufe: 9, type: "gleich", prompt: "g", choices: ["q", "g", "p"], correct: 1 },
   { level: 0, stufe: 9, type: "gleich", prompt: "j", choices: ["i", "l", "j"], correct: 2 },

@@ -1,0 +1,16 @@
+{
+  "name": "Wortwichtel",
+  "short_name": "Wortwichtel",
+  "description": "Mit Wido lesen lernen. Buchstaben, Silben, Wörter und kurze Sätze im Wichteldorf üben.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e1f3ea",
+  "theme_color": "#1f4a3a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
