@@ -35,6 +35,8 @@ Repository herunterladen und im Projektordner `python3 -m http.server 8000 --bin
 - `lern.js` verwaltet Wiederholungen, Übungsrunden und die Sprachausgabe.
 - `stimme.js` spielt die Sprachdateien aus `stimme/` ab. `stimme/liste.js` ordnet jedem Satz eine Datei zu. Fehlt eine, spricht die Stimme des Geräts.
 - Neue oder geänderte Texte: `node werkzeug/stimme-liste.js > liste.json`, dann `werkzeug/stimme_erzeugen.py` starten (Aufruf steht oben in der Datei). Es erzeugt nur, was fehlt.
+- Klingt eine Aufnahme falsch: `werkzeug/pruefseite.html` über den lokalen Server öffnen, Fehler markieren und die Fehlerliste kopieren. Dann `werkzeug/stimme_erzeugen.py` mit `--neu fehler.txt` starten. Hilft das nicht, in der Datei die Lautschrift des Wortes ergänzen.
+- Die Stimmen bekommen jeden Text als SSML mit fester Sprache Deutsch. Silben und Selbstlaute stehen dort in Lautschrift. Auf dem Bildschirm ändert das nichts.
 - `wald.js`, `wido.js` und `dorf.js` liefern die Geschichten und Belohnungen.
 - `manifest.webmanifest` und `icon-*.png` sind für den Home-Bildschirm. Die Bilder zeigen die Mütze aus `favicon.svg` ohne runde Ecken und mit freiem Rand.
 - `dorf3d.js` baut das 3D-Dorf aus dem Spielstand auf und bewegt es. Oben stehen alle Plätze. `modelle3d.js` enthält Häuser, Wichtel und Geschenke, `landschaft3d.js` Gelände, Wege, Wasser und Pflanzen.
@@ -49,7 +51,7 @@ Der Spielstand bleibt im lokalen Browser-Speicher. Kein Konto, kein Tracking. Gi
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](LICENSE). Die Effekttöne erzeugt Web Audio zur Laufzeit. Die Sprachdateien in `stimme/` sind mit KI erzeugt (fobizz, Stimmen Seraphina, Robin und Ada) und nicht Teil der MIT-Lizenz. Lokale Testaufnahmen mit der macOS-Stimme Anna sind gemäß den [Nutzungsbedingungen für Systemstimmen](https://images.apple.com/legal/sla/docs/macOS27.pdf) von der Veröffentlichung ausgeschlossen.
+Der Code steht unter der [MIT-Lizenz](LICENSE). Die Effekttöne erzeugt Web Audio zur Laufzeit. Die Sprachdateien in `stimme/` sind mit KI erzeugt (fobizz, Stimmen Seraphina, Florian und Ada) und nicht Teil der MIT-Lizenz. Lokale Testaufnahmen mit der macOS-Stimme Anna sind gemäß den [Nutzungsbedingungen für Systemstimmen](https://images.apple.com/legal/sla/docs/macOS27.pdf) von der Veröffentlichung ausgeschlossen.
 
 Das 3D-Dorf nutzt [three.js](https://threejs.org) 0.182.0 (MIT-Lizenz, siehe [three/LICENSE](three/LICENSE)). Die beiden Dateien im Ordner `three/` stammen unverändert aus dem npm-Paket. Alle 3D-Modelle sind eigene und entstehen zur Laufzeit im Code.
 

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wortwichtel: Aufnahmen prüfen</title>
+<style>
+  :root { color-scheme: light; --rand: #cfd8c8; --neu: #b34700; --gut: #1f6b35; --schlecht: #a3201d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.45 system-ui, sans-serif; color: #22301f; background: #f6f8f2; }
+  header { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid var(--rand); padding: 12px 16px; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  #stand { margin: 0 0 10px; }
+  .leiste { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select, input[type=search] { min-height: 56px; min-width: 56px; font: inherit; border: 1px solid var(--rand); border-radius: 10px; background: #fff; color: inherit; padding: 0 14px; }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #2b6cb0; outline-offset: 1px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 8px 16px 60px; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rand); }
+  li.spielt { background: #fff6d6; }
+  .text { min-width: 0; overflow-wrap: anywhere; }
+  .text small { display: block; color: #55634f; }
+  .marke { color: var(--neu); font-weight: 600; }
+  .ja[aria-pressed=true] { background: var(--gut); color: #fff; }
+  .nein[aria-pressed=true] { background: var(--schlecht); color: #fff; }
+  @media (max-width: 640px) { li { grid-template-columns: auto auto 1fr 1fr; } .text { grid-column: 1 / -1; grid-row: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aufnahmen prüfen</h1>
+  <p id="stand" aria-live="polite"></p>
+  <div class="leiste">
+    <select id="gruppe" aria-label="Gruppe"></select>
+    <select id="filter" aria-label="Auswahl">
+      <option value="alle">Alle Aufnahmen</option>
+      <option value="neu">Nur neu erzeugte</option>
+      <option value="offen">Nur noch nicht angehörte</option>
+      <option value="schlecht">Nur als fehlerhaft markierte</option>
+    </select>
+    <input type="search" id="suche" placeholder="Text oder Dateiname" aria-label="Suchen">
+    <button id="reihe">Alle nacheinander</button>
+    <button id="export">Fehlerliste kopieren</button>
+  </div>
+</header>
+<main id="liste"></main>
+<script src="../stimme/liste.js"></script>
+<script src="pruefdaten.js"></script>
+<script>
+// Nur zum Prüfen der Sprachdateien. Die Markierungen bleiben in diesem Browser (Schlüssel „wortwichtel-pruefung“).
+// „Fehlerliste kopieren“ liefert die Dateinamen für werkzeug/stimme_erzeugen.py --neu.
+(function () {
+  var daten = window.pruefDaten || {}, merker = {};
+  try { merker = JSON.parse(localStorage.getItem("wortwichtel-pruefung")) || {}; } catch (e) {}
+  var GRUPPEN = ["Einzelwörter", "Silben", "Aufgaben", "Hilfestellungen", "Lob und Rückmeldungen", "Wichtelstimmen"];
+  var STIMME = { v: "Seraphina", w: "Florian (Wido und Fino)", m: "Ada (Mina)" };
+  function gruppe(s, t) {
+    if (s !== "v") return "Wichtelstimmen";
+    if (/beginnt mit |^Wo steht |Sprich langsam: /.test(t)) return "Silben";
+    if (/^[A-ZÄÖÜ][a-zäöüß]+\.$/.test(t)) return "Einzelwörter";
+    if (/^(Hör noch einmal|Sprich |Sag |Schau |Groß und klein|Lies (den|die|das|Anfang|Silbe) .*(genau|Ende|Wort|darin|wahr)[.?]|Das ist ein Vogel|Ich \S+, )|Sprich langsam/.test(t) && !/Welches Bild passt|Stimmt das/.test(t)) return "Hilfestellungen";
+    if (/^(Super|Toll|Klasse|Prima|Richtig|Spitze|Wunderbar|Noch einmal|Großartig|Gut g|Geschafft|Ab 2|Versuch|Du hast|Eine Aufgabe|Viele Aufgaben|Üben hilft|\d+ |Stufe |Neu im |\S+ erzählt:)/.test(t)) return "Lob und Rückmeldungen";
+    return "Aufgaben";
+  }
+  var alle = [];
+  Object.keys(window.stimmDateien).forEach(function (s) {
+    Object.keys(window.stimmDateien[s]).forEach(function (t) {
+      var n = window.stimmDateien[s][t];
+      alle.push({ s: s, t: t, n: n, g: gruppe(s, t), neu: daten[n] });
+    });
+  });
+  var $ = function (id) { return document.getElementById(id); };
+  $("gruppe").innerHTML = "<option>Alle Gruppen</option>" + GRUPPEN.map(function (g) { return "<option>" + g + "</option>"; }).join("");
+  var audio = new Audio(), folge = [], mal = 0, jetzt = null;
+  function sichtbar() {
+    var g = $("gruppe").selectedIndex ? $("gruppe").value : "", f = $("filter").value, q = $("suche").value.trim().toLowerCase();
+    return alle.filter(function (x) {
+      return (!g || x.g === g) && (f !== "neu" || x.neu) && (f !== "offen" || !merker[x.n]) && (f !== "schlecht" || merker[x.n] === "schlecht") &&
+        (!q || (x.t + " " + x.n).toLowerCase().indexOf(q) >= 0);
+    });
+  }
+  function knopf(text, titel, klick, klasse) {
+    var b = document.createElement("button");
+    b.textContent = text; b.title = titel; b.setAttribute("aria-label", titel); b.className = klasse || "";
+    b.addEventListener("click", klick);
+    return b;
+  }
+  function spiele(x, wieOft) {
+    mal = wieOft; jetzt = x;
+    audio.src = "../stimme/" + x.n + ".mp3";
+    audio.play().catch(function () { $("stand").textContent = "Lädt nicht: " + x.n + ".mp3"; });
+    Array.prototype.forEach.call(document.querySelectorAll("li"), function (l) { l.classList.toggle("spielt", l.id === x.n); });
+  }
+  audio.addEventListener("ended", function () {
+    if (--mal > 0) { audio.currentTime = 0; audio.play(); return; }
+    if (folge.length) setTimeout(function () { if (folge.length) { var x = folge.shift(); spiele(x, 1); var l = $(x.n); if (l) l.scrollIntoView({ block: "center" }); } }, 500);
+    else $("reihe").textContent = "Alle nacheinander";
+  });
+  function stand() {
+    var neu = alle.filter(function (x) { return x.neu; }).length;
+    var gut = alle.filter(function (x) { return merker[x.n] === "gut"; }).length, schlecht = alle.filter(function (x) { return merker[x.n] === "schlecht"; }).length;
+    $("stand").textContent = alle.length + " Aufnahmen, " + neu + " neu erzeugt. Angehört: " + gut + " in Ordnung, " + schlecht + " fehlerhaft, " + (alle.length - gut - schlecht) + " offen.";
+  }
+  function merke(x, wert, li) {
+    if (merker[x.n] === wert) delete merker[x.n]; else merker[x.n] = wert;
+    try { localStorage.setItem("wortwichtel-pruefung", JSON.stringify(merker)); } catch (e) {}
+    druecken(x, li); stand();
+  }
+  function druecken(x, li) {
+    li.querySelector(".ja").setAttribute("aria-pressed", String(merker[x.n] === "gut"));
+    li.querySelector(".nein").setAttribute("aria-pressed", String(merker[x.n] === "schlecht"));
+  }
+  function zeichnen() {
+    var s = sichtbar();
+    $("liste").textContent = s.length ? "" : "Keine Aufnahme passt zur Auswahl.";
+    GRUPPEN.forEach(function (g) {
+      var teil = s.filter(function (x) { return x.g === g; });
+      if (!teil.length) return;
+      var h = document.createElement("h2"), ul = document.createElement("ul");
+      h.textContent = g + " (" + teil.length + ")";
+      teil.forEach(function (x) {
+        var li = document.createElement("li"), d = document.createElement("div"), k = document.createElement("small");
+        li.id = x.n; d.className = "text"; d.textContent = x.t;
+        k.textContent = x.n + ".mp3 · " + STIMME[x.s];
+        d.appendChild(k);
+        if (x.neu) { var m = document.createElement("small"); m.className = "marke"; m.textContent = "Neu, noch anhören: " + x.neu; d.appendChild(m); }
+        li.appendChild(knopf("▶", "Abspielen: " + x.t, function () { folge = []; spiele(x, 1); }));
+        li.appendChild(knopf("3×", "Dreimal abspielen: " + x.t, function () { folge = []; spiele(x, 3); }));
+        li.appendChild(d);
+        li.appendChild(knopf("Gut", "In Ordnung: " + x.t, function () { merke(x, "gut", li); }, "ja"));
+        li.appendChild(knopf("Fehler", "Fehlerhaft: " + x.t, function () { merke(x, "schlecht", li); }, "nein"));
+        druecken(x, li);
+        ul.appendChild(li);
+      });
+      $("liste").appendChild(h); $("liste").appendChild(ul);
+    });
+    stand();
+  }
+  ["gruppe", "filter"].forEach(function (i) { $(i).addEventListener("change", zeichnen); });
+  $("suche").addEventListener("input", zeichnen);
+  $("reihe").addEventListener("click", function () {
+    if (folge.length) { folge = []; audio.pause(); this.textContent = "Alle nacheinander"; return; }
+    folge = sichtbar();
+    if (folge.length) { this.textContent = "Anhalten"; spiele(folge.shift(), 1); }
+  });
+  $("export").addEventListener("click", function () {
+    var b = this, text = alle.filter(function (x) { return merker[x.n] === "schlecht"; }).map(function (x) { return x.n; }).join("\n");
+    function fertig(w) { b.textContent = w; setTimeout(function () { b.textContent = "Fehlerliste kopieren"; }, 2000); }
+    if (!text) { fertig("Nichts markiert"); return; }
+    navigator.clipboard.writeText(text).then(function () { fertig("Kopiert"); }, function () { window.prompt("Fehlerliste:", text); });
+  });
+  zeichnen();
+})();
+</script>
+</body>
+</html>
